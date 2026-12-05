@@ -196,7 +196,7 @@ export default function Page() {
               <div className="gauge-labels"><span>0%</span><span><b>30% weekend cap</b></span><span><b>40% agent max</b></span><span>70% hub max</span></div>
             </div>
           </div>
-          <div className="kpi accent">
+          <div className="kpi">
             <div className="lbl">Health factor</div>
             <div className="val num">{pos?.healthFactor ? pos.healthFactor.toFixed(2) : '—'}</div>
             <div className="sub">Above <b>1.00</b> is safe · below 1.00 is liquidatable. Operating reserve <b>{pos ? usd(pos.reserveUsdc) : '—'}</b> · floor $20, never invested.</div>
@@ -210,7 +210,7 @@ export default function Page() {
               <h2>Assets</h2>
               <p className="hint">Everything the agent holds, priced live. One source of truth — the hub and the ledger always agree.</p>
               <div className="asset-row">
-                <div className="token-icon" style={{ background: '#0052ff' }}>N</div>
+                <div className="token-icon" style={{ background: '#5b5bd6' }}>N</div>
                 <div><div className="nm">tNVDAc</div><div className="ds">Test NVIDIA Corporation · 1.5 tokens in the hub</div></div>
                 <div className="vl num">{pos ? usd(pos.collateralUsdc) : '—'}<span>NAV {pos?.nav?.navPriceUsd ? usd(pos.nav.navPriceUsd) : '—'}</span></div>
               </div>
@@ -232,12 +232,12 @@ export default function Page() {
 
               <h3>Revenue split — every payment</h3>
               <div className="split-bar">
-                <div style={{ width: '50%', background: '#0052ff' }} />
+                <div style={{ width: '50%', background: '#5b5bd6' }} />
                 <div style={{ width: '30%', background: '#047857' }} />
                 <div style={{ width: '20%', background: '#0c1a2e' }} />
               </div>
               <div className="split-legend">
-                <span><i style={{ background: '#0052ff' }} /><b>50%</b> operating reserve</span>
+                <span><i style={{ background: '#5b5bd6' }} /><b>50%</b> operating reserve</span>
                 <span><i style={{ background: '#047857' }} /><b>30%</b> debt repayment</span>
                 <span><i style={{ background: '#0c1a2e' }} /><b>20%</b> buy tNVDAc</span>
               </div>
