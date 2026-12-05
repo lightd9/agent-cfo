@@ -227,3 +227,91 @@ table.ledger tr:last-child td { border-bottom: 0; }
 /* ---------- Footer ---------- */
 .footer { margin-top: 8px; font-size: 12.5px; color: var(--faint); line-height: 1.6; text-align: center; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+
+/* ---------- v2 — Mitosis-inspired additions ---------- */
+.wallet-pill {
+  background: var(--ink); color: #fff; border: 0;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12.5px; font-weight: 700; padding: 9px 15px; border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.wallet-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+.btn { border-radius: 999px; padding: 11px 20px; }
+.btn.block { width: 100%; justify-content: center; display: inline-flex; }
+
+/* Stepper — demo loop progress, Mitosis-style numbered steps */
+.stepper { display: flex; gap: 0; margin: 4px 0 18px; overflow-x: auto; }
+.stepper-step { flex: 1; min-width: 110px; text-align: center; position: relative; padding-top: 2px; }
+.stepper-step::before {
+  content: ""; position: absolute; top: 15px; left: -50%; width: 100%; height: 2px;
+  background: var(--line); z-index: 0;
+}
+.stepper-step:first-child::before { display: none; }
+.stepper-step.done::before { background: var(--green); }
+.stepper-dot {
+  position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--line); color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 750;
+}
+.stepper-step.done .stepper-dot { background: var(--green); border-color: var(--green); color: #fff; }
+.stepper-step.active .stepper-dot { border-color: var(--blue); color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
+.stepper-lbl { font-size: 12px; font-weight: 650; color: var(--muted); margin-top: 7px; }
+.stepper-step.done .stepper-lbl { color: var(--green); }
+.stepper-step.active .stepper-lbl { color: var(--ink); }
+
+/* Tabs — Borrow / Repay, like Mitosis Deposit / Redeem */
+.tabs { display: flex; gap: 4px; background: var(--line-soft); border-radius: 999px; padding: 4px; margin-bottom: 16px; }
+.tab {
+  flex: 1; border: 0; background: transparent; font: inherit; font-size: 13.5px; font-weight: 700;
+  color: var(--muted); padding: 9px 10px; border-radius: 999px; cursor: pointer;
+}
+.tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(12,26,46,.12); }
+.amount-box {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--line); border-radius: 14px; padding: 6px 8px 6px 16px; margin-bottom: 12px;
+}
+.amount-box:focus-within { border-color: var(--blue); outline: 2px solid var(--blue-soft); }
+.amount-box input {
+  flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 26px; font-weight: 750;
+  letter-spacing: -0.5px; color: var(--ink); background: transparent;
+}
+.amount-box .cur {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700;
+  background: var(--line-soft); border-radius: 999px; padding: 7px 12px; white-space: nowrap;
+}
+.pill-amounts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.pill-amt {
+  border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px;
+  font: inherit; font-size: 13px; font-weight: 700; color: var(--ink-2); cursor: pointer;
+}
+.pill-amt.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.preview {
+  background: var(--blue-soft); border: 1px solid #c9dbff; border-radius: 12px;
+  padding: 12px 15px; font-size: 13px; line-height: 1.7; color: #173a8a; margin-bottom: 14px;
+}
+.preview .row { border: 0; padding: 0; }
+.preview .row .k { color: #173a8a; }
+.preview .row .v { color: #173a8a; }
+
+/* Asset rows — Mitosis-style token list */
+.asset-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.asset-row:last-child { border-bottom: 0; }
+.token-icon {
+  flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; color: #fff;
+}
+.asset-row .nm { font-size: 14.5px; font-weight: 700; }
+.asset-row .ds { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+.asset-row .vl { margin-left: auto; text-align: right; font-size: 15px; font-weight: 750; }
+.asset-row .vl span { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+
+/* Risk bars */
+.riskbar-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 13.5px; }
+.riskbar-row .k { width: 92px; flex: 0 0 92px; color: var(--ink-2); font-weight: 650; }
+.riskbar-track { flex: 1; height: 9px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.riskbar-fill { height: 100%; border-radius: 999px; background: var(--blue); }
+.riskbar-fill.warn { background: #d97706; }
+.riskbar-fill.danger { background: var(--red); }
+.riskbar-row .v { width: 74px; flex: 0 0 74px; text-align: right; font-weight: 700; }
