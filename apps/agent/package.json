@@ -1,0 +1,19 @@
+{
+  "description": "Agent CFO agent server — Base Sepolia testnet",
+  "name": "agent-cfo-agent",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/server.ts",
+    "start": "tsx src/server.ts"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

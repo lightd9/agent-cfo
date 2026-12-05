@@ -1,0 +1,11 @@
+# Agent CFO — never commit secrets or build output
+.env
+.env.local
+node_modules/
+.next/
+out/
+lib/
+artifacts/
+cache/
+*.log
+.DS_Store

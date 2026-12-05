@@ -1,0 +1,29 @@
+{
+  "description": "Agent CFO \u2014 stock-backed working capital for AI agents. Base Stocks Maxxing Season, Track 2: Agentic Stock Finance.",
+  "name": "agent-cfo",
+  "private": true,
+  "scripts": {
+    "dev:agent": "cd apps/agent && npm run dev",
+    "dev:web": "cd apps/web && npm run dev",
+    "demo": "node scripts/run-demo.mjs",
+    "resolve:reserves": "tsx scripts/resolve-reserves.ts",
+    "install:all": "npm install && cd apps/agent && npm install && cd ../web && npm install",
+    "compile": "npx hardhat compile",
+    "deploy:sepolia": "npx hardhat run scripts/deploy-hardhat.cjs --network baseSepolia"
+  },
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.1.4",
+    "dotenv": "^18.0.10",
+    "ethers": "^6.17.0",
+    "hardhat": "^2.30.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.6.1"
+  }
+}
