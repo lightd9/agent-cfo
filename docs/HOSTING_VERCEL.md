@@ -1,6 +1,6 @@
 # Vercel frontend with the live Railway Free API
 
-The public frontend is [agent-cfo-six.vercel.app](https://agent-cfo-six.vercel.app/brief), deployed from curated web source `c01018eac16e1115297e45f31fa63c91a56edf28`. The web source is unchanged; its server-side proxy now targets the live [Railway API](https://agent-cfo-api-production.up.railway.app/api/health), whose source is recorded separately in [HOSTING_RAILWAY.md](HOSTING_RAILWAY.md). No card, paid upgrade or credit purchase was used for the selected hosting path.
+The public frontend is [agent-cfo-six.vercel.app](https://agent-cfo-six.vercel.app/brief), deployed from final curated source `55938d18c92865080f0db068a9145825f6eb0090` as `dpl_Fxe6jcQGRk7w3aqc1ucFExXLEpuN`. Its server-side proxy targets the live [Railway API](https://agent-cfo-api-production.up.railway.app/api/health), whose source is recorded separately in [HOSTING_RAILWAY.md](HOSTING_RAILWAY.md). No card, paid upgrade or credit purchase was used for the selected hosting path.
 
 Vercel serves Next.js pages and the same-origin `/api/*` proxy. Railway is the sole authoritative stateful seller, with a private 500-MB volume and active database `/var/data/agent-cfo/accounting/hosted-post-sale-restored-2026-12-07.sqlite`. The old local API remains stopped. Vercel has no database, treasury worker or signer.
 
