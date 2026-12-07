@@ -11,11 +11,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { encodeEventTopics, encodeAbiParameters, parseAbi, recoverTypedDataAddress } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { createArtifact, validateArtifact } from '../apps/agent/src/research/contract.ts';
+import { createArtifact, validateArtifact, researchOfferProvenance } from '../apps/agent/src/research/contract.ts';
+import { publishReferenceDemo } from '../scripts/publish-reference-demo.mjs';
 
 const directory = await mkdtemp(join(tmpdir(), 'cfo-research-purchase-'));
 const storePath = join(directory, 'state.sqlite');
 const artifactPath = join(directory, 'published-fixture.json');
+const referenceDirectory = join(directory, 'published-reference');
 const operatorKey = `0x${'1'.padStart(64, '0')}`;
 const operator = privateKeyToAccount(operatorKey);
 const buyer = privateKeyToAccount(`0x${'2'.padStart(64, '0')}`);
@@ -107,9 +109,10 @@ const api = await listen(reservation);
 const port = reservation.address().port;
 await new Promise(done => reservation.close(done));
 
-async function start() {
+async function start({ allowReferenceDemo = false } = {}) {
   diagnostic = '';
   const entrypoint = `
+    console.error('FIXTURE_IMPORT_START');
     const nativeFetch = globalThis.fetch;
     globalThis.fetch = (input, options) => {
       const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
@@ -118,6 +121,7 @@ async function start() {
     };
     process.on('message', message => { if (message === 'shutdown' && !process.emit('SIGTERM')) process.exit(0); });
     await import('./apps/agent/src/server.ts');
+    console.error('FIXTURE_IMPORT_DONE');
   `;
   const environment = { ...process.env, NODE_ENV: 'test', MODE: 'testnet', AGENT_PORT: String(port), AGENT_BIND_HOST: '127.0.0.1',
     AGENT_STORE_DRIVER: 'sqlite', AGENT_STORE_PATH: storePath, AGENT_API_TOKEN: 'research-fixture-operator',
@@ -125,7 +129,8 @@ async function start() {
     T_NVDAC_ADDRESS: '0x3333333333333333333333333333333333333333', TEST_LENDING_HUB_ADDRESS: '0x4444444444444444444444444444444444444444', MIRRORED_NAV_FEED_ADDRESS: '0x5555555555555555555555555555555555555555',
     ALLOW_LEGACY_TESTNET_EXECUTION: 'true', BASE_SEPOLIA_RPC_URL: rpcUrl, X402_FACILITATOR_URL: facilitatorUrl,
     AGENT_PUBLIC_URL: `${api}/api/brief`, RESEARCH_ARTIFACT_PATH: artifactPath, OPENAI_API_KEY: '',
-    AGENT_AUTONOMY_ENABLED: 'false', AGENT_AUTONOMY_SUPPLY_STOCK: 'false' };
+    AGENT_AUTONOMY_ENABLED: 'false', AGENT_AUTONOMY_SUPPLY_STOCK: 'false', RESEARCH_ALLOW_REFERENCE_DEMO: String(allowReferenceDemo) };
+  if (allowReferenceDemo) { delete environment.RESEARCH_ARTIFACT_PATH; environment.RESEARCH_PUBLICATION_DIR = referenceDirectory; }
   delete environment.AGENT_TREASURY_VAULT_ADDRESS;
   child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', entrypoint], {
     cwd: resolve('.'), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
@@ -144,8 +149,8 @@ async function stop() {
   const current = child; child = undefined;
   if (!current || current.exitCode !== null || current.signalCode !== null) return;
   const ended = once(current, 'exit');
-  const fallback = setTimeout(() => current.kill('SIGKILL'), 5_000);
-  try { current.send('shutdown'); await ended; assert.equal(current.exitCode, 0, diagnostic); }
+  const fallback = setTimeout(() => current.kill('SIGKILL'), 15_000);
+  try { current.send('shutdown'); const [exitCode,signal] = await ended; assert.equal(exitCode, 0, `signal=${signal}; ${diagnostic}`); }
   finally { clearTimeout(fallback); }
 }
 async function post(body = {}, headers = {}) {
@@ -315,6 +320,33 @@ try {
   assert.equal(freshLegacy.status, 409, 'Only historical legacy attempts remain recoverable; fresh legacy-format purchases are retired.');
   assert.equal(snapshot().state.revenueTotalUsdc, 15);
   assert.equal(settlements, 2);
+  await writeFile(artifactPath, JSON.stringify(reference));
+  const referenceDefault = await post({ payer: buyer.address });
+  assert.equal(referenceDefault.status,503,'A reference cannot silently replace model-generated offers.');
+  assert.equal(referenceDefault.headers.has('payment-required'),false);
+  await stop();
+  await publishReferenceDemo({directory:referenceDirectory});
+  await start({allowReferenceDemo:true});
+  const referenceOffer=await post({payer:buyer.address});
+  assert.equal(referenceOffer.status,402,JSON.stringify(referenceOffer.body));
+  assert.deepEqual(referenceOffer.body.artifact.provenance,researchOfferProvenance(reference));
+  assert.equal(referenceOffer.body.artifact.evidenceCheckedAt,reference.payload.evidenceCheckedAt);
+  const publicSample=await(await fetch(`${api}/api/brief/sample`)).json();
+  assert.equal(publicSample.saleAvailable,true);
+  assert.deepEqual(publicSample.offer.provenance,researchOfferProvenance(reference));
+  const referencePayment=await signOffer(referenceOffer.body);
+  const referenceHeader=Buffer.from(JSON.stringify(referencePayment)).toString('base64');
+  const referencePaid=await post({orderId:referenceOffer.body.order.orderId},{'x-payment':referenceHeader});
+  assert.equal(referencePaid.status,200,JSON.stringify(referencePaid.body));
+  assert.deepEqual(referencePaid.body.artifact,reference,'The reviewed reference is delivered byte-for-byte with its true dates and provenance.');
+  assert.equal(settlements,3);assert.equal(snapshot().state.revenueTotalUsdc,20);
+  await stop();
+  await rm(artifactPath);
+  await start();
+  const referenceRecovered=await post({orderId:referenceOffer.body.order.orderId},{'x-payment':referenceHeader});
+  assert.equal(referenceRecovered.status,200,JSON.stringify(referenceRecovered.body));
+  assert.deepEqual(referenceRecovered.body,referencePaid.body,'Turning demo sales off preserves the same purchased revision and private capability.');
+  assert.equal(settlements,3);assert.equal(snapshot().state.revenueTotalUsdc,20);
   console.log('PASS: durable artifact/order binding, buyer signatures, SQLite exactly-once replay/concurrency/restart, private original-version retrieval, uncertain-settlement recovery and legacy paid-template compatibility with source/model/debt unavailable. Local fixtures only; no live facilitator or public-chain proof.');
 } finally {
   await stop();

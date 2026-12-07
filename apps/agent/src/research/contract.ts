@@ -1,6 +1,15 @@
 import { createHash } from 'node:crypto';
 
 export const RESEARCH_SCHEMA_VERSION = 'nvda-research-v1' as const;
+/** The temporary demo may sell only these already reviewed, unchanged bytes. */
+export const REFERENCE_DEMO_ARTIFACT_HASH = 'df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68' as const;
+export const REFERENCE_DEMO_DISCLOSURE = 'Precomputed source-checked reference demo; fixed dated snapshot, no runtime model call. It is not a newly refreshed report.';
+export type ResearchOfferProvenance = {
+  mode: 'model-generated' | 'reviewed-reference-demo';
+  generationMethod: 'openai' | 'reference-reviewed';
+  label: string;
+  freshness: 'current-discovery-check' | 'dated-fixed-snapshot';
+};
 export type Citation = { text: string; sourceIds: string[]; factIds: string[] };
 export type EvidenceSource = {
   id: string; title: string; url: string; sha256: string; fetchedAt: string;
@@ -46,7 +55,7 @@ function check(condition: unknown, message: string): asserts condition { if (!co
 function date(value: unknown): boolean { return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(?:T.*Z)?$/.test(value) && Number.isFinite(Date.parse(value)); }
 function text(value: unknown): boolean { return typeof value === 'string' && value.trim().length > 0 && value.length <= 6000; }
 
-export function validateArtifact(value: unknown, options: { requireSaleable?: boolean; requireFreshCoverage?: boolean; now?: Date } = {}): ResearchArtifact {
+export function validateArtifact(value: unknown, options: { requireSaleable?: boolean; requireFreshCoverage?: boolean; allowReferenceDemo?: boolean; now?: Date } = {}): ResearchArtifact {
   const a = value as ResearchArtifact;
   check(a && a.schemaVersion === RESEARCH_SCHEMA_VERSION && /^[a-f0-9]{64}$/.test(a.artifactHash), 'schema/hash');
   check(a.artifactHash === hashPayload(a.payload), 'payload hash mismatch');
@@ -96,12 +105,25 @@ export function validateArtifact(value: unknown, options: { requireSaleable?: bo
   check(p.coverage && Array.isArray(p.coverage.unincorporatedDisclosures) && Array.isArray(p.coverage.incorporatedAccessions), 'disclosure coverage');
   check(date(p.coverage.latestFinancialDisclosure)&&date(p.coverage.latestFilingDate)&&p.sources.some(s=>s.accession===p.coverage.latestFinancialAccession),'financial disclosure identity');
   check(p.generation && ['reference-reviewed','openai'].includes(p.generation.method), 'generation provenance');
+  const referenceDemo = options.allowReferenceDemo === true && a.artifactHash === REFERENCE_DEMO_ARTIFACT_HASH
+    && p.generation.method === 'reference-reviewed' && p.generation.model === null && p.generation.responseId === null;
   if (options.requireSaleable) {
     check(p.coverage.status === 'current-checked' && p.coverage.unincorporatedDisclosures.length === 0, 'unincorporated disclosure');
-    check(p.generation.method === 'openai' && text(p.generation.model) && text(p.generation.responseId), 'real model generation required');
+    check(referenceDemo || (p.generation.method === 'openai' && text(p.generation.model) && text(p.generation.responseId)), 'real model generation required; the reviewed reference demo requires explicit opt-in and its exact pinned hash');
   }
-  if(options.requireFreshCoverage) check(now-Date.parse(p.evidenceCheckedAt)<=86_400_000,'disclosure discovery check older than twenty-four hours; refresh before new offers');
+  if(options.requireFreshCoverage && !referenceDemo) check(now-Date.parse(p.evidenceCheckedAt)<=86_400_000,'disclosure discovery check older than twenty-four hours; refresh before new offers');
   return a;
+}
+/** Metadata is disclosed before signing; the payload hash also binds its real provenance. */
+export function researchOfferProvenance(value: ResearchArtifact): ResearchOfferProvenance {
+  const artifact = validateArtifact(value, { requireSaleable: true, allowReferenceDemo: true });
+  if (artifact.payload.generation.method === 'reference-reviewed') return {
+    mode: 'reviewed-reference-demo', generationMethod: 'reference-reviewed',
+    label: REFERENCE_DEMO_DISCLOSURE, freshness: 'dated-fixed-snapshot',
+  };
+  return { mode: 'model-generated', generationMethod: 'openai',
+    label: 'Model-generated research revision; source dates and generation provenance are retained.',
+    freshness: 'current-discovery-check' };
 }
 export function createArtifact(payload: ResearchPayload): ResearchArtifact {
   const artifactHash = hashPayload(payload);

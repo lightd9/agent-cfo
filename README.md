@@ -59,7 +59,9 @@ npm run dev:web
 
 The defaults start an offline simulation preview at localhost:3000 and an API at localhost:3001. Simulation entries are labeled and are not chain proof. Public hosting needs HTTPS, operator authentication, one API process and a persistent private accounting volume. No secret belongs in a NEXT_PUBLIC_ variable.
 
-For HTTPS hosting, deploy [the frontend on Vercel](docs/HOSTING_VERCEL.md) and [the persistent API on Render](docs/HOSTING.md). The Render blueprint creates only the API; Vercel receives its public origin through server-only `AGENT_API_URL`. The API must restore the existing verified accounting before serving this funded vault. [Product evidence](docs/DELIVERY_EVIDENCE.md) distinguishes the completed local implementation from the blocked real generation, purchase and hosted checks. `npm run release:package` captures curated working source and verifies a separate clean clone without staging or replacing this checkout.
+The default hosting path requires no payment method: [Vercel frontend](docs/HOSTING_VERCEL.md) plus [Railway Free API with persistent SQLite](docs/HOSTING_RAILWAY.md). Railway's finite usage allowance and sleeping services do not promise continuous uptime. The API must restore the existing verified accounting before serving this funded vault; Vercel receives only its public origin through server-only `AGENT_API_URL`. [Render](docs/HOSTING.md) is an optional **paid** alternative and has not been selected. `npm run release:package` captures curated working source and verifies a separate clean clone without staging or replacing this checkout.
+
+The [public Vercel sample](https://agent-cfo-six.vercel.app/brief) is online: its original hash and 7 December evidence dates were verified, with `saleAvailable: false`. Railway account checks confirmed plan `FREE`, no payment method and one created 500-MB volume. Its API deployment is being prepared in restore mode; no operator/model key upload, live API, hosted purchase recovery or verified hosted restore is claimed. [Current product evidence](docs/DELIVERY_EVIDENCE.md) records the remaining generation, purchase and hosting gates.
 
 For real custody setup, follow [the deployment guide](docs/TESTNET_DEPLOY.md). The prepare command preserves the original .env, moves the existing testnet owner identity into a separate ignored private file and prepares a fresh operator runtime. Deployment defaults to a read-only plan; public writes and runtime application have explicit commands. Never mount the owner file into the deployed API.
 
@@ -79,7 +81,7 @@ A fresh buyer funded directly outside the treasury paid 5 Circle test USDC throu
 
 The [earlier owner-funded demonstration](deployments/live-purchase-2026-12-07.json) remains separately labeled. Total recorded sales are 10 test USDC: 5 from that demonstration and 5 from the independent faucet-funded buyer. Setup funding and loan proceeds do not count as sales.
 
-Other manifests describe historical deployments; source changes do not upgrade their bytecode. See [current validation](docs/VALIDATION_STATUS.md). Browser-wallet interaction and public hosting are separate deployment checks; the CLI purchase and local fixtures do not prove those environments.
+Other manifests describe historical deployments; source changes do not upgrade their bytecode. See [current validation](docs/VALIDATION_STATUS.md). The public Vercel checked sample is verified separately from the pending hosted API/recovery and real browser-wallet checks; historical CLI purchases and local fixtures do not prove those environments.
 
 ## Verification
 

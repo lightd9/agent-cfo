@@ -3,19 +3,42 @@
 import { useEffect, useState } from 'react';
 import BriefCheckout from '../BriefCheckout';
 import ResearchReport, { asResearchArtifact, researchDate } from '../../components/research-report';
-import type { ResearchArtifact } from '../../../agent/src/research/contract';
+import type { ResearchArtifact, ResearchOfferProvenance } from '../../../agent/src/research/contract';
 import styles from './research.module.css';
+
+type PublicOffer = {
+  artifactId: string;
+  artifactHash: string;
+  evidenceCheckedAt: string;
+  provenance: ResearchOfferProvenance;
+};
+
+/** Presentation metadata only; the machine buyer validates the signed purchase terms. */
+function publicOffer(value: unknown): PublicOffer | null {
+  const offer = value as PublicOffer;
+  if (!offer || !/^[a-f0-9]{64}$/.test(offer.artifactHash ?? '')
+    || offer.artifactId !== `nvda-${offer.artifactHash}`
+    || typeof offer.evidenceCheckedAt !== 'string' || !Number.isFinite(Date.parse(offer.evidenceCheckedAt))
+    || typeof offer.provenance?.label !== 'string') return null;
+  const p = offer.provenance;
+  if (p.mode === 'model-generated' && p.generationMethod === 'openai' && p.freshness === 'current-discovery-check') return offer;
+  // Keep the server's fixed demo pin here without importing its Node-only validator.
+  if (p.mode === 'reviewed-reference-demo' && p.generationMethod === 'reference-reviewed' && p.freshness === 'dated-fixed-snapshot'
+    && offer.artifactHash === 'df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68') return offer;
+  return null;
+}
 
 export default function BuyerPage() {
   const [health, setHealth] = useState<any>(null);
   const [sample, setSample] = useState<ResearchArtifact | null>(null);
   const [savedSample, setSavedSample] = useState(false);
   const [saleAvailable, setSaleAvailable] = useState(false);
+  const [offer, setOffer] = useState<PublicOffer | null>(null);
   const [loading, setLoading] = useState(true);
   const [connectionError, setConnectionError] = useState('');
   const [sampleError, setSampleError] = useState('');
   async function connect() {
-    setLoading(true); setHealth(null); setSaleAvailable(false); setConnectionError(''); setSampleError('');
+    setLoading(true); setHealth(null); setSaleAvailable(false); setOffer(null); setConnectionError(''); setSampleError('');
     const results = await Promise.allSettled([
       fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(async response => {
         if (!response.ok) throw new Error('Live service unavailable. New sales and service retrieval are paused. Saved receipts stay in this browser.');
@@ -30,17 +53,19 @@ export default function BuyerPage() {
         if (!artifact) throw new Error('The public sample has an unsupported format. No payment is requested.');
         // The public sample must not wait for the independent health request.
         setSample(artifact); setSavedSample(result.sampleSource === 'saved-reference');
-        setSaleAvailable(result.saleAvailable === true);
+        const currentOffer = result.sampleSource === 'saved-reference' ? null : publicOffer(result.offer);
+        setOffer(currentOffer); setSaleAvailable(result.saleAvailable === true && currentOffer !== null);
         return artifact;
       }),
     ]);
     if (results[0].status === 'fulfilled') setHealth(results[0].value);
     else { setHealth(null); setConnectionError(results[0].reason instanceof Error ? results[0].reason.message : 'Unable to connect to the service.'); }
-    if (results[1].status === 'rejected') { setSample(null); setSavedSample(false); setSaleAvailable(false); setSampleError(results[1].reason instanceof Error ? results[1].reason.message : 'Public sample unavailable.'); }
+    if (results[1].status === 'rejected') { setSample(null); setSavedSample(false); setSaleAvailable(false); setOffer(null); setSampleError(results[1].reason instanceof Error ? results[1].reason.message : 'Public sample unavailable.'); }
     setLoading(false);
   }
   useEffect(() => { void connect(); }, []);
   const available = saleAvailable && health?.mode === 'testnet';
+  const referenceDemo = available && offer?.provenance.mode === 'reviewed-reference-demo';
   return <main className={styles.page}>
     <nav className={styles.navigation} aria-label="Research navigation"><a href="/">Agent CFO</a><a href="/brief/read">Read a purchased brief</a><a href="/brief/receipt">Receipts and recovery</a><a href="/overview">Operator workspace</a></nav>
     <header className={styles.hero}>
@@ -53,7 +78,8 @@ export default function BuyerPage() {
     <section aria-labelledby="preview-methodology">
       <h2 id="preview-methodology">Preview and methodology</h2>
       <p>Reported figures keep their units, periods and primary-source citations. Bull and bear arguments are analysis. NVDAc token telemetry appears separately.</p>
-      <p role="status" className={styles.muted}>{loading ? (sample ? 'Checking live service. The sample is ready to read.' : 'Loading the checked sample…') : connectionError || (available ? 'A prepared research revision is available for machine purchase.' : 'New sales are unavailable. Existing purchase recovery needs the live service.')}</p>
+      <p role="status" className={styles.muted}>{loading ? (sample ? 'Checking live service. The sample is ready to read.' : 'Loading the checked sample…') : connectionError || (available ? (referenceDemo ? 'A dated reference demo is available for machine purchase.' : 'A prepared research revision is available for machine purchase.') : 'New sales are unavailable. Existing purchase recovery needs the live service.')}</p>
+      {referenceDemo && <div className={styles.notice}><strong>Dated reference demo · evidence checked {researchDate(offer.evidenceCheckedAt)}</strong><p>This purchase delivers the fixed, precomputed source-checked report. No runtime model call or current disclosure refresh is claimed. The client requires <code>--allow-reference-demo</code> before it will authorize the 5-test-USDC payment.</p></div>}
       {sample && savedSample && <p className={styles.notice}>Saved checked sample · {researchDate(sample.payload.evidenceCheckedAt)}. Dates and figures are from this snapshot; it does not confirm live service or sale availability.</p>}
       {sampleError && <p className={styles.notice}>{sampleError}</p>}
       {(connectionError || sampleError) && <button disabled={loading} onClick={() => void connect()}>{loading ? 'Checking…' : 'Retry research connection'}</button>}
@@ -69,6 +95,7 @@ export default function BuyerPage() {
         <li>Inspect <code>purchased-report.json</code> and <code>monitoring-memo.md</code> in the private task directory. The execution log records the consumed report hash and confirmed settlement.</li>
       </ol>
       <pre className={styles.command}><code>node --env-file-if-exists=.private/buyer.env --import tsx scripts/buyer-agent.mjs</code></pre>
+      <details open={referenceDemo}><summary>Explicitly accept the dated reference demo</summary><p>Use this option only to buy the declared fixed reference snapshot. It does not enable live model generation or refresh the source dates. Payment still uses real Circle test USDC on Base Sepolia.</p><pre className={styles.command}><code>node --env-file-if-exists=.private/buyer.env --import tsx scripts/buyer-agent.mjs --allow-reference-demo</code></pre></details>
       <p className={styles.muted}>Retries use the same task directory and original authorization. They do not authorize a replacement purchase while settlement is uncertain.</p>
       <details><summary>Verify recovery without authorizing another payment</summary><pre className={styles.command}><code>node --env-file-if-exists=.private/buyer.env --import tsx scripts/buyer-agent.mjs --recover-only --verify-recovery</code></pre><p>The original report identity and hash must match after recovery. Keep signed requests and receipt capabilities private.</p></details>
       <p className={styles.muted}>This is a configured test participant, not evidence of customer demand. Report writing and buyer synthesis do not have access to treasury signers.</p>

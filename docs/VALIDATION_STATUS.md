@@ -1,6 +1,12 @@
 # Current release validation · 7 December 2026
 
+**Latest hosted checkpoint, 19:42 UTC:** Railway Free API https://agent-cfo-api-production.up.railway.app returns healthy 200s with the migrated private persistent SQLite store (revision 41, two historical purchases, 10 test USDC revenue, 5 reserve, no pending execution, autonomy disabled). The local API is stopped. Hash-checked backup transfer, hosted restore and full store/context verification passed. Original signed-request replay recovered the independent historical template purchase unchanged without a new signature/charge or revision change. See [DELIVERY_EVIDENCE.md](DELIVERY_EVIDENCE.md) for exact scope and hashes. This supersedes the earlier hosting/local-store statements below.
+
+The explicitly labelled reviewed-reference-demo path now passes 17 research/sample tests, 15 buyer tests, both typechecks and isolated signed-payment/replay/restart/legacy integration. It uses a fixed, source-checked report with explicit seller/buyer opt-ins; it does not complete the real-model-generation gate. Deploying that delta, publishing it on the volume, a hosted funded machine purchase/memo, live worker receipts and post-sale hosted restart/restore are still open at this checkpoint. Vercel's API proxy still needs connection to the live backend. Real browser signing remains unproven.
+
 ## Current source and release gates
+
+The following earlier checkpoint is retained for its original validation details; its hosting/model-dependent unavailability descriptions are superseded by the dated update above.
 
 **Hosting update:** the frontend is publicly reachable at https://agent-cfo-six.vercel.app, deployed from release commit `1d00c0f7ff8c3219e6af3fc3fd8e5f25156b92bc`. Public page requests returned 200, but the API health proxy returned 502 with no hosted backend configured. The user requires free hosting; no paid Render service was created. A free persistent API alternative is being checked. Frontend availability does not complete payment, treasury or hosted recovery gates; the local accounting store remains authoritative. See [the deployment record](DELIVERY_EVIDENCE.md).
 

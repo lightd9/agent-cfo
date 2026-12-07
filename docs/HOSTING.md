@@ -1,4 +1,6 @@
-# Render API configuration and safe custody cutover
+# Optional paid Render API and safe custody cutover
+
+**Render is not the selected host.** The default path is [Vercel](HOSTING_VERCEL.md) plus [Railway Free with persistent SQLite](HOSTING_RAILWAY.md), with no payment method. The Render blueprint below requires a paid service/disk. It is retained as an optional alternative only; do not create it, add billing or switch to it under the current no-payment requirement. No paid Render service has been created.
 
 Use the repository-root `render.yaml` to create one **paid Node API service** with a 1-GB private persistent disk. Deploy the frontend separately using [the Vercel guide](HOSTING_VERCEL.md); the blueprint creates no Render frontend. The API first runs in **restore-only mode**, serving HTTP 503 for every route. That gives you a running instance for authenticated Shell/SSH without starting accounting, payments or treasury reconciliation. Render's initial TCP status only means this restore listener is running; it does not mean the product is ready.
 
@@ -154,4 +156,4 @@ Choose a new `AGENT_STORE_PATH` filename in the dashboard while keeping restore 
 
 For rollback to the local host, keep hosted live mode **stopped**, take its latest verified backup and research snapshot, transfer them privately, and restore locally under the original deployment context with a new local store path. Verify before starting the single local writer. **Never restart the stale pre-cutover local database after the hosted service has accepted payments or executed transactions.** Any uncertain hosted transaction keeps its original exact signed bytes and hash for reconciliation. Do not discard it or authorize a replacement transaction merely to finish migration.
 
-Record public URLs and actual evidence in `DELIVERY_EVIDENCE.md`/`VALIDATION_STATUS.md` only after these checks run. Keep local fixtures, historical chain receipts, new machine purchase, real browser signing and hosted restart/restore as separate claims. No hosting account, paid service, public repository, post or submission has been created by these files.
+Record public URLs and actual evidence in `DELIVERY_EVIDENCE.md`/`VALIDATION_STATUS.md` only after these checks run. Keep local fixtures, historical chain receipts, new machine purchase, real browser signing and hosted restart/restore as separate claims. These optional instructions establish no Render deployment or recovery result; the selected no-payment hosting status is documented in HOSTING_RAILWAY.md and HOSTING_VERCEL.md.

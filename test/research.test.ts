@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { readFile, mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createArtifact, validateArtifact, hashPayload, canonicalJson, type ResearchArtifact } from '../apps/agent/src/research/contract.ts';
+import { createArtifact, validateArtifact, hashPayload, canonicalJson, REFERENCE_DEMO_ARTIFACT_HASH, REFERENCE_DEMO_DISCLOSURE, researchOfferProvenance, type ResearchArtifact } from '../apps/agent/src/research/contract.ts';
 import { extractSupplementFacts, verifyEvidenceFiles, retrieveEvidence, plainText, type EvidencePack } from '../apps/agent/src/research/evidence.ts';
 import { generateResearch } from '../apps/agent/src/research/writer.ts';
 import { publishArtifact, loadPublishedArtifact, withdrawOffer } from '../apps/agent/src/research/publication.ts';
+import { publishReferenceDemo } from '../scripts/publish-reference-demo.mjs';
 
 const root=fileURLToPath(new URL('..',import.meta.url));
 const reference=JSON.parse(await readFile(new URL('../docs/research/reference-brief.json',import.meta.url),'utf8')) as ResearchArtifact;
@@ -66,5 +67,41 @@ test('immutable publication, explicit withdrawal and old revision recovery remai
     await publishArtifact(dir,a);await withdrawOffer(dir,'new filing could not be incorporated');await assert.rejects(loadPublishedArtifact(dir),/No saleable/);
     assert.equal(validateArtifact(JSON.parse(await readFile(published.artifactPath,'utf8'))).artifactHash,a.artifactHash);
     await writeFile(published.artifactPath,'tampered');await assert.rejects(publishArtifact(dir,a));
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('only explicit pinned reference demo opts out of live writer and discovery-age gates without changing provenance',()=>{
+  const now=new Date(Date.parse(reference.payload.evidenceCheckedAt)+10*86_400_000);
+  assert.equal(reference.artifactHash,REFERENCE_DEMO_ARTIFACT_HASH);
+  assert.throws(()=>validateArtifact(reference,{requireSaleable:true,requireFreshCoverage:true,now}),/real model generation/);
+  assert.deepEqual(validateArtifact(reference,{requireSaleable:true,requireFreshCoverage:true,allowReferenceDemo:true,now}),reference);
+  assert.deepEqual(researchOfferProvenance(reference),{mode:'reviewed-reference-demo',generationMethod:'reference-reviewed',label:REFERENCE_DEMO_DISCLOSURE,freshness:'dated-fixed-snapshot'});
+  for(const change of [p=>{p.revision='unreviewed-reference';},p=>{p.evidenceCheckedAt=p.generatedAt;},p=>{p.generation.responseId='pretend-response';},p=>{p.facts[0].value+=1;}]){
+    const p=structuredClone(reference.payload);change(p);assert.throws(()=>validateArtifact(createArtifact(p),{requireSaleable:true,allowReferenceDemo:true,now}),/real model generation/);
+  }
+  const model=fixture();assert.throws(()=>validateArtifact(model,{requireSaleable:true,requireFreshCoverage:true,allowReferenceDemo:true,now:new Date(Date.parse(model.payload.evidenceCheckedAt)+86_400_001)}),/twenty-four hours/);
+});
+
+test('deliberate reference publication verifies retained evidence, requires runtime opt-in and keeps immutable recovery after withdrawal',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'agent-cfo-reference-demo-'));
+  try{
+    await assert.rejects(publishArtifact(dir,reference),/real model generation/);
+    const published=await publishReferenceDemo({root,directory:dir});
+    assert.equal(published.realModelGenerationCompleted,false);assert.equal(published.artifactHash,REFERENCE_DEMO_ARTIFACT_HASH);
+    await assert.rejects(loadPublishedArtifact(dir),/real model generation/);
+    const now=new Date(Date.parse(reference.payload.evidenceCheckedAt)+10*86_400_000);
+    assert.deepEqual(await loadPublishedArtifact(dir,{allowReferenceDemo:true,now}),reference);
+    const pointer=JSON.parse(await readFile(published.pointerPath,'utf8'));delete pointer.provenance;
+    await writeFile(published.pointerPath,JSON.stringify(pointer));await assert.rejects(loadPublishedArtifact(dir,{allowReferenceDemo:true}),/disclosure|finite JSON/);
+    await publishReferenceDemo({root,directory:dir});
+    await withdrawOffer(dir,'demo withdrawn');await assert.rejects(loadPublishedArtifact(dir,{allowReferenceDemo:true}),/No saleable/);
+    assert.deepEqual(validateArtifact(JSON.parse(await readFile(published.artifactPath,'utf8'))),reference);
+    const wrongRoot=await mkdtemp(join(tmpdir(),'agent-cfo-missing-evidence-'));
+    try{
+      await assert.rejects(publishArtifact(dir,reference,{allowReferenceDemo:true,evidenceRoot:wrongRoot}));
+      await mkdir(join(wrongRoot,'docs/research'),{recursive:true});await writeFile(join(wrongRoot,'docs/research/evidence-pack.json'),JSON.stringify(pack));
+      const firstSource=join(wrongRoot,pack.sources[0].retainedPath);await mkdir(dirname(firstSource),{recursive:true});await writeFile(firstSource,'corrupted primary-source snapshot');
+      await assert.rejects(publishArtifact(dir,reference,{allowReferenceDemo:true,evidenceRoot:wrongRoot}),/checksum mismatch/);
+    }finally{await rm(wrongRoot,{recursive:true,force:true});}
   }finally{await rm(dir,{recursive:true,force:true});}
 });

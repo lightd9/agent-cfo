@@ -2,6 +2,20 @@
 
 This is the current implementation record for PRODUCT_DELIVERY_PLAN.md. Historical chain proofs retain their original template-product identity.
 
+## Current hosted checkpoint — 7 December, 19:42 UTC
+
+The API is now running on Railway Free at https://agent-cfo-api-production.up.railway.app, deployment `b795986d-baeb-4b23-8cba-a881b8bcb359`, from curated release `73550fe0528df5d9ed41c2720f00ab526b87d913`. Public `/api/health` and `/api/position` returned 200: SQLite WAL/FULL healthy with its lease held, revision 41, autonomy disabled, no pending execution, historical revenue 10 and protected reserve 5 test USDC. Vercel's frontend remains at https://agent-cfo-six.vercel.app; connecting its API proxy and deploying the reference-demo delta are next, not established by this checkpoint.
+
+The original local API was gracefully stopped before migration. Its verified 16,384-byte backup (SHA-256 `20afbaf29e70c9a7d48d09159b41082bde7a284a3cfa8578289a3a742a016c76`) was privately transferred to the 500-MB persistent Railway volume, restored into a new database path, and independently passed the hosted store/context validator. Restoration preserved revision 41 and both paid records. Only the operator runtime was uploaded; owner, buyer and model keys remain local. No paid plan, card, top-up or paid Render resource was selected. The account reports an active Free subscription; finite free allowance and sleep/cold-start behavior still apply.
+
+The independent historical buyer's ORIGINAL signed request was replayed against HTTPS at 19:42 UTC. All persisted purchase fields, including its report and private retrieval credential, matched the retained original; legacy first-response position/execution telemetry was excluded because it was never stored as purchased content. Canonical purchased-record SHA-256: `6f269dab1ce880e630ffda55075cafa60dcbdc2f3e431943e2af8dc89c98e379`. Settlement remained `0x632dc210237ef05968a4a00dd4e745b02f423e16db68a54359a2df62903bb0c7`, and accounting stayed revision 41. No new signature, charge or sale occurred. This remains a legacy-template recovery proof.
+
+The reviewed-reference demonstration is implemented with explicit seller and buyer opt-ins and the single pinned reference hash `df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68`. It retains original evidence/generation dates and `reference-reviewed` provenance; it makes no runtime model claim. New checks passed: 17 research/sample cases, 15 buyer cases, both typechecks and isolated signed-payment/replay/restart/legacy integration. Its hosted publication, funded buyer consumption and worker outcome have not yet been demonstrated. Real model generation remains blocked by the application's provider restriction.
+
+The older checkpoint below is retained as history. Statements there about a local authoritative API, unavailable public API or Render being the default are superseded by this section. Historical test passes remain tied to their tested source, rather than attributed to later changes.
+
+## Previous implementation checkpoint
+
 | Gate | Observed result |
 | --- | --- |
 | Checked research reference | Reference Markdown and matching JSON exist, with five facts from retained official earnings tables and twelve hashed primary sources. Independent root review checked the late-filing notice and the extraction/period distinction. |

@@ -130,7 +130,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
       <p>Latest issuer filing checked: {researchDate(p.coverage.latestFilingDate)}. {p.coverage.status === 'current-checked' ? 'Current at the declared evidence-check time.' : 'Coverage is incomplete; this revision is not available for a new purchase.'}</p>
       {p.coverage.unincorporatedDisclosures.length > 0 && <div className={styles.notice}><strong>Newer disclosures not incorporated</strong><ul>{p.coverage.unincorporatedDisclosures.map((value, i) => <li key={i}>{value}</li>)}</ul></div>}
       <ul>{p.limitations.map((value, index) => <li key={index}>{value}</li>)}</ul>
-      <p className={styles.muted}>Writing method: {p.generation.method === 'openai' ? `OpenAI structured synthesis (${p.generation.model}); facts and citations checked by deterministic validation.` : 'Checked reference report; this sample is not proof of a completed model-generated purchase.'}</p>
+      <p className={styles.muted}>Writing method: {p.generation.method === 'openai' ? `OpenAI structured synthesis (${p.generation.model}); facts and citations checked by deterministic validation.` : 'Precomputed source-checked reference report. No runtime model call was made; a purchase of this revision demonstrates delivery of the dated reference snapshot.'}</p>
       <p>{p.disclaimer}</p>
     </section>
   </>;
@@ -140,6 +140,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
       <p className={styles.eyebrow}>{sample ? 'Public sample · no purchase required' : 'Your purchased revision'}</p>
       <h2>{p.title}</h2>
       <p>{p.question}</p>
+      {p.generation.method === 'reference-reviewed' && <p className={styles.notice}><strong>Dated reference snapshot</strong> · Evidence checked {researchDate(p.evidenceCheckedAt)}. Source dates and content belong to this fixed revision; current disclosures are not rechecked when it is read or purchased. No completed live model generation is claimed.</p>}
       <dl className={styles.metadata}>
         <div><dt>Reporting period</dt><dd>{p.reportingPeriod.label}</dd></div>
         <div><dt>Period ended</dt><dd>{researchDate(p.reportingPeriod.end)}</dd></div>

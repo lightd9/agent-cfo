@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { createArtifact, hashPayload } from '../apps/agent/src/research/contract.ts';
+import { createArtifact, hashPayload, REFERENCE_DEMO_ARTIFACT_HASH, REFERENCE_DEMO_DISCLOSURE, researchOfferProvenance } from '../apps/agent/src/research/contract.ts';
 import { createBriefOrder, parseBriefPayment, validateBriefOrderPayment } from '../apps/agent/src/brief-orders.ts';
 import { createMonitoringMemo, parseArguments, runBuyerTask, safeApiUrl, validateBuyerOffer, validatePurchasedDelivery } from '../scripts/buyer-agent.mjs';
 
@@ -17,6 +17,8 @@ const OPERATOR = '0x4444444444444444444444444444444444444444';
 const USDC = '0x036CbD53842c5426634e7929541eC2318f3dCF7e';
 const API = 'http://127.0.0.1:3001';
 const NOW = new Date('2026-12-07T10:00:00.000Z');
+const REFERENCE_NOW = new Date('2026-12-10T10:00:00.000Z');
+const reference = JSON.parse(readFileSync(new URL('../docs/research/reference-brief.json', import.meta.url), 'utf8'));
 const TX = `0x${'a'.repeat(64)}`;
 const health = { apiVersion: 2, mode: 'testnet', chainId: 84532, testnetConfigured: true, payToMatchesAgent: true,
   mandateEnforced: true, executionReady: true, accountingHealthy: true, pendingExecution: null,
@@ -50,11 +52,11 @@ function fixtureArtifact() {
     disclaimer: 'Educational test fixture. No trading authority. Test assets are not securities.',
   });
 }
-function fixtureOffer(artifact = fixtureArtifact(), payer = BUYER.address) {
-  const order = createBriefOrder({ artifactId: artifact.artifactId, artifactHash: artifact.artifactHash, payer, recipient: RECIPIENT }, { now: NOW });
+function fixtureOffer(artifact = fixtureArtifact(), payer = BUYER.address, now = NOW) {
+  const order = createBriefOrder({ artifactId: artifact.artifactId, artifactHash: artifact.artifactHash, payer, recipient: RECIPIENT }, { now });
   return { x402Version: 2, accepts: [{ scheme: 'exact', network: 'eip155:84532', amount: '5000000', maxAmountRequired: '5000000', asset: USDC,
     payTo: RECIPIENT, resource: `${API}/api/brief`, maxTimeoutSeconds: 60, extra: { name: 'USDC', version: '2' } }], order,
-    artifact: { artifactId: artifact.artifactId, artifactHash: artifact.artifactHash } };
+    artifact: { artifactId: artifact.artifactId, artifactHash: artifact.artifactHash, provenance: researchOfferProvenance(artifact) } };
 }
 function context(payer = BUYER.address) { return { recipient: RECIPIENT, payer, health, api: API, now: NOW }; }
 function temp() { return mkdtempSync(join(tmpdir(), 'agent-cfo-buyer-test-')); }
@@ -62,7 +64,7 @@ function delivery(artifact, order) { return { artifact, orderId: order.orderId, 
   payment: { mode: 'testnet', payer: BUYER.address, txHash: TX } }; }
 
 function harness(dir, options = {}) {
-  const artifact = fixtureArtifact(); const offer = fixtureOffer(artifact);
+  const artifact = options.artifact ?? fixtureArtifact(); const offer = fixtureOffer(artifact, BUYER.address, options.clock?.() ?? NOW);
   const stats = { signs: 0, charges: new Set(), paidHeaders: [], paidBodies: [], healthReads: 0 };
   let shouldLose = options.loseResponse ?? false;
   const deps = {
@@ -87,7 +89,7 @@ function harness(dir, options = {}) {
       assert.equal(saved.header, header);
       assert.equal(saved.body, init.body);
       validateBriefOrderPayment(saved.order, header, { skipExpiry: true });
-      assert.ok(BigInt(parseBriefPayment(header).authorization.validBefore) <= BigInt(Math.floor(NOW.getTime() / 1000) + 60), 'authorization must obey facilitator offer timeout');
+      assert.ok(BigInt(parseBriefPayment(header).authorization.validBefore) <= BigInt(Math.floor(Date.parse(offer.order.createdAt) / 1000) + 60), 'authorization must obey facilitator offer timeout');
       stats.paidHeaders.push(header); stats.paidBodies.push(init.body);
       stats.charges.add(parseBriefPayment(header).authorization.nonce);
       if (shouldLose) { shouldLose = false; throw new Error('Fixture lost HTTP response after settlement.'); }
@@ -107,12 +109,90 @@ test('buyer accepts one exact offer and rejects financial, artifact, commitment 
     value => { value.order.artifactHash = 'f'.repeat(64); }, value => { value.artifact.artifactHash = 'f'.repeat(64); },
     value => { value.order.payer = OWNER; }, value => { value.accepts.push(value.accepts[0]); },
     value => { value.accepts[0].resource = 'https://unexpected.example/api/brief'; },
+    value => { delete value.artifact.provenance; }, value => { value.artifact.provenance.generationMethod = 'reference-reviewed'; },
   ]) {
     const bad = structuredClone(offer); mutate(bad);
     assert.throws(() => validateBuyerOffer(bad, context()));
   }
   assert.throws(() => validateBuyerOffer(fixtureOffer(fixtureArtifact(), OWNER), context(OWNER)), /Self-payments/);
   assert.throws(() => validateBuyerOffer(fixtureOffer(), { ...context(), now: new Date(NOW.getTime() + 290000) }), /too little time/);
+});
+
+test('reviewed reference offer requires explicit consent, exact pin and truthful metadata before a signature', async () => {
+  assert.equal(reference.artifactHash, REFERENCE_DEMO_ARTIFACT_HASH);
+  const offer = fixtureOffer(reference, BUYER.address, REFERENCE_NOW);
+  const demoContext = { ...context(), now: REFERENCE_NOW };
+  assert.throws(() => validateBuyerOffer(offer, demoContext), /--allow-reference-demo/);
+  const accepted = validateBuyerOffer(offer, { ...demoContext, allowReferenceDemo: true });
+  assert.equal(accepted.provenance.label, REFERENCE_DEMO_DISCLOSURE);
+  assert.equal(accepted.provenance.freshness, 'dated-fixed-snapshot');
+  for (const mutate of [
+    value => { delete value.artifact.provenance; },
+    value => { value.artifact.provenance.mode = 'model-generated'; },
+    value => { value.artifact.provenance.generationMethod = 'openai'; },
+    value => { value.artifact.provenance.freshness = 'current-discovery-check'; },
+    value => { value.artifact.provenance.label = 'Fresh model synthesis'; },
+    value => {
+      const hash = 'f'.repeat(64);
+      value.order = createBriefOrder({ artifactId: `nvda-${hash}`, artifactHash: hash, payer: BUYER.address, recipient: RECIPIENT }, { now: REFERENCE_NOW });
+      value.artifact.artifactId = value.order.artifactId; value.artifact.artifactHash = hash;
+    },
+  ]) {
+    const bad = structuredClone(offer); mutate(bad);
+    assert.throws(() => validateBuyerOffer(bad, { ...demoContext, allowReferenceDemo: true }));
+  }
+  const refusal = harness(temp(), { artifact: reference, clock: () => REFERENCE_NOW });
+  await assert.rejects(runBuyerTask(refusal.options, refusal.deps), /--allow-reference-demo/);
+  assert.equal(refusal.stats.signs, 0); assert.equal(refusal.stats.charges.size, 0);
+  assert.equal(existsSync(join(refusal.options.taskDir, 'signed-request.json')), false);
+});
+
+test('consented reference demo consumes its original dated source report and recovers without renewed consent or charge', async () => {
+  let now = REFERENCE_NOW; const log = [];
+  const h = harness(temp(), { artifact: reference, loseResponse: true, clock: () => now });
+  await assert.rejects(runBuyerTask({ ...h.options, allowReferenceDemo: true }, { ...h.deps, log: line => log.push(line) }), /SAME task directory/);
+  const outboxFile = join(h.options.taskDir, 'signed-request.json');
+  const original = readFileSync(outboxFile, 'utf8'); const saved = JSON.parse(original);
+  assert.deepEqual(saved.researchAcceptance, { artifactHash: REFERENCE_DEMO_ARTIFACT_HASH, provenance: researchOfferProvenance(reference), allowReferenceDemo: true });
+  now = new Date(REFERENCE_NOW.getTime() + 10 * 86_400_000);
+  const result = await runBuyerTask({ ...h.options, recoverOnly: true }, { ...h.deps, account: undefined, log: line => log.push(line) });
+  assert.equal(result.artifactHash, REFERENCE_DEMO_ARTIFACT_HASH);
+  assert.deepEqual(JSON.parse(readFileSync(result.reportFile, 'utf8')), reference);
+  assert.equal(readFileSync(outboxFile, 'utf8'), original);
+  assert.equal(h.stats.signs, 1); assert.equal(h.stats.charges.size, 1); assert.equal(h.stats.healthReads, 1);
+  assert.equal(h.stats.paidHeaders[0], h.stats.paidHeaders[1]); assert.equal(h.stats.paidBodies[0], h.stats.paidBodies[1]);
+  assert.match(log.join('\n'), new RegExp(REFERENCE_DEMO_DISCLOSURE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.ok(result.memo.includes(REFERENCE_DEMO_DISCLOSURE));
+  assert.ok(result.memo.includes(reference.payload.evidenceCheckedAt));
+  for (const fact of reference.payload.facts) assert.ok(result.memo.includes(`[${fact.id}]`));
+  const offline = await runBuyerTask({ ...h.options, recoverOnly: true }, { ...h.deps, account: undefined,
+    fetch: async () => { throw new Error('Original receipt recovery has no service dependency.'); } });
+  assert.equal(offline.artifactHash, result.artifactHash); assert.equal(h.stats.signs, 1);
+});
+
+test('reference delivery cannot bypass original consent or change its reviewed provenance', () => {
+  const offer = fixtureOffer(reference, BUYER.address, REFERENCE_NOW);
+  const saved = { order: offer.order, payer: BUYER.address,
+    researchAcceptance: { artifactHash: reference.artifactHash, provenance: researchOfferProvenance(reference), allowReferenceDemo: true } };
+  assert.equal(validatePurchasedDelivery(delivery(reference, offer.order), saved, REFERENCE_NOW).artifactHash, reference.artifactHash);
+  for (const change of [
+    value => { delete value.researchAcceptance; },
+    value => { value.researchAcceptance.allowReferenceDemo = false; },
+    value => { value.researchAcceptance.artifactHash = 'f'.repeat(64); },
+    value => { value.researchAcceptance.provenance.generationMethod = 'openai'; },
+    value => { value.researchAcceptance.provenance.freshness = 'current-discovery-check'; },
+  ]) {
+    const bad = structuredClone(saved); change(bad);
+    assert.throws(() => validatePurchasedDelivery(delivery(reference, offer.order), bad, REFERENCE_NOW));
+  }
+  for (const change of [
+    value => { value.payload.generation.method = 'openai'; value.payload.generation.model = 'invented'; value.payload.generation.responseId = 'invented'; },
+    value => { value.payload.evidenceCheckedAt = REFERENCE_NOW.toISOString(); value.payload.generatedAt = REFERENCE_NOW.toISOString(); },
+    value => { value.payload.facts[0].value++; },
+  ]) {
+    const bad = structuredClone(reference); change(bad); bad.artifactHash = hashPayload(bad.payload); bad.artifactId = `nvda-${bad.artifactHash}`;
+    assert.throws(() => validatePurchasedDelivery(delivery(bad, offer.order), saved, REFERENCE_NOW));
+  }
 });
 
 test('buyer refuses remote HTTP, URL credentials, and surprise resource endpoints', () => {
@@ -142,13 +222,17 @@ test('one command signs once, persists before submission, consumes exact artifac
   assert.equal(existsSync(join(dir, 'buyer.lease.json')), false);
 });
 
-test('completed task reuses its private receipt and never buys or signs again', async () => {
+test('completed task with a pre-provenance model outbox reuses its private receipt and never buys or signs again', async () => {
   const h = harness(temp());
   const first = await runBuyerTask(h.options, h.deps);
+  const outboxFile = join(h.options.taskDir, 'signed-request.json');
+  const historical = JSON.parse(readFileSync(outboxFile, 'utf8')); delete historical.researchAcceptance;
+  const original = JSON.stringify(historical); writeFileSync(outboxFile, original);
   const second = await runBuyerTask({ ...h.options, recoverOnly: true }, { ...h.deps, account: undefined,
     fetch: async () => { throw new Error('No network dependency allowed.'); } });
   assert.equal(first.artifactHash, second.artifactHash);
   assert.equal(h.stats.signs, 1); assert.equal(h.stats.paidHeaders.length, 1);
+  assert.equal(readFileSync(outboxFile, 'utf8'), original);
 });
 
 test('lost response recovers same authorization/body after expiry with treasury health unavailable and no signing key', async () => {
@@ -240,8 +324,8 @@ test('memo contains only purchased facts/analysis and clearly separates token te
 });
 
 test('CLI arguments expose explicit recovery controls and reject unrecognized/missing values', () => {
-  assert.deepEqual(parseArguments(['--task-dir', '.private/example', '--recover-only', '--verify-recovery', '--settlement-tx', TX]),
-    { taskDir: '.private/example', recoverOnly: true, verifyRecovery: true, settlementTx: TX });
+  assert.deepEqual(parseArguments(['--task-dir', '.private/example', '--recover-only', '--verify-recovery', '--settlement-tx', TX, '--allow-reference-demo']),
+    { taskDir: '.private/example', recoverOnly: true, verifyRecovery: true, settlementTx: TX, allowReferenceDemo: true });
   assert.throws(() => parseArguments(['--task-dir']), /Missing value/);
   assert.throws(() => parseArguments(['--private-key', 'secret']), /Unsupported argument/);
 });

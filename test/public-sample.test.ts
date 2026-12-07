@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { createServer, type IncomingHttpHeaders } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { GET } from '../apps/web/app/api/brief/sample/route.ts';
-import { validateArtifact, hashPayload } from '../apps/agent/src/research/contract.ts';
+import { validateArtifact, hashPayload, researchOfferProvenance } from '../apps/agent/src/research/contract.ts';
 
 const reference = JSON.parse(readFileSync(new URL('../docs/research/reference-brief.json', import.meta.url), 'utf8'));
+const demoOffer = { artifactId: reference.artifactId, artifactHash: reference.artifactHash, evidenceCheckedAt: reference.payload.evidenceCheckedAt, provenance: researchOfferProvenance(reference) };
 
 function configure(t: TestContext, upstream?: string) {
   const previous = process.env.AGENT_API_URL;
@@ -65,13 +66,14 @@ test('an unavailable API cannot advertise sales or leak its diagnostics into the
 
 test('the public route uses an available checked upstream sample and its explicit sale status without forwarding private fields', async t => {
   const requests = await publicUpstream(t, 200, {
-    sample: { ...reference, recoveryToken: 'fixture-private-recovery' }, saleAvailable: true,
+    sample: { ...reference, recoveryToken: 'fixture-private-recovery' }, saleAvailable: true, offer: demoOffer,
     operatorToken: 'fixture-private-operator', label: 'unchecked upstream label',
   });
   const response = await GET();
   const result = await response.json();
   assert.equal(result.sampleSource, 'upstream');
   assert.equal(result.saleAvailable, true);
+  assert.deepEqual(result.offer,demoOffer);
   assert.deepEqual(result.sample, reference);
   assert.equal(requests[0].path, '/api/brief/sample');
   assert.equal(requests[0].headers.authorization, undefined);
@@ -82,6 +84,16 @@ test('the public route uses an available checked upstream sample and its explici
   assert.equal(response.headers.has('set-cookie'), false);
   assert.equal(JSON.stringify(result).includes('fixture-private'), false);
   assert.notEqual(result.label, 'unchecked upstream label');
+});
+
+test('unlabelled or misleading offers never advertise the reference as newly generated current research', async t => {
+  const body={sample:reference,saleAvailable:true,offer:structuredClone(demoOffer)};
+  await publicUpstream(t,200,body);
+  for(const change of [v=>{delete v.offer;},v=>{v.offer.artifactHash='f'.repeat(64);v.offer.artifactId=`nvda-${v.offer.artifactHash}`;},v=>{v.offer.provenance.label='Fresh AI-generated research';},v=>{v.offer.provenance.mode='model-generated';v.offer.provenance.generationMethod='openai';v.offer.provenance.freshness='current-discovery-check';},v=>{v.offer.evidenceCheckedAt=new Date().toISOString();}]){
+    const altered=structuredClone(body);change(altered);
+    const fetch=t.mock.method(globalThis,'fetch',async()=>Response.json(altered));
+    try{const result=await(await GET()).json();assert.equal(result.saleAvailable,false);assert.equal(result.offer,null);assert.deepEqual(result.sample,reference);}finally{fetch.mock.restore();}
+  }
 });
 
 test('an available sample never treats a truthy string as live sale availability', async t => {

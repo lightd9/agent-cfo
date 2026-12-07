@@ -7,7 +7,7 @@ import { paymentRequestKey, newRecoveryToken, hasRecoveryToken, expiredAuthoriza
 import { WorkQueue, QueueFullError } from './work-queue.ts';
 import { startAutonomy } from './autonomy.ts';
 import { createBriefOrder, canonicalPaymentIdentity, parseBriefPayment, validateBriefOrderPayment, type BriefOrder } from './brief-orders.ts';
-import { validateArtifact, type ResearchArtifact } from './research/contract.ts';
+import { validateArtifact, researchOfferProvenance, type ResearchArtifact } from './research/contract.ts';
 import { loadPublishedArtifact } from './research/publication.ts';
 import { BRIEF_ALLOCATION, commitBriefSale, unreconciledPaymentUsdc } from './brief-sales.ts';
 import { readFile } from 'node:fs/promises';
@@ -255,9 +255,14 @@ function protectedCashUsdc() { return state.reserveUsdc + unreconciledPaymentUsd
 
 /** Only a deliberately published, validated revision can invite a new payment. */
 async function preparedArtifact(): Promise<ResearchArtifact> {
+  const allowReferenceDemo = MODE === 'testnet' && process.env.RESEARCH_ALLOW_REFERENCE_DEMO === 'true';
   const path = process.env.RESEARCH_ARTIFACT_PATH;
-  if (path) return validateArtifact(JSON.parse(await readFile(resolve(path), 'utf8')), { requireSaleable: true, requireFreshCoverage: true });
-  return loadPublishedArtifact(process.env.RESEARCH_PUBLICATION_DIR ?? fileURLToPath(new URL('../../../.private/research/', import.meta.url)));
+  if (path) {
+    // The dated reference exception requires the deliberate durable publisher;
+    // a direct-file development override must still satisfy the real writer gate.
+    return validateArtifact(JSON.parse(await readFile(resolve(path), 'utf8')), { requireSaleable: true, requireFreshCoverage: true });
+  }
+  return loadPublishedArtifact(process.env.RESEARCH_PUBLICATION_DIR ?? fileURLToPath(new URL('../../../.private/research/', import.meta.url)), { allowReferenceDemo });
 }
 
 /** Verify the presented signature BEFORE using a public payer/nonce as a key. */
@@ -301,7 +306,7 @@ function paymentRequiredBody(order?: BriefOrder, artifact?: ResearchArtifact) {
     accepts: [briefRequirements(PAY_TO)],
     product: 'NVDA Research Brief — $5 test USDC (Base Sepolia)',
     ...(order ? { order } : {}),
-    ...(artifact ? { artifact: { artifactId: artifact.artifactId, artifactHash: artifact.artifactHash, schemaVersion: artifact.schemaVersion, reportingPeriod: artifact.payload.reportingPeriod, evidenceCheckedAt: artifact.payload.evidenceCheckedAt, generatedAt: artifact.payload.generatedAt, revision: artifact.payload.revision } } : {}),
+    ...(artifact ? { artifact: { artifactId: artifact.artifactId, artifactHash: artifact.artifactHash, schemaVersion: artifact.schemaVersion, reportingPeriod: artifact.payload.reportingPeriod, evidenceCheckedAt: artifact.payload.evidenceCheckedAt, generatedAt: artifact.payload.generatedAt, revision: artifact.payload.revision, provenance: researchOfferProvenance(artifact) } } : {}),
   };
 }
 function paymentRequiredHeaders(order?: BriefOrder, artifact?: ResearchArtifact) {
@@ -405,10 +410,10 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse) {
   }
   if (url.pathname === '/api/brief/sample' && req.method === 'GET') {
     try {
-      let saleAvailable = false;
-      try { await preparedArtifact(); saleAvailable = true; } catch { /* Sample remains independently readable. */ }
+      let offer: Record<string, unknown> | null = null;
+      try { const artifact = await preparedArtifact(); offer = { artifactId: artifact.artifactId, artifactHash: artifact.artifactHash, evidenceCheckedAt: artifact.payload.evidenceCheckedAt, provenance: researchOfferProvenance(artifact) }; } catch { /* Sample remains independently readable. */ }
       const sample = validateArtifact(JSON.parse(await readFile(fileURLToPath(new URL('../../../docs/research/reference-brief.json', import.meta.url)), 'utf8')));
-      return send(res, 200, { sample, saleAvailable, label: 'Public checked reference sample; purchased generation has its own immutable revision and hash' });
+      return send(res, 200, { sample, saleAvailable: offer !== null, offer, label: 'Public checked reference sample; any sale separately identifies its writing method, dates and immutable hash' });
     } catch { return send(res, 503, { error: 'Research sample is being prepared; no payment is requested.' }); }
   }
   if (url.pathname === '/api/brief/reconcile' && req.method === 'POST') {

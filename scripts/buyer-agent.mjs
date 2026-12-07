@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { assertLivePaymentHealth, assertLivePaymentTerms } from './lib/payment-safety.mjs';
 import { ensurePrivateDirectory, writePrivateFile } from './lib/private-files.mjs';
 import { parseBriefOrder, validateBriefOrderPayment } from '../apps/agent/src/brief-orders.ts';
-import { validateArtifact } from '../apps/agent/src/research/contract.ts';
+import { canonicalJson, REFERENCE_DEMO_ARTIFACT_HASH, REFERENCE_DEMO_DISCLOSURE, researchOfferProvenance, validateArtifact } from '../apps/agent/src/research/contract.ts';
 
 const require = createRequire(new URL('../apps/agent/package.json', import.meta.url));
 const { createPublicClient, http, recoverTypedDataAddress } = require('viem');
@@ -45,8 +45,42 @@ function resourceUrl(accepted, api, expected) {
   return actual;
 }
 
+function validateResearchAcceptance(provenance, artifactHash, allowReferenceDemo) {
+  check(provenance && typeof provenance === 'object' && !Array.isArray(provenance)
+    && typeof provenance.label === 'string' && provenance.label.trim().length > 0 && provenance.label.length <= 2000,
+  'Research offer must disclose its writing method and freshness. Nothing was signed.');
+  const referenceDemo = provenance.mode === 'reviewed-reference-demo';
+  if (referenceDemo || artifactHash === REFERENCE_DEMO_ARTIFACT_HASH) {
+    check(referenceDemo && artifactHash === REFERENCE_DEMO_ARTIFACT_HASH
+      && provenance.generationMethod === 'reference-reviewed' && provenance.freshness === 'dated-fixed-snapshot'
+      && provenance.label === REFERENCE_DEMO_DISCLOSURE,
+    'Reference demo terms must identify the exact pinned, dated source-checked report without claiming model generation. Nothing was signed.');
+    check(allowReferenceDemo === true,
+      'This offer is a precomputed reference demo. Use --allow-reference-demo only to accept its disclosed fixed snapshot; no model generation is claimed. Nothing was signed.');
+  } else check(provenance.mode === 'model-generated' && provenance.generationMethod === 'openai'
+    && provenance.freshness === 'current-discovery-check', 'Unsupported research offer provenance. Nothing was signed.');
+  return { mode: provenance.mode, generationMethod: provenance.generationMethod, label: provenance.label, freshness: provenance.freshness };
+}
+
+function savedResearchAcceptance(saved) {
+  // Outboxes created before provenance metadata existed retain their original
+  // OpenAI-only recovery path. They can never authorize the reference exception.
+  if (saved.researchAcceptance === undefined) {
+    check(saved.order.artifactHash !== REFERENCE_DEMO_ARTIFACT_HASH,
+      'Reference demo recovery requires its original saved provenance acceptance. Preserve the request; no replacement was signed.');
+    return { allowReferenceDemo: false, provenance: null };
+  }
+  const acceptance = saved.researchAcceptance;
+  check(acceptance && typeof acceptance === 'object' && acceptance.artifactHash === saved.order.artifactHash
+    && typeof acceptance.allowReferenceDemo === 'boolean', 'Saved research acceptance differs from the original artifact. Preserve the request; no replacement was signed.');
+  const provenance = validateResearchAcceptance(acceptance.provenance, acceptance.artifactHash, acceptance.allowReferenceDemo);
+  check(acceptance.allowReferenceDemo === (provenance.mode === 'reviewed-reference-demo'),
+    'Saved reference-demo acceptance is inconsistent. Preserve the request; no replacement was signed.');
+  return { allowReferenceDemo: acceptance.allowReferenceDemo, provenance };
+}
+
 /** Validate the unsigned offer, then rederive its signed nonce commitment locally. */
-export function validateBuyerOffer(offer, { recipient, payer, health, api, expectedResource, now = new Date() }) {
+export function validateBuyerOffer(offer, { recipient, payer, health, api, expectedResource, allowReferenceDemo = false, now = new Date() }) {
   const accepted = assertLivePaymentTerms(offer, recipient, payer,
     [health.ownerWallet, health.operatorWallet, health.agentWallet, health.treasuryAddress].filter(Boolean));
   check(offer.accepts.length === 1, 'Exactly one fixed-price payment option is supported. Nothing was signed.');
@@ -61,8 +95,9 @@ export function validateBuyerOffer(offer, { recipient, payer, health, api, expec
   check(order.artifactId === `nvda-${order.artifactHash}`, 'Unsupported artifact identity. Nothing was signed.');
   check(Date.parse(order.createdAt) <= now.getTime() && Date.parse(order.expiresAt) - now.getTime() >= 15_000,
     'Order is not yet valid or leaves too little time to authorize safely. Nothing was signed.');
+  const provenance = validateResearchAcceptance(offer.artifact.provenance, order.artifactHash, allowReferenceDemo);
   const resource = resourceUrl(accepted, api, expectedResource);
-  return { accepted, order, resource };
+  return { accepted, order, resource, provenance };
 }
 
 function typedMessage(authorization) {
@@ -77,6 +112,7 @@ async function validateOutbox(saved) {
   const { payment } = validateBriefOrderPayment(order, saved.header, { skipExpiry: true });
   check(saved.body === JSON.stringify({ orderId: order.orderId }) && sameAddress(saved.payer, order.payer) && sameAddress(saved.recipient, order.recipient),
     'Saved original request does not match its order. Preserve it for recovery.');
+  savedResearchAcceptance(saved);
   const signer = await recoverTypedDataAddress({ domain: DOMAIN, types: TRANSFER_TYPES, primaryType: 'TransferWithAuthorization',
     message: typedMessage(payment.authorization), signature: payment.signature });
   check(sameAddress(signer, saved.payer), 'Saved authorization signature does not match its buyer. Preserve the original file.');
@@ -85,9 +121,12 @@ async function validateOutbox(saved) {
 
 /** The report is useful only if it is exactly the version the buyer authorized. */
 export function validatePurchasedDelivery(delivery, saved, now = new Date()) {
-  const artifact = validateArtifact(delivery?.artifact, { requireSaleable: true, now });
+  const acceptance = savedResearchAcceptance(saved);
+  const artifact = validateArtifact(delivery?.artifact, { requireSaleable: true, allowReferenceDemo: acceptance.allowReferenceDemo, now });
   check(artifact.artifactId === saved.order.artifactId && artifact.artifactHash === saved.order.artifactHash
     && delivery.orderId === saved.order.orderId, 'Delivered report differs from the authorized artifact/order. Keep the original request for recovery.');
+  if (acceptance.provenance) check(canonicalJson(researchOfferProvenance(artifact)) === canonicalJson(acceptance.provenance),
+    'Delivered report writing method differs from the accepted provenance. Keep the original request for recovery.');
   check(delivery.payment?.mode === 'testnet' && sameAddress(delivery.payment.payer, saved.payer) && TX.test(delivery.payment.txHash),
     'Delivery lacks the expected testnet buyer/settlement receipt.');
   check(typeof delivery.recoveryToken === 'string' && delivery.recoveryToken.length >= 32 && delivery.recoveryToken.length <= 256,
@@ -119,6 +158,7 @@ export function createMonitoringMemo(artifact, now = new Date()) {
     'Task: produce a monitoring memo from one purchased NVDA Research Brief.',
     'Buyer: configured demonstration participant. This purchase is not evidence of customer demand.',
     'Method: deterministic extraction and monitoring checklist from the purchased report; no independent research, trading or additional model call.', '',
+    `Research preparation: ${researchOfferProvenance(artifact).label}`, '',
     `Consumed artifact: ${artifact.artifactId}`, `Consumed SHA-256: ${artifact.artifactHash}`,
     `Seller revision: ${p.revision}`, `Reporting period: ${p.reportingPeriod.label} (${p.reportingPeriod.end}).`,
     `Evidence checked: ${p.evidenceCheckedAt}`, `Memo produced: ${now.toISOString()}`, '',
@@ -211,6 +251,7 @@ export async function runBuyerTask(options = {}, dependencies = {}) {
       check(saved.api === api, 'Task belongs to a different API URL. Use its original AGENT_API_URL; no replacement was signed.');
       if (options.recipient) check(sameAddress(options.recipient, saved.recipient), 'Task belongs to a different recipient; no replacement was signed.');
       log(`Recovering original order ${saved.order.orderId}; one-purchase budget remains locked.`);
+      if (saved.researchAcceptance) log(`Original research acceptance: ${saved.researchAcceptance.provenance.label}`);
     } else {
       check(!existsSync(receiptFile) && !existsSync(reportFile), 'Task has prior purchase evidence but no signed request. Preserve the task; no replacement was signed.');
       check(!options.recoverOnly, 'No saved authorization exists in this task directory. Nothing was signed.');
@@ -235,9 +276,10 @@ export async function runBuyerTask(options = {}, dependencies = {}) {
       await (dependencies.balanceCheck ?? defaultBalanceCheck)(account, options.rpc);
       const { response: first, value: offer } = await request(fetcher, `${api}/api/brief`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ payer: account.address }) });
       check(first.status === 402, `Seller returned ${first.status}; no valid paid offer was received. Nothing was signed.`);
-      const { accepted, order, resource } = validateBuyerOffer(offer, { recipient: options.recipient, payer: account.address, health, api, expectedResource: options.expectedResource, now: clock() });
+      const { accepted, order, resource, provenance } = validateBuyerOffer(offer, { recipient: options.recipient, payer: account.address, health, api, expectedResource: options.expectedResource, allowReferenceDemo: options.allowReferenceDemo, now: clock() });
       log(`Validated offer: 5 Circle test USDC on ${NETWORK}; recipient ${order.recipient}; buyer ${order.payer}.`);
       log(`Authorized product revision: ${order.artifactId}; SHA-256 ${order.artifactHash}.`);
+      log(`Accepted research preparation: ${provenance.label}`);
       const seconds = Math.floor(clock().getTime() / 1000);
       const authorization = { from: account.address, to: order.recipient, value: AMOUNT,
         validAfter: String(Math.max(0, seconds - 60)), validBefore: String(Math.min(Math.floor(Date.parse(order.expiresAt) / 1000), seconds + accepted.maxTimeoutSeconds)), nonce: order.nonce };
@@ -249,7 +291,8 @@ export async function runBuyerTask(options = {}, dependencies = {}) {
         accepted, payload: { signature, authorization } };
       const header = Buffer.from(JSON.stringify(paymentPayload)).toString('base64');
       saved = await validateOutbox({ version: 1, task: TASK, budget: { maxPurchases: 1, amountAtomic: AMOUNT }, api,
-        payer: account.address, recipient: options.recipient, order, header, body: JSON.stringify({ orderId: order.orderId }), createdAt: clock().toISOString() });
+        payer: account.address, recipient: options.recipient, order, header, body: JSON.stringify({ orderId: order.orderId }),
+        researchAcceptance: { artifactHash: order.artifactHash, provenance, allowReferenceDemo: provenance.mode === 'reviewed-reference-demo' }, createdAt: clock().toISOString() });
       // Check remaining validity before saving the one and only signed request.
       validateBriefOrderPayment(order, header, { now: clock() });
       writePrivateFile(outboxFile, JSON.stringify(saved, null, 2), { exclusive: true });
@@ -290,6 +333,7 @@ export function parseArguments(args) {
     if (option === '--help' || option === '-h') options.help = true;
     else if (option === '--recover-only') options.recoverOnly = true;
     else if (option === '--verify-recovery') options.verifyRecovery = true;
+    else if (option === '--allow-reference-demo') options.allowReferenceDemo = true;
     else if (['--task-dir', '--buyer-file', '--settlement-tx'].includes(option)) {
       check(typeof args[i + 1] === 'string' && !args[i + 1].startsWith('--'), `Missing value for ${option}.`);
       options[{ '--task-dir': 'taskDir', '--buyer-file': 'buyerFile', '--settlement-tx': 'settlementTx' }[option]] = args[++i];
@@ -312,6 +356,11 @@ Never paste a key into chat or a command line. A ChatGPT subscription is not a b
   --recover-only          Refuse to sign; recover an existing original signed request.
   --verify-recovery       Replay the SAME saved authorization even if a receipt is already saved.
   --settlement-tx HASH    Optional known settlement hint; never creates a new authorization.
+  --allow-reference-demo Accept only the pinned dated, precomputed source-checked reference demo.
+                         No runtime model call is claimed. Payment remains real Base Sepolia test USDC.
+
+The reference-demo option is required before its first authorization. Its accepted provenance is
+saved with the original request, so recovery reuses that decision without needing this flag again.
 
 One task directory permits at most one 5-test-USDC purchase. A new directory is an explicit new
 task/budget, not a remedy for uncertain settlement. Preserve signed-request.json and the private
