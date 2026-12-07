@@ -1,34 +1,38 @@
 # Agent CFO
 
-Agent CFO sells an educational research brief through x402 on Base Sepolia and manages a test-stock treasury through an owner-controlled custody vault. Its deterministic policy can repay test debt, buy funded test-stock inventory and supply stock collateral. Mainnet is read-only reference telemetry.
+Agent CFO sells a source-checked NVDA Research Brief for 5 Circle test USDC through x402 on Base Sepolia. A configured machine buyer has purchased the report from the hosted API and consumed it into a cited monitoring memo; the seller's bounded CFO then repaid debt, bought test stock and supplied it as collateral. Mainnet is read-only reference telemetry.
+
+Open the [public sample](https://agent-cfo-six.vercel.app/brief), inspect the [hosted purchase/recovery proof](deployments/hosted-reference-purchase-2026-12-07.json) and read the [buyer memo](docs/research/hosted-monitoring-memo-2026-12-07.md). This is an explicitly labelled **reviewed reference demo**: a fixed, dated source snapshot, with no runtime model call. The buyer is a configured test participant, not evidence of customer demand.
 
 | Network | Role |
 | --- | --- |
 | Base Sepolia (84532) | Circle test-USDC payments, B20 test stock, custom lending hub, inventory desk and custody vault. |
 | Base mainnet (8453) | Read-only NAV and stock reference data. No mainnet transactions. |
 
-**tNVDAc is a test token, not NVDAc or a security.** TestLendingHub is a project-built test contract, not Aave. It has no liquidation mechanism. A source-checked NVDA reference brief and a server-side structured research writer now exist. New purchases require a validated generated revision; the currently configured coding-client-only provider rejects application calls, so the live research sale is unavailable. The reference is a labelled sample, not a completed paid generation. Compute-vendor payments are not integrated.
+**tNVDAc is a test token, not NVDAc or a security.** TestLendingHub is a project-built test contract, not Aave, and has no liquidation mechanism. A server-side structured research writer exists, but real generation remains blocked: the credited provider returns `403 client_not_allowed`; a zero-priced Reflection route requires card/account verification. The user has not authorized payment. The approved reference-demo purchase does not establish successful model generation. Compute-vendor payments are not integrated.
 
 ## Research product and machine buyer
 
 Read the [checked reference brief](docs/research/reference-brief.md), [evidence/provenance](docs/research/IMPLEMENTATION_EVIDENCE.md) and [current delivery evidence](docs/DELIVERY_EVIDENCE.md). The sample uses retained SEC filings and furnished earnings, with comparable quarterly revenue, margin, EPS and cash-flow facts. Narrative, calculations and token telemetry are identified separately.
 
-Configure an application API key locally (never a browser variable), an enabled model and optional compatible HTTPS base URL. A provider restricted to coding clients cannot power this application. Then deliberately refresh:
+The hosted revision is `nvda-reference-2026-12-07`, checked at `2026-12-07T12:36:44.872Z`, for the quarter ended 2026-10-25 (furnished unaudited results). Its SHA-256 is `df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68`. Explicit seller/buyer opt-ins permit only this pinned fixed snapshot; they do not refresh its evidence dates.
+
+For the separate genuine-generation path, configure an application-authorized API key locally (never a browser variable), enabled model and optional compatible HTTPS base URL. Then deliberately refresh:
 
 ~~~powershell
 npm run research:refresh -- --publish
 ~~~
 
-This retains primary evidence, validates structured synthesis and publishes immutable bytes under the private research directory. Source/model failure withdraws new offers. Offers expire when disclosure checks are older than a day; purchased artifacts remain recoverable.
+This retains evidence, validates structured synthesis and publishes immutable bytes under the private research directory. Failure cannot publish fabricated fresh output. Generated offers require a current disclosure check; the opted-in reference demo explicitly remains a dated snapshot. Purchased artifacts stay recoverable.
 
-With the API running and a separate funded buyer configured in a private environment:
+For the already purchased hosted demonstration, recover its existing private task without signing another payment:
 
 ~~~powershell
-npm run buyer:agent -- --buyer-file .private/buyer.json
-npm run buyer:agent -- --recover-only --verify-recovery
+$env:AGENT_API_URL = 'https://agent-cfo-api-production.up.railway.app'
+node --import tsx scripts/buyer-agent.mjs --task-dir .private/buyer-agent/hosted-reference-2026-12-07 --recover-only --verify-recovery
 ~~~
 
-The default task directory allows one 5-test-USDC purchase. It saves the signed authorization before submission, validates the delivered hash and creates a cited monitoring memo. Reuse the same directory on uncertainty. Browser purchases are paused pending actual wallet proof; browser receipt and legacy recovery remain available.
+That task directory and its saved authorization are private operator-local files; an empty checkout cannot recover someone else's purchase. The bounded client permits one 5-test-USDC purchase per task, persists authorization before submission, validates the delivered hash and creates a deterministic cited memo. Reuse the original task on uncertainty. See [the demo/recovery instructions](docs/DEMO_SCRIPT.md) for setup. Browser new purchases remain disabled pending actual wallet proof; private receipt and legacy recovery remain available.
 
 ## Custody and policy
 
@@ -48,7 +52,7 @@ A transaction hash alone does not grant access to a purchased brief. Retrieval r
 
 ## Run locally
 
-Use Node 24 or 26 and the committed lockfile:
+For a fresh simulation checkout, use Node 24 or 26 and the committed lockfile. Keep the current funded checkout's local API stopped after hosted cutover; do not start a second seller from its retained testnet configuration.
 
 ~~~powershell
 npm ci
@@ -61,13 +65,13 @@ The defaults start an offline simulation preview at localhost:3000 and an API at
 
 The default hosting path requires no payment method: [Vercel frontend](docs/HOSTING_VERCEL.md) plus [Railway Free API with persistent SQLite](docs/HOSTING_RAILWAY.md). Railway's finite usage allowance and sleeping services do not promise continuous uptime. The API must restore the existing verified accounting before serving this funded vault; Vercel receives only its public origin through server-only `AGENT_API_URL`. [Render](docs/HOSTING.md) is an optional **paid** alternative and has not been selected. `npm run release:package` captures curated working source and verifies a separate clean clone without staging or replacing this checkout.
 
-The [public Vercel sample](https://agent-cfo-six.vercel.app/brief) is online: its original hash and 7 December evidence dates were verified, with `saleAvailable: false`. Railway account checks confirmed plan `FREE`, no payment method and one created 500-MB volume. Its API deployment is being prepared in restore mode; no operator/model key upload, live API, hosted purchase recovery or verified hosted restore is claimed. [Current product evidence](docs/DELIVERY_EVIDENCE.md) records the remaining generation, purchase and hosting gates.
+The [Vercel frontend](https://agent-cfo-six.vercel.app/brief) and [Railway API](https://agent-cfo-api-production.up.railway.app/api/health) are live over HTTPS. Hosted purchase, persisted artifact/memo, worker receipts, restart and actual verified-backup restore are proven. Public sample, treasury and recovery forms were visually inspected; paid-browser reader recovery is still unproven. The original local funded API remains stopped; the owner key is excluded from the hosted runtime. Railway is Free with a private 500-MB persistent volume and finite usage allowance. [The 21:00 UTC observation](deployments/hosted-release-observation-2026-12-07.json) confirms the resumed 60-second worker enabled/idle without error, healthy revision 73, working web proxy and private treasury mutations rejected. [Current delivery evidence](docs/DELIVERY_EVIDENCE.md) separates remaining gates. Source is in private `lightd9/agent-cfo`, branch `codex/product-delivery-2026-12-07`, [draft PR #1](https://github.com/lightd9/agent-cfo/pull/1); public repository visibility has not been authorized.
 
 For real custody setup, follow [the deployment guide](docs/TESTNET_DEPLOY.md). The prepare command preserves the original .env, moves the existing testnet owner identity into a separate ignored private file and prepares a fresh operator runtime. Deployment defaults to a read-only plan; public writes and runtime application have explicit commands. Never mount the owner file into the deployed API.
 
 Optional autonomous operation requires testnet mode, API authentication and a verified vault. AGENT_AUTONOMY_ENABLED=true runs one bounded action per observation, at a default 60-second interval (minimum 30 seconds), with optional collateral supply. It reconciles pending submissions, handles eligible repayment/de-risking and executes eligible earned allocations. It never originates borrowing. It does not schedule the NAV keeper.
 
-Stop the API before taking a verified accounting backup:
+For the live seller, use the [Railway backup procedure](docs/HOSTING_RAILWAY.md#verified-backup-restore-and-rollback) against its current authoritative cloud database. The retained local database predates the hosted sale. For a separate local simulation only, stop its API before taking a verified backup:
 
 ~~~powershell
 npm run backup:store -- .private/backups/accounting-2026-12-07.sqlite
@@ -79,9 +83,9 @@ The hardened custody deployment is live on Base Sepolia. Its vault is `0xCE74000
 
 A fresh buyer funded directly outside the treasury paid 5 Circle test USDC through the public x402 facilitator. The vault repaid 1.50 USDC, bought 1 USDC of native test stock and supplied that stock as collateral. [Independent purchase evidence](deployments/independent-purchase-2026-12-07.json) records funding provenance, exact Circle transfer/authorization logs, treasury receipts, authenticated retrieval and replay without another charge. Retrieval and exactly-once accounting also survived a runtime restart and an actual verified-backup restore. The read-only deployment verifier rechecks the funding, payment and allocation events against the public chain.
 
-The [earlier owner-funded demonstration](deployments/live-purchase-2026-12-07.json) remains separately labeled. Total recorded sales are 10 test USDC: 5 from that demonstration and 5 from the independent faucet-funded buyer. Setup funding and loan proceeds do not count as sales.
+Those two earlier purchases delivered legacy templates. The [new hosted purchase](deployments/hosted-reference-purchase-2026-12-07.json) delivered the actual sourced reference and a [consumed monitoring memo](docs/research/hosted-monitoring-memo-2026-12-07.md). Its 5-USDC payment, automatic 1.50 repayment, 1 stock purchase and supply are verified. The post-sale snapshot records 15 total test-USDC sales, 7.50 reserve earmark, 37.50 vault USDC, 5.500626 debt and 139.995878 collateral, with no pending allocations. The [earlier owner-funded demonstration](deployments/live-purchase-2026-12-07.json) stays separately labelled. External transfer provenance proves a payment boundary, not customer demand or the sender's identity as a faucet. Setup funding/loan proceeds are not sales.
 
-Other manifests describe historical deployments; source changes do not upgrade their bytecode. See [current validation](docs/VALIDATION_STATUS.md). The public Vercel checked sample is verified separately from the pending hosted API/recovery and real browser-wallet checks; historical CLI purchases and local fixtures do not prove those environments.
+The hosted post-sale backup was restored into a new unused private database. Original-request replay returned the same report/payment with accounting revision 73 unchanged and no new charge. Worker attribution uses runtime observations and the execution record alongside chain receipts. Other manifests retain their own historical scope; source changes do not upgrade bytecode. See [current validation](docs/VALIDATION_STATUS.md). Real browser-wallet signing remains unproven and its purchase control stays disabled.
 
 ## Verification
 
@@ -107,4 +111,4 @@ To recheck the current public deployment without signing or sending a transactio
 npm run verify:deployment -- deployments/sepolia-vault-2026-12-07T01-01-12-423Z.json
 ~~~
 
-CI installs the locked npm graph and checksum-pinned Anvil 1.10.1, checks source completeness and all dependency advisories, runs custody/SQLite rehearsals and builds/tests the production web app. The local EVM installer supports Windows x64 and Linux x64; Solidity compilation uses offline lockfile-pinned solc 0.8.20. The Anvil migration removes the legacy Hardhat/elliptic graph and reproduces all four deployed contract artifacts byte for byte. Clean installation, the full zero-finding dependency audit, 26 contract tests, six deployment regressions and all four EVM suites passed in the primary worktree.
+CI is configured to install the locked npm graph and checksum-pinned Anvil 1.10.1, check source completeness/advisories, run custody/SQLite rehearsals and build/test the web app. The EVM installer supports Windows x64/Linux x64; Solidity uses offline pinned solc 0.8.20. Earlier contract/deployment/EVM/audit passes retain their documented scope. The full clean-clone install/source-check/build/smoke passed for capture `0f08f4c3bbeab78310c64eb18a91c038f55d57de`; the later RPC delta passed 14 focused tests, backend typecheck and Railway's clean install/backend build. [Clean-release evidence](docs/CLEAN_RELEASE_EVIDENCE.md) identifies both source hashes without treating the earlier full checks as rerun for the delta.

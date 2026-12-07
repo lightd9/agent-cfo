@@ -1,9 +1,9 @@
 {
   "schemaVersion": "agent-cfo-release-source-v1",
-  "createdAt": "2026-12-07T20:21:33.834Z",
-  "sourceSetHash": "18182f6b2dea653cbd6dd14f9b8768d11fdc05bf90479ba941eb9f0199ced54c",
-  "fileCount": 252,
-  "totalBytes": 11873834,
+  "createdAt": "2026-12-07T21:08:03.830Z",
+  "sourceSetHash": "8f109befc13d8fefc0de619bf98825b32e8d951e3473118304e458ec4367b9a2",
+  "fileCount": 257,
+  "totalBytes": 11894177,
   "sourceDescription": "Curated current working-tree bytes, including modified/untracked implementation; not the root Git HEAD.",
   "rootFiles": [
     ".env.example",
@@ -72,8 +72,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 10727,
-      "sha256": "8db84503bd260d9f21e5507a849ea876f3c86f66b5b6e8cd37d2de005217b057"
+      "bytes": 13692,
+      "sha256": "e1da86ef45d4091e38f31d5b0dc05ccffb201044d448504ebf2c0593587092d3"
     },
     {
       "path": "apps/agent/package.json",
@@ -242,8 +242,8 @@
     },
     {
       "path": "apps/web/app/brief/page.tsx",
-      "bytes": 10859,
-      "sha256": "2cae0ee74bbfe1bc21d5525fa7c2aa6915a4960ca231f6412730831b525ca47e"
+      "bytes": 13657,
+      "sha256": "439754eb8caafe3c97c61aa11de7cf03792b6c13e4e3d4d3340836718393d446"
     },
     {
       "path": "apps/web/app/brief/read/page.tsx",
@@ -472,8 +472,8 @@
     },
     {
       "path": "apps/web/next-env.d.ts",
-      "bytes": 337,
-      "sha256": "49516ce0f7bd13dd1cc4e0ae61b8cdc8969f76b0b0e6a008b5f5cb4560debc41"
+      "bytes": 295,
+      "sha256": "1b59d4c6b83807db275d43f3cf2cc8e9323f465fab764eea091cc5becd5bad37"
     },
     {
       "path": "apps/web/next.config.js",
@@ -484,6 +484,16 @@
       "path": "apps/web/package.json",
       "bytes": 545,
       "sha256": "0c999c77b80a4d9a72bdc7a0c7d0f867951387055d4f1da3139ab10e791b59ef"
+    },
+    {
+      "path": "apps/web/public/evidence/hosted-monitoring-memo-2026-12-07.md",
+      "bytes": 13168,
+      "sha256": "3d9644043425777cd6a46ba0506d4ec0d14f0671cb583eae688b0f05933731fb"
+    },
+    {
+      "path": "apps/web/public/evidence/hosted-reference-purchase-2026-12-07.json",
+      "bytes": 7925,
+      "sha256": "380ac7b54c194cd1c7182c496d73e86db80dd7c6727d6faefbba219ab7b132d4"
     },
     {
       "path": "apps/web/public/fonts/Instrument-Serif-OFL.txt",
@@ -591,6 +601,16 @@
       "sha256": "3baa19b7c2cbede3b46b8cecb44f2a41b248319e1fcba5a2d869f773c92e4d1c"
     },
     {
+      "path": "deployments/hosted-reference-purchase-2026-12-07.json",
+      "bytes": 7925,
+      "sha256": "380ac7b54c194cd1c7182c496d73e86db80dd7c6727d6faefbba219ab7b132d4"
+    },
+    {
+      "path": "deployments/hosted-release-observation-2026-12-07.json",
+      "bytes": 1886,
+      "sha256": "c5a927bdcc7379822c9a92389c31f48c2b1f0f4aac056e84bb107adb808d0587"
+    },
+    {
       "path": "deployments/independent-purchase-2026-12-07.json",
       "bytes": 6609,
       "sha256": "e242541628378e1f3c8bc4af2c8b8b895910ce78e202156ac24e3bbb8db1045c"
@@ -627,13 +647,13 @@
     },
     {
       "path": "docs/DELIVERY_EVIDENCE.md",
-      "bytes": 11215,
-      "sha256": "38f342a5c2130b95b658de40be55327356973d3ec6dfab6fb107dab34e3d01b4"
+      "bytes": 11878,
+      "sha256": "05900aee98fc4ba779754987971dc67a00394e9d04bf91a8923dd7178116490a"
     },
     {
       "path": "docs/DEMO_SCRIPT.md",
-      "bytes": 9550,
-      "sha256": "a239d98e378e6c47cc529d85f1843425f6f0caa2548bc84675f78c5e9b11b9cf"
+      "bytes": 8442,
+      "sha256": "93618c1908b7088cb89b73e826a87c4075d5b61279a8b4e3fd96c5706762e1f2"
     },
     {
       "path": "docs/DESIGN_SKILLS.md",
@@ -642,18 +662,18 @@
     },
     {
       "path": "docs/HOSTING.md",
-      "bytes": 20149,
-      "sha256": "fd2f94d8849b04d5d9853733ddc328755eeec35bcd4aa6ecf7fdc9848ba54ec5"
+      "bytes": 5402,
+      "sha256": "b6ec43e4ff7c8d9d6e880f764cf7bcb4c28c381cbd48d63864cd809db814cb52"
     },
     {
       "path": "docs/HOSTING_RAILWAY.md",
-      "bytes": 24259,
-      "sha256": "609d3918a96cde6696affcab12bc1bca561e825996b97476e355cc887578d713"
+      "bytes": 13739,
+      "sha256": "c9349ec4f8d9503e0e00e7d4cbd7c4b35432cc82938e60b78c43f21556fc744d"
     },
     {
       "path": "docs/HOSTING_VERCEL.md",
-      "bytes": 11126,
-      "sha256": "ab9399e85176cb62de781aa324647cb4ba2813207a059ad8277ac0b7013da3bb"
+      "bytes": 8448,
+      "sha256": "572e556c170df1ca53a11353454175aa8e87823d33e3dc4dbf38cf313656e1e0"
     },
     {
       "path": "docs/LOCAL_RECOVERY_EVIDENCE.json",
@@ -677,8 +697,8 @@
     },
     {
       "path": "docs/SUBMISSION_CHECKLIST.md",
-      "bytes": 10338,
-      "sha256": "2494b9b5ac785fc7fb301ae4f5c82f6ad92f2cc850b4b0fd8a2db1468489e99d"
+      "bytes": 8797,
+      "sha256": "5ef618a1d69f23fc9206e40ce0d78ba6b2967f21667ea21a931c9296488e23ac"
     },
     {
       "path": "docs/TESTNET_DEPLOY.md",
@@ -697,8 +717,8 @@
     },
     {
       "path": "docs/VALIDATION_STATUS.md",
-      "bytes": 19066,
-      "sha256": "8b2e9da6e71d3ff78f0af4877ef3f35d09a7d7fbdd301b8de259354367a287d0"
+      "bytes": 17388,
+      "sha256": "f8b615d91f94ed794973d57e3fb0a049573915784abcefa1d4b9bb6db46ebba5"
     },
     {
       "path": "docs/WORKSPACE_ARCHITECTURE.md",
@@ -707,13 +727,13 @@
     },
     {
       "path": "docs/X_POST.md",
-      "bytes": 1150,
-      "sha256": "f8e490bab1ee0c8d556e88d9030b012923d7491341aa1fe33d54fb817d3a3f7e"
+      "bytes": 2955,
+      "sha256": "f6eea3f1a0c878237e75acc07e3622b4fa7472a84cb40aba6d9fadd3c660cf04"
     },
     {
       "path": "docs/research/IMPLEMENTATION_EVIDENCE.md",
-      "bytes": 8273,
-      "sha256": "b7a448d741cf944ac4eb5bf6149b1f944e130ff87fda12781476d34ed8909749"
+      "bytes": 8627,
+      "sha256": "380521dda91076979e572f2bbe35703978a35a25894e2992f53589b3f13bbf06"
     },
     {
       "path": "docs/research/README.md",
@@ -724,6 +744,11 @@
       "path": "docs/research/evidence-pack.json",
       "bytes": 98589,
       "sha256": "956fe2711e223d26c9936b95511aa4e39027867e33ecd8c639ac184f99276433"
+    },
+    {
+      "path": "docs/research/hosted-monitoring-memo-2026-12-07.md",
+      "bytes": 13168,
+      "sha256": "3d9644043425777cd6a46ba0506d4ec0d14f0671cb583eae688b0f05933731fb"
     },
     {
       "path": "docs/research/reference-brief.json",

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "agent-cfo-hosted-observation-v1",
+  "observedAt": "2026-12-07T21:00:13.543Z",
+  "web": "https://agent-cfo-six.vercel.app",
+  "api": "https://agent-cfo-api-production.up.railway.app",
+  "backendSourceCommit": "794eb269f81749a0889194fcb8e2115edf7536bb",
+  "frontendSourceCommit": "c01018eac16e1115297e45f31fa63c91a56edf28",
+  "railway": {
+    "deployment": "c7de1f1b-b4e1-4e81-adfb-2dac928d20f8",
+    "status": "SUCCESS",
+    "replicas": 1,
+    "sleepApplication": true,
+    "configuredHealthcheckPath": "/api/health",
+    "configuredHealthcheckTimeout": 180
+  },
+  "checks": {
+    "publicApiHealth": 200,
+    "publicWebProxyHealth": 200,
+    "publicSample": 200,
+    "unauthenticatedTreasuryMutation": 401
+  },
+  "accounting": {
+    "revision": 73,
+    "durability": "WAL/FULL",
+    "persistenceHealthy": true,
+    "leaseHeld": true,
+    "pendingExecution": null
+  },
+  "worker": {
+    "enabled": true,
+    "running": false,
+    "lastObservedAt": "2026-12-07T21:00:00.935Z",
+    "lastAction": null,
+    "lastError": null,
+    "intervalMs": 60000,
+    "intervalSource": "configured runtime environment"
+  },
+  "browserObservation": {
+    "method": "Codex CUA in-app browser",
+    "publicBriefSampleRendered": true,
+    "publicTreasuryBalancesRendered": true,
+    "readerAndReceiptEmptyBrowserRecoveryFormsRendered": true,
+    "purchasedBrowserReaderEndToEndVerified": false,
+    "realWalletSigningVerified": false,
+    "recordingProduced": false
+  },
+  "purchaseProof": "deployments/hosted-reference-purchase-2026-12-07.json",
+  "limitations": [
+    "Point-in-time observations do not guarantee continuous free-tier availability.",
+    "The reference-reviewed artifact was not produced by a runtime model call.",
+    "Browser observations cover the loaded public sample and treasury plus empty-browser recovery forms; no paid recovery capability was entered."
+  ]
+}

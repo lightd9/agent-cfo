@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "status": "hosted-reviewed-reference-purchase-verified",
+  "verifiedAt": "2026-12-07T20:26:46.691Z",
+  "chainId": 84532,
+  "api": "https://agent-cfo-api-production.up.railway.app",
+  "buyer": "0x04e69B91D70f359eDd66a32eD3d3809Fa364dE28",
+  "vault": "0xCE7400035d7be9F4b777054C2004B050d97bc55b",
+  "amountUsdc": 5,
+  "participant": "Configured demonstration buyer. An independent funding/payment boundary is demonstrated; this is not evidence of commercial demand.",
+  "paymentTransaction": "0xfe21e0c6a8dc65e736927fe7e724ffbab44a9d6390aad7f3fa38e60ed86e3da1",
+  "paymentBlock": 68760283,
+  "paymentBlockHash": "0xdf7221a05721751e4709bd1814307e0d64db80a46c90a011f497438c546dddfb",
+  "paymentBlockTime": "2026-12-07T20:05:25.000Z",
+  "authorizationNonce": "0x9636f8570e2dfd3cff655db7c3e8e9023fd6cf241635622609a8e19c653b7c4a",
+  "orderId": "bbdb5d5b-4508-4de0-9b0e-ba1dc4b73af4",
+  "funding": [
+    {
+      "transaction": "0xb01489eaae8643490ae3ad1492e169592724fcaf32dc5329d2e20a2835ca833f",
+      "blockNumber": 68433409,
+      "from": "0xFaEc9cDC3Ef75713b48f46057B98BA04885e3391",
+      "to": "0x04e69B91D70f359eDd66a32eD3d3809Fa364dE28",
+      "amountUsdc": 20
+    }
+  ],
+  "fundingProvenance": "Original external Circle USDC transfer from the separately recorded independent buyer proof was reverified. Sender identity as a faucet is a prior operator attribution, not established by a Transfer event; fungible units are not traced.",
+  "artifact": {
+    "artifactId": "nvda-df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68",
+    "artifactHash": "df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68",
+    "revision": "nvda-reference-2026-12-07",
+    "evidenceCheckedAt": "2026-12-07T12:36:44.872Z",
+    "generatedAt": "2026-12-07T12:37:53.802Z",
+    "reportingPeriod": {
+      "end": "2026-10-25",
+      "kind": "quarter",
+      "label": "Quarter ended 2026-10-25 (latest furnished results; unaudited)",
+      "start": null
+    },
+    "provenance": {
+      "mode": "reviewed-reference-demo",
+      "generationMethod": "reference-reviewed",
+      "label": "Precomputed source-checked reference demo; fixed dated snapshot, no runtime model call. It is not a newly refreshed report.",
+      "freshness": "dated-fixed-snapshot"
+    },
+    "realModelGenerationCompleted": false
+  },
+  "consumption": {
+    "task": "Produce an NVDA monitoring memo from the purchased research.",
+    "method": "Deterministic cited monitoring memo from the exact purchased report; no model call or trading authority.",
+    "memoSha256": "3d9644043425777cd6a46ba0506d4ec0d14f0671cb583eae688b0f05933731fb",
+    "memoProducedAt": "2026-12-07T20:26:21.943Z",
+    "factCount": 5,
+    "sourceIds": [
+      "S_SUBMISSIONS",
+      "S_COMPANYFACTS",
+      "S_000104581026000095",
+      "S_000104581026000090",
+      "S_000104581026000088",
+      "S_000104581026000082",
+      "S_000104581026000078",
+      "S_000104581026000075",
+      "S_000104581026000073",
+      "S_EARNINGS",
+      "S_CFO",
+      "S_SUPPLEMENT"
+    ],
+    "monitoringConditions": 3
+  },
+  "checks": {
+    "originalSignatureAndOrderCommitment": true,
+    "onePurchaseBudget": true,
+    "circleTransferAndAuthorizationVerified": true,
+    "originalExternalFundingReceiptVerified": true,
+    "pinnedReviewedArtifactAndSavedReportMatch": true,
+    "memoFactsAndCitationsMatchPurchasedArtifact": true,
+    "privateHostedGetReturnsExactSavedPurchase": true,
+    "exactlyOneCurrentSaleLedgerEntry": true,
+    "subsequentTreasuryReceiptsVerified": true
+  },
+  "treasury": {
+    "snapshotAt": "2026-12-07T20:26:46.692Z",
+    "position": {
+      "collateralUsdc": 139.995878,
+      "debtUsdc": 5.500626,
+      "walletUsdc": 37.5,
+      "reserveUsdc": 7.5,
+      "reserveFloorUsdc": 20,
+      "protectedPendingPaymentUsdc": 0,
+      "protectedCashUsdc": 7.5,
+      "pendingDebtRepaymentUsdc": 0,
+      "pendingStockUsdc": 0,
+      "revenueTotalUsdc": 15,
+      "ltvBps": 393,
+      "tNvdacWalletValueUsdc": 0,
+      "tNvdacWalletRaw": "0",
+      "pendingExecution": null
+    },
+    "worker": {
+      "enabled": false,
+      "running": false,
+      "lastObservedAt": null,
+      "lastAction": null,
+      "errorPresent": false
+    },
+    "confirmedReceiptsRecordedAfterSale": [
+      {
+        "kind": "repay",
+        "amountUsdc": 1.5,
+        "transaction": "0x13015a9b54bb66021da9b4bdacc72231871eaa0ce508b9954b9891f32482b960",
+        "blockNumber": 68761208,
+        "status": "confirmed",
+        "verifiedEvent": {
+          "event": "Repaid",
+          "usdcAtomic": "1500000"
+        }
+      },
+      {
+        "kind": "buy",
+        "amountUsdc": 1,
+        "transaction": "0x660cc7408c6404f0c433cc2c1701b966907b0bbb500b75dc413ed522900cb9bb",
+        "blockNumber": 68763315,
+        "status": "confirmed",
+        "verifiedEvent": {
+          "event": "Purchased",
+          "usdcAtomic": "1000000",
+          "stockRaw": "729948"
+        }
+      },
+      {
+        "kind": "supply",
+        "amountUsdc": 0.9999987044640948,
+        "transaction": "0xacccc555f5e8662d9f1e14c4116aa5be767844fc93428b2a56c9baaaee536477",
+        "blockNumber": 68763456,
+        "status": "confirmed",
+        "verifiedEvent": {
+          "event": "Supplied",
+          "stockRaw": "729948"
+        }
+      }
+    ],
+    "accountingDelta": {
+      "baselineCapturedAt": "2026-12-07T20:04:46.065Z",
+      "revenueUsdc": 5,
+      "reserveEarmarkUsdc": 2.5,
+      "pendingDebtRepaymentUsdc": 0,
+      "pendingStockUsdc": 0
+    },
+    "attribution": "These are receipt-backed treasury actions recorded after this sale. Worker enabled/last-action fields are observations; receipt chronology alone does not establish that the worker caused them.",
+    "pendingReason": "Bounded autonomy is disabled.",
+    "automationEvidence": {
+      "beforeSaleWorkerEnabled": true,
+      "beforeSaleWorkerLastAction": null,
+      "completionObservedWorkerLastAction": "supply",
+      "completionObservedWorkerLastObservedAt": "2026-12-07T20:15:58.810Z",
+      "completionObservedRevision": 73,
+      "completionObservedError": null,
+      "operatorAttestation": "Only the configured bounded worker initiated allocation and supply during this sale demonstration. The operator performed GET observations and unsigned simulations/preparation diagnostics; no manual allocation, repayment or supply POST was issued. After completion the worker was disabled for backup/restore.",
+      "onchainLimit": "Onchain events prove amounts and outcomes; offchain worker attribution additionally relies on runtime observations and this execution record."
+    }
+  },
+  "limitations": [
+    "This verifier issues only GET and read-only RPC requests; it never signs, settles or starts treasury actions.",
+    "This dated precomputed reference demonstration does not satisfy the outstanding real model-generation gate.",
+    "Actual browser-wallet signing and real model generation remain unproven. This configured reference-demo participant does not establish customer demand."
+  ],
+  "recovery": {
+    "hostedProcessRestart": true,
+    "actualVerifiedBackupRestore": true,
+    "backupBytes": 53248,
+    "backupSha256": "0ac05f19540abe0f9a24069dfb1c6bd30fbd0853d53ee3fd2437c180f003ac7c",
+    "restore": "Restored into a new unused hosted database; full store/context validator passed, revision73/three paid records/revenue15/no pending execution. Hash-matched private copy retained off-host.",
+    "originalSignedRequestUnchanged": true,
+    "originalPrivateReceiptUnchanged": true,
+    "originalRequestReplayAfterRestore": true,
+    "sameArtifactHash": "df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68",
+    "samePaymentTransaction": "0xfe21e0c6a8dc65e736927fe7e724ffbab44a9d6390aad7f3fa38e60ed86e3da1",
+    "revisionBeforeReplay": 73,
+    "revisionAfterReplay": 73,
+    "newSignature": false,
+    "newCharge": false,
+    "missingAndWrongRetrievalCredentialsDenied": true
+  }
+}

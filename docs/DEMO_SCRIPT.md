@@ -1,71 +1,54 @@
 # Agent CFO · 3-minute demo
 
-The primary demonstration is a configured machine buyer purchasing one source-checked NVDA Research Brief for **5 Circle test USDC on Base Sepolia**, consuming that exact artifact into a monitoring memo, then showing the seller's deterministic treasury outcome. The buyer is a test participant; its payment does not establish commercial demand.
+Show the completed hosted purchase, its consumed memo and receipt-backed automated treasury outcome. **Recover the existing order; do not buy again for the recording.** The separately configured machine buyer has already spent its one-purchase 5-test-USDC budget.
 
-## Current recording boundary
+## What actually ran
 
-The selected path is an explicitly opted-in **reviewed reference demo**. It uses the unchanged report checked on 7 December 2026, not a fresh model-generated report:
+[Hosted proof](../deployments/hosted-reference-purchase-2026-12-07.json) records the buyer's 5 Circle test-USDC x402 purchase on Base Sepolia, saved artifact, [monitoring memo](research/hosted-monitoring-memo-2026-12-07.md), 1.50 repayment, 1 stock purchase, purchased-stock supply, hosted restart and actual verified-backup restore. Original saved signed-request replay after restore returned the same report/payment with accounting revision 73 unchanged and no new authorization/charge.
 
-- Revision: `nvda-reference-2026-12-07`; quarter ended **2026-10-25**, from furnished unaudited results.
-- Evidence checked: `2026-12-07T12:36:44.872Z`; prepared: `2026-12-07T12:37:53.802Z`.
-- Artifact SHA-256: `df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68`.
-- Provenance: `reference-reviewed`, `dated-fixed-snapshot`. **No runtime model call or current disclosure refresh is claimed.**
+This is the approved **reviewed reference demo**, not fresh model-generated research:
 
-The server-side model writer exists, but the configured provider rejects application calls with `403 client_not_allowed`. Real grounded model generation, latency/usage and cost evidence remain an open delivery-plan gate. The explicit testnet reference path permits demonstrating the payment/product loop without describing it as generated research.
+- Revision `nvda-reference-2026-12-07`; quarter ended **2026-10-25**, furnished unaudited results.
+- Evidence checked `2026-12-07T12:36:44.872Z`; prepared `2026-12-07T12:37:53.802Z`.
+- SHA-256 `df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68`.
+- Provenance `reference-reviewed` / `dated-fixed-snapshot`. Memo is a deterministic cited checklist from the purchased report, with no additional model call or trading authority.
 
-The [Vercel frontend](https://agent-cfo-six.vercel.app/brief) is deployed. At 19:42 UTC on 7 December, the [Railway API](https://agent-cfo-api-production.up.railway.app/api/health) was verified healthy at accounting revision 41, historical revenue 10 and reserve 5, with autonomy disabled and no pending execution. The original independent legacy request recovered unchanged persisted purchase fields and private capability without a charge or revision change. These are hosted activation and legacy-recovery checks, not a new funded research purchase, worker execution, post-purchase restart or hosted-backup restoration. Those live gates must be recorded in [DELIVERY_EVIDENCE.md](DELIVERY_EVIDENCE.md) before narrating them as completed. Browser new-purchase controls remain paused; real browser-wallet authorization is unproven.
+The server-side writer is implemented but application generation remains blocked by provider `403 client_not_allowed`; zero-priced Reflection required card/account verification (`403 customer_verification_required`). No payment workaround was authorized. This limitation must remain visible. The buyer is a configured participant, not proof of demand.
 
-## Prepare the recording
+## Prepare the take
 
-1. Use [HOSTING_RAILWAY.md](HOSTING_RAILWAY.md) for the verified store transfer/activation. Keep exactly one seller API against the vault; a stale local copy must remain stopped after hosted cutover. Confirm API v2, `mode=testnet`, chain 84532, the enforced mandate, healthy SQLite and no unresolved treasury execution. Record current revenue, reserve, debt, pending allocation and wallet/collateral baselines. Historical totals are not a new research sale.
-2. In the selected seller's server-only configuration, explicitly set `RESEARCH_ALLOW_REFERENCE_DEMO=true` in **testnet**. From its authenticated runtime terminal, using its persistent `RESEARCH_PUBLICATION_DIR`, deliberately publish the pinned reference:
+Open [public sample](https://agent-cfo-six.vercel.app/brief), [API health](https://agent-cfo-api-production.up.railway.app/api/health), the hosted proof, memo and three receipt links below. Public sample, synced treasury and empty-browser reader/receipt forms were visually inspected near 500px width. End-to-end paid-browser reader recovery and final recording remain open gates. Actual wallet signing is unproven, so browser new-purchase controls stay disabled.
 
-   ```sh
-   node --import tsx scripts/publish-reference-demo.mjs --publish
-   ```
+Use the existing private task directory `.private/buyer-agent/hosted-reference-2026-12-07`, containing its original `signed-request.json`, report, private receipt and execution log. A new checkout lacks these capabilities. Inspect the safe execution log/report/memo before presenting them. Hide signed requests, private receipts/retrieval tokens, buyer keys, env files, databases and operator controls. Keep the local funded API stopped; the hosted API is the sole seller.
 
-   This command verifies the retained evidence and publishes the original bytes/dates; it does not call a model, load treasury keys or turn the snapshot into fresh research. Check the offer discloses `reviewed-reference-demo`, the exact hash and fixed-snapshot label. An unavailable/unpublished artifact must not invite payment. Once application model access works, `npm run research:refresh -- --publish` is the separate genuine-generation path.
-3. Configure a separate funded buyer locally, distinct from the owner, operator and vault. Use a private buyer JSON file; do not put its key in chat, command arguments, seller environment or the recording. Use one task directory for the entire purchase/recovery demonstration. On first authorization, `--allow-reference-demo` explicitly accepts this dated reference; without it the buyer refuses before signing.
-4. Open the public sample, treasury and a terminal showing only the buyer's safe execution log. The report and memo may be displayed after inspection; keep the private receipt, recovery capability, signed outbox, database and operator token offscreen. Complete the gates in [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) before recording a completed-flow claim.
-
-From the buyer's local environment, with locked dependencies already installed:
+From the repository root with locked dependencies installed, the replay command needs the original task, not a buyer key:
 
 ```powershell
 $env:AGENT_API_URL = 'https://agent-cfo-api-production.up.railway.app'
-$env:X402_RESOURCE_URL = 'https://agent-cfo-api-production.up.railway.app/api/brief'
-$env:X402_PAY_TO_ADDRESS = '0xCE7400035d7be9F4b777054C2004B050d97bc55b'
-node --import tsx scripts/buyer-agent.mjs --buyer-file .private/buyer.json --task-dir .private/buyer-agent/hosted-reference-demo --allow-reference-demo
-# Reuse this SAME API and task directory for every retry, including uncertainty.
-node --import tsx scripts/buyer-agent.mjs --task-dir .private/buyer-agent/hosted-reference-demo --recover-only --verify-recovery
+node --import tsx scripts/buyer-agent.mjs --task-dir .private/buyer-agent/hosted-reference-2026-12-07 --recover-only --verify-recovery
 ```
 
-The task saves `signed-request.json` **before submission**, then `purchased-report.json`, `private-receipt.json`, `monitoring-memo.md` and `execution.json` privately. It validates terms, order/nonce commitment, provenance, schema, artifact hash, dates and citations. Its memo is deterministic extraction and a monitoring checklist from the purchased report; it makes no additional model call or trade. Recovery reuses the saved reference acceptance, so it needs neither the opt-in flag nor a new authorization. Do not create a new directory to bypass an unresolved payment.
+`--recover-only` fails before signing if the original authorization is absent; `--verify-recovery` submits its identical saved request even when a receipt exists. Reuse this API/task on uncertainty. Do not delete the task, replace its request or create another directory. The first purchase explicitly accepted the fixed reference; recovery retains that acceptance without needing `--allow-reference-demo` again. Replay can rewrite the local memo's production timestamp; the retained public proof/memo preserve the original demonstrated output.
 
-## The three-minute take
+The first-run client is documented by `node --import tsx scripts/buyer-agent.mjs --help`. For a separately authorized new buyer task it requires a distinct funded wallet, pinned terms and `--allow-reference-demo` for this snapshot, persists one signature before submitting and permits at most one 5-USDC purchase. **That is not a step in this already-funded recording.** Genuine generation later uses the separate `npm run research:refresh -- --publish` path when application API access works.
+
+## Three-minute take
 
 | Time | Show and say |
 | --- | --- |
-| 0:00–0:25 | Open `/brief` and the actual sample. “A configured research agent buys one dated NVIDIA brief and produces a monitoring memo. This is the precomputed source-checked reference demo; no runtime model generation. Execution uses Circle test USDC and test stock on Base Sepolia.” Show the evidence-check date and reporting period. |
-| 0:25–1:10 | Run the one-purchase command. Show the task, 5-USDC/network/recipient checks, fixed-snapshot acceptance, committed artifact hash, saved-request confirmation and real settlement transaction. The public facilitator must actually settle this order; a 402 response or supported-network probe is insufficient. |
-| 1:10–1:40 | Open the purchased reader and buyer memo. Trace one comparable-quarter revenue or margin fact to its retained source, show the late-filing/control risk and one observable monitoring condition. Show the consumed hash matching the advertised hash. The separate NVDAc NAV panel is dated token telemetry, not NVIDIA's share price or an earnings source. |
-| 1:40–2:25 | Show the new earning and actual reserve/pending split against the captured baseline. With bounded autonomy deliberately enabled through private seller controls, show the worker state, eligible repayment, stock purchase and supply receipts, plus the refreshed position. Normal split: **2.50 reserve / up to 1.50 debt / at least 1 stock**; unused debt share rolls to stock. Reserve is an accounting earmark. If a prerequisite blocks execution, show that exact pending reason and keep the completed-worker gate open. |
-| 2:25–2:45 | Show an unsupported request refused before payment (example below). Say “The 40% rule is debt/collateral LTV.” If showing that guard, use the existing controlled test/preview and label its environment; do not submit a live borrow merely for the recording. |
-| 2:45–3:00 | After a previously verified hosted restart, run the recovery command against the same task. Show identical artifact/settlement hash and unchanged sale count/revenue. “The same purchased version remains available without another authorization.” A replay without an actual restart proves replay only. |
+| 0:00–0:25 | Public sample, evidence dates and reporting period. “One configured research agent buys a source-checked NVDA brief for 5 Circle test USDC. This is the fixed reviewed reference; no runtime model call. All execution is Base Sepolia testnet.” |
+| 0:25–1:10 | Retained safe buyer log and [real payment](https://sepolia.basescan.org/tx/0xfe21e0c6a8dc65e736927fe7e724ffbab44a9d6390aad7f3fa38e60ed86e3da1). Show task → 402 terms → single saved authorization → actual facilitator settlement → matching artifact hash. Label this as the already completed purchase, not a newly paid take. |
+| 1:10–1:40 | Purchased reader/report plus [buyer memo](research/hosted-monitoring-memo-2026-12-07.md). Trace one comparable-quarter fact to a primary source, show the late-filing/control risk and one monitoring condition. Consumed hash matches purchased hash. NVDAc NAV is separate dated token telemetry. |
+| 1:40–2:25 | Hosted earning and [treasury receipts](DELIVERY_EVIDENCE.md): 2.50 reserve earmark, [1.50 repaid](https://sepolia.basescan.org/tx/0x13015a9b54bb66021da9b4bdacc72231871eaa0ce508b9954b9891f32482b960), [1 stock purchase](https://sepolia.basescan.org/tx/0x660cc7408c6404f0c433cc2c1701b966907b0bbb500b75dc413ed522900cb9bb), [supply](https://sepolia.basescan.org/tx/0xacccc555f5e8662d9f1e14c4116aa5be767844fc93428b2a56c9baaaee536477). Worker observations/attestation establish automation; chain events establish outcomes. Show actual current worker status, not the pre-backup status as if live. |
+| 2:25–2:45 | [Read-only actual-vault LTV check](../deployments/hosted-ltv-check-2026-12-07.json): 1-USDC positive control allowed, 60-USDC request rejected `borrow mandate`; no transaction. “The 40% rule is debt/collateral LTV.” An unsupported research request is refused separately before payment. |
+| 2:45–3:00 | Run the recovery-only command. Show the same report/payment hashes, unchanged sale count/revenue and recorded rev73 restore proof. “The same purchase survives hosted restart and verified restoration without another charge.” Do not imply a new restore occurred during this take. |
 
-Safe public refusal example; it must return HTTP 422 and no payment challenge:
+The dated post-sale snapshot is 15 revenue, 7.50 reserve, 37.50 vault USDC, 5.500626 debt, 139.995878 collateral and zero pending allocations/execution. Refresh displayed live figures before recording; interest/NAV may differ. Reserve is an accounting earmark, separate from the 20-USDC stock-purchase floor and finite budget. Normal split is 2.50 reserve / up to 1.50 debt / at least 1 stock; unused debt share rolls to stock.
 
-```powershell
-try {
-  Invoke-WebRequest -Method Post -Uri "$env:AGENT_API_URL/api/brief" -ContentType 'application/json' -Body '{"symbol":"AAPL"}'
-} catch {
-  $_.Exception.Response.StatusCode
-}
-```
+Label historical footage and cuts/time compression. The worker was enabled for the demonstrated sale, disabled for backup/restore, then resumed at 60 seconds. The [21:00 UTC observation](../deployments/hosted-release-observation-2026-12-07.json) records enabled/idle worker, no error/pending execution and healthy revision 73, with public web proxy working and unauthorized treasury mutations rejected. Use current observed status when presenting the console. Do not initiate another sale, borrow or manual allocation merely to fill the timeline.
 
-Prepare long-running settlement/worker steps before the timed take if necessary; identify any cuts/time compression. Record an automated action as automated only when the worker performed it. Manual allocation receipts can establish transactions, but cannot substitute for the autonomous-worker gate. Hosted verified-backup restoration is a separate rehearsal and evidence record, not something implied by the last replay.
+## Release boundary
 
-## Historical evidence and publication
+The public web and API use Railway Free's finite allowance/500-MB persistent volume and Vercel; no always-on guarantee. The release branch is in a private GitHub repository with [draft PR #1](https://github.com/lightd9/agent-cfo/pull/1). Public repository visibility is not yet authorized. Older [independent](../deployments/independent-purchase-2026-12-07.json) and [owner-funded](../deployments/live-purchase-2026-12-07.json) proofs delivered legacy templates and remain separately labelled.
 
-`deployments/independent-purchase-2026-12-07.json` records the earlier separately funded 5-USDC **legacy-template** purchase, 1.50 repayment, 1 stock purchase, purchased-stock supply, replay/restart and verified-backup restore. `deployments/live-purchase-2026-12-07.json` is a separate owner-funded legacy demonstration. They prove those earlier boundaries and receipts, not a sourced-artifact sale, new worker run or hosted recovery. Current custody manifest: `deployments/sepolia-vault-2026-12-07T01-01-12-423Z.json` and its `.validation.json`.
-
-The official-rules check already recorded on 7 December 2026 identified a public X video tagging `@buildonbase`, the official form and Agentic Stock Finance track. The recorded Quest deadline is **12 December 2026, 23:59 UTC** (13 December, 00:59 Africa/Lagos); recheck the [Quest page](https://www.base.org/stocksmaxxing) and [official rules](https://www.base.org/stocksmaxxing/rules) before publication. Keep testnet/project-built-contract disclosures visible. No post or submission is authorized by this script or has been sent through it.
+Official [Quest](https://www.base.org/stocksmaxxing) and [rules](https://www.base.org/stocksmaxxing/rules) were rechecked at 21:02 UTC on 7 December. Deadline: **12 December 2026, 23:59 UTC** (13 December, 00:59 Africa/Lagos). Agentic Stock Finance includes agent research/earning/trading; rules require a public X video tagging `@buildonbase` plus the official form. Testnet entries are not judged less favorably and purchase/payment is unnecessary. Automated submissions are void: the user must submit. Individual eligibility, including age 18+ and applicable restrictions, requires the user's attestation. Complete [the checklist](SUBMISSION_CHECKLIST.md); no rules acceptance, post or submission was performed.

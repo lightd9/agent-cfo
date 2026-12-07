@@ -1,6 +1,6 @@
 # Research implementation evidence — 7 December 2026
 
-This record describes actual observations in the implementation session. It does not claim the model-generation or live-purchase gates are finished.
+This is the earlier research-pipeline checkpoint. Its source checks and provider failure remain valid; its then-unfinished live-purchase status is superseded by [current delivery evidence](../DELIVERY_EVIDENCE.md) and the [hosted purchase/recovery proof](../../deployments/hosted-reference-purchase-2026-12-07.json). The explicitly approved, pinned reviewed-reference path has now completed a real hosted purchase, memo, worker outcome and restored recovery. Actual model generation remains unfinished.
 
 ## Completed source and reference work
 

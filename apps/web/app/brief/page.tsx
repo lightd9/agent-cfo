@@ -85,6 +85,24 @@ export default function BuyerPage() {
       {(connectionError || sampleError) && <button disabled={loading} onClick={() => void connect()}>{loading ? 'Checking…' : 'Retry research connection'}</button>}
       {sample && <ResearchReport artifact={sample} sample preview />}
     </section>
+    <section className={styles.panel} aria-labelledby="recorded-purchase">
+      <p className={styles.eyebrow}>7 December 2026 · Historical testnet demonstration</p>
+      <h2 id="recorded-purchase">Recorded machine purchase</h2>
+      <p>A configured machine buyer paid <strong>5 Circle test USDC</strong> through x402 on Base Sepolia, received the fixed research revision and consumed it to produce a cited, deterministic monitoring memo.</p>
+      <p className={styles.muted}>This is a precomputed, reviewed reference: evidence checked 7 December 2026 at 12:36 UTC; reported quarter ended 25 October 2026. No runtime model generation or current disclosure refresh is claimed. This participant does not establish customer demand.</p>
+      <nav className={styles.navigation} aria-label="Recorded purchase evidence">
+        <a href="/evidence/hosted-reference-purchase-2026-12-07.json">Purchase and recovery record (JSON)</a>
+        <a href="/evidence/hosted-monitoring-memo-2026-12-07.md">Consumed monitoring memo (Markdown)</a>
+        <a href="https://sepolia.basescan.org/tx/0xfe21e0c6a8dc65e736927fe7e724ffbab44a9d6390aad7f3fa38e60ed86e3da1" target="_blank" rel="noopener noreferrer">5 test USDC payment ↗</a>
+      </nav>
+      <p><strong>Seller outcome:</strong> 2.50 test USDC earmarked for reserve, 1.50 repaid, 1 spent on test stock, then the purchased stock supplied as collateral. The execution record attributes these actions to the bounded worker; onchain receipts confirm the amounts and outcomes. The worker was paused for backup/restore after completion.</p>
+      <nav className={styles.navigation} aria-label="Recorded treasury receipts">
+        <a href="https://sepolia.basescan.org/tx/0x13015a9b54bb66021da9b4bdacc72231871eaa0ce508b9954b9891f32482b960" target="_blank" rel="noopener noreferrer">1.50 test USDC repayment ↗</a>
+        <a href="https://sepolia.basescan.org/tx/0x660cc7408c6404f0c433cc2c1701b966907b0bbb500b75dc413ed522900cb9bb" target="_blank" rel="noopener noreferrer">1 test USDC stock purchase ↗</a>
+        <a href="https://sepolia.basescan.org/tx/0xacccc555f5e8662d9f1e14c4116aa5be767844fc93428b2a56c9baaaee536477" target="_blank" rel="noopener noreferrer">Purchased stock supplied ↗</a>
+      </nav>
+      <details><summary>Exact consumed report and recovery</summary><p>Revision: <code>nvda-reference-2026-12-07</code></p><p>Consumed report SHA-256:</p><code className={styles.hash}>df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68</code><p>Hosted restart and a verified backup restore preserved the same report and original payment. Recovery used the original authorization without another charge. Private receipt and retrieval credentials are excluded from this public record.</p></details>
+    </section>
     <section className={styles.panel} aria-labelledby="machine-buyer">
       <p className={styles.eyebrow}>Primary purchase flow</p>
       <h2 id="machine-buyer">Give your agent one bounded task</h2>
