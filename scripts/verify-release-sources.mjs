@@ -16,6 +16,7 @@ const required = [
   'apps/web/package.json', 'apps/web/tsconfig.json', 'apps/web/next.config.js', 'apps/web/next-env.d.ts',
   'apps/web/lib/transaction-review.ts', 'apps/web/lib/wallet-connection.ts',
   'scripts/lib/payment-safety.mjs',
+  'docs/research/reference-brief.json',
 ];
 const files = new Set(required);
 function collect(directory) {

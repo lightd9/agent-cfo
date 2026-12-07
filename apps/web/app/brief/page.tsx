@@ -2,22 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import BriefCheckout from '../BriefCheckout';
-import ResearchReport, { asResearchArtifact } from '../../components/research-report';
+import ResearchReport, { asResearchArtifact, researchDate } from '../../components/research-report';
 import type { ResearchArtifact } from '../../../agent/src/research/contract';
 import styles from './research.module.css';
 
 export default function BuyerPage() {
   const [health, setHealth] = useState<any>(null);
   const [sample, setSample] = useState<ResearchArtifact | null>(null);
+  const [savedSample, setSavedSample] = useState(false);
   const [saleAvailable, setSaleAvailable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [connectionError, setConnectionError] = useState('');
   const [sampleError, setSampleError] = useState('');
   async function connect() {
-    setLoading(true); setConnectionError(''); setSampleError('');
+    setLoading(true); setHealth(null); setSaleAvailable(false); setConnectionError(''); setSampleError('');
     const results = await Promise.allSettled([
       fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(async response => {
-        if (!response.ok) throw new Error('Research service unavailable. Existing receipts remain in this browser.');
+        if (!response.ok) throw new Error('Live service unavailable. New sales and service retrieval are paused. Saved receipts stay in this browser.');
         const result = await response.json();
         if (result.apiVersion !== 2) throw new Error('Research service needs an update. New payments are paused.');
         return result;
@@ -27,13 +28,15 @@ export default function BuyerPage() {
         const result = await response.json();
         const artifact = asResearchArtifact(result.sample);
         if (!artifact) throw new Error('The public sample has an unsupported format. No payment is requested.');
-        return { artifact, saleAvailable: result.saleAvailable === true };
+        // The public sample must not wait for the independent health request.
+        setSample(artifact); setSavedSample(result.sampleSource === 'saved-reference');
+        setSaleAvailable(result.saleAvailable === true);
+        return artifact;
       }),
     ]);
     if (results[0].status === 'fulfilled') setHealth(results[0].value);
     else { setHealth(null); setConnectionError(results[0].reason instanceof Error ? results[0].reason.message : 'Unable to connect to the service.'); }
-    if (results[1].status === 'fulfilled') { setSample(results[1].value.artifact); setSaleAvailable(results[1].value.saleAvailable); }
-    else { setSample(null); setSaleAvailable(false); setSampleError(results[1].reason instanceof Error ? results[1].reason.message : 'Public sample unavailable.'); }
+    if (results[1].status === 'rejected') { setSample(null); setSavedSample(false); setSaleAvailable(false); setSampleError(results[1].reason instanceof Error ? results[1].reason.message : 'Public sample unavailable.'); }
     setLoading(false);
   }
   useEffect(() => { void connect(); }, []);
@@ -50,7 +53,8 @@ export default function BuyerPage() {
     <section aria-labelledby="preview-methodology">
       <h2 id="preview-methodology">Preview and methodology</h2>
       <p>Reported figures keep their units, periods and primary-source citations. Bull and bear arguments are analysis. NVDAc token telemetry appears separately.</p>
-      <p role="status" className={styles.muted}>{loading ? 'Loading the checked report and service status…' : connectionError || (available ? 'A prepared research revision is available for machine purchase.' : 'New sales are unavailable. The checked sample and existing purchase recovery are separate from sale availability.')}</p>
+      <p role="status" className={styles.muted}>{loading ? (sample ? 'Checking live service. The sample is ready to read.' : 'Loading the checked sample…') : connectionError || (available ? 'A prepared research revision is available for machine purchase.' : 'New sales are unavailable. Existing purchase recovery needs the live service.')}</p>
+      {sample && savedSample && <p className={styles.notice}>Saved checked sample · {researchDate(sample.payload.evidenceCheckedAt)}. Dates and figures are from this snapshot; it does not confirm live service or sale availability.</p>}
       {sampleError && <p className={styles.notice}>{sampleError}</p>}
       {(connectionError || sampleError) && <button disabled={loading} onClick={() => void connect()}>{loading ? 'Checking…' : 'Retry research connection'}</button>}
       {sample && <ResearchReport artifact={sample} sample preview />}

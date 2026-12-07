@@ -2,8 +2,8 @@
 
 This source was packaged into an initially clean clone. Installation, build and smoke checks were not run for this capture; no passing result is implied.
 
-Source capture: 2026-12-07T18:09:25.671Z. Files: 245; bytes: 11787786. Source-set SHA-256: `d1ae1428c57fa4219601e4750bb83aedd7502f7c0c3d0e653b9d7bf4f4f9f338`.
-Tested/source-capture commit: `ebe47a616548f64a6c383090e3d32721079dad69`. Node: v26.13.1; npm: not invoked.
+Source capture: 2026-12-07T18:31:28.112Z. Files: 247; bytes: 11797338. Source-set SHA-256: `ca56cd0474bd29321807b2ef37f1f476da48fd6a126099fa5278b566fa8a9d1c`.
+Tested/source-capture commit: `517f54adf7016e4f004119222a0474cebf52d64b`. Node: v26.13.1; npm: not invoked.
 
 | Command | Result | Elapsed milliseconds |
 | --- | --- | --- |
