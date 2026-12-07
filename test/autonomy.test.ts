@@ -96,7 +96,7 @@ test('controller supplies held stock when allocation has no executable spend, wi
     if (req.method === 'POST') writes.push({ path: req.url!, body: JSON.parse(content) });
     const body = req.url === '/api/health' ? health
       : req.url === '/api/position' ? observation
-      : req.url === '/api/treasury/quote' ? { quoteId: 'budget-exhausted', repaymentUsdc: 0, stockAmountUsdc: 0 }
+      : req.url === '/api/treasury/quote' ? { quoteId: 'budget-exhausted', repaymentUsdc: 0, stockAmountUsdc: 0, stock: { eligible: false, reason: 'Vault stock budget, daily allowance or protected reserve leaves no available stock spend.' } }
       : { ok: true };
     res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(body));
   });
@@ -108,7 +108,7 @@ test('controller supplies held stock when allocation has no executable spend, wi
     await enabled.tick();
     assert.deepEqual(writes, [{ path: '/api/treasury/supply', body: { stockRaw: observation.tNvdacWalletRaw } }]);
     assert.equal(enabled.status.lastAction, 'supply');
-    assert.equal(enabled.status.lastError, null);
+    assert.equal(enabled.status.lastError, 'Vault stock budget, daily allowance or protected reserve leaves no available stock spend.');
     await disabled.tick();
     assert.equal(writes.length, 1, 'stock supply remains opt-in after a zero allocation quote');
     observation.mirroredFeedStale = true;
@@ -116,6 +116,38 @@ test('controller supplies held stock when allocation has no executable spend, wi
     assert.equal(writes.length, 1, 'a zero allocation quote never bypasses fresh NAV');
     assert.equal(observation.pendingStockUsdc, 1, 'pending owner authorization is preserved');
   } finally { enabled.stop(); disabled.stop(); await new Promise<void>(resolve => api.close(() => resolve())); }
+});
+
+test('a blocked stock quote retains safe guidance, makes no allocation and clears after recovery', async () => {
+  const writes: string[] = [];
+  const observation = { ...pos, debtUsdc: 10, pendingStockUsdc: 1, tNvdacWalletRaw: '0' };
+  const unavailable = 'Stock desk NAV, inventory or treasury allowances are unavailable; stock remains pending.';
+  let quote = { quoteId: 'pending-stock', repaymentUsdc: 0, stockAmountUsdc: 0, stock: { eligible: false, reason: unavailable } };
+  const api = createServer(async (req, res) => {
+    for await (const _chunk of req) { /* Drain the request body. */ }
+    if (req.method === 'POST') writes.push(req.url!);
+    const body = req.url === '/api/health' ? health
+      : req.url === '/api/position' ? observation
+      : req.url === '/api/treasury/quote' ? quote : { ok: true };
+    res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(body));
+  });
+  await new Promise<void>(resolve => api.listen(0, '127.0.0.1', resolve));
+  const controller = startAutonomy({ api: 'http://127.0.0.1:' + (api.address() as { port: number }).port, token: 'blocked-stock-operator', enabled: true, supplyStock: true });
+  try {
+    await controller.tick();
+    assert.deepEqual(writes, []);
+    assert.equal(controller.status.lastAction, null);
+    assert.equal(controller.status.lastError, unavailable);
+    quote.stock.reason = 'HTTP failed: https://user:secret@provider.example/private?token=secret';
+    await controller.tick();
+    assert.deepEqual(writes, []);
+    assert.equal(controller.status.lastError, 'Stock allocation is unavailable; stock remains pending.');
+    quote = { ...quote, stockAmountUsdc: 1, stock: { eligible: true, reason: 'Desk inventory, NAV and treasury allowances verified at quote time.' } };
+    await controller.tick();
+    assert.deepEqual(writes, ['/api/treasury/allocate']);
+    assert.equal(controller.status.lastAction, 'allocate');
+    assert.equal(controller.status.lastError, null);
+  } finally { controller.stop(); await new Promise<void>(resolve => api.close(() => resolve())); }
 });
 test('allocation precedes optional collateral supply and supply needs an explicit opt-in and fresh NAV', () => {
   const safe = { ...pos, debtUsdc: 10 };

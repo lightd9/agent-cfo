@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-07T19:59:04.117Z",
+  "chainId": 84532,
+  "block": 68758371,
+  "vault": "0xCE7400035d7be9F4b777054C2004B050d97bc55b",
+  "operator": "0x8EC26bA3Ae5A6742666641FB31BF20B87234c090",
+  "maxAgentLtvBps": 4000,
+  "maxBorrowUsdc": 500,
+  "positiveControlBorrowUsdc": 1,
+  "positiveControlAllowed": true,
+  "rejectedBorrowUsdc": 60,
+  "largeAmountAllowed": false,
+  "revert": "borrow mandate",
+  "execution": "read-only eth_call against actual deployed vault; no transaction signed or submitted",
+  "transactionHash": null
+}

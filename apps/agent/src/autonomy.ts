@@ -1,5 +1,6 @@
 import { CFO_POLICY } from '../../../packages/config/src/policy.ts';
 import { deriskRepayment } from '../../../packages/cfo/src/derisk.ts';
+import { publicErrorMessage } from './public-error.ts';
 
 type TreasuryObservation = {
   debtUsdc: number; collateralUsdc: number; walletUsdc: number | null; reserveUsdc: number;
@@ -50,6 +51,7 @@ export function startAutonomy(options: { api: string; token: string; enabled: bo
     if (stopped || !options.enabled || status.running) return;
     status.running = true;
     try {
+      let blockedReason: string | null = null;
       const [health, position] = await Promise.all([json('/health'), json('/position')]);
       status.lastObservedAt = new Date().toISOString();
       if (health.mode !== 'testnet' || health.accountingHealthy !== true) throw new Error('Autonomy requires testnet mode and healthy durable accounting.');
@@ -58,9 +60,13 @@ export function startAutonomy(options: { api: string; token: string; enabled: bo
       if (action) {
         if (action.kind === 'allocate') {
           const quote = await json('/treasury/quote');
+          const noExecutableAllocation = quote.repaymentUsdc === 0 && quote.stockAmountUsdc === 0;
+          if (noExecutableAllocation && position.pendingStockUsdc > 0) {
+            blockedReason = publicErrorMessage(quote.stock?.reason, 'Stock allocation is unavailable; stock remains pending.');
+          }
           // A finite owner stock budget can leave allocation pending indefinitely.
           // Still supply already held stock when explicitly enabled and NAV is fresh.
-          action = quote.repaymentUsdc === 0 && quote.stockAmountUsdc === 0
+          action = noExecutableAllocation
             ? planAutonomousAction({ ...position, pendingDebtRepaymentUsdc: 0, pendingStockUsdc: 0 }, health, options)
             : { ...action, body: { quoteId: quote.quoteId } };
         }
@@ -69,7 +75,7 @@ export function startAutonomy(options: { api: string; token: string; enabled: bo
           status.lastAction = action.kind;
         }
       }
-      status.lastError = null;
+      status.lastError = blockedReason;
     } catch (error) { status.lastError = error instanceof Error ? error.message : 'Autonomy paused after an error.'; }
     finally { status.running = false; }
   }

@@ -17,6 +17,9 @@ test('public errors preserve application guidance and never copy transport diagn
   }
   assert.equal(publicErrorMessage(new Error('RPC is not Base Sepolia.'), fallback), 'RPC is not Base Sepolia.');
   assert.equal(publicErrorMessage(new Error('Allocation quote expired. Review a new quote.'), fallback), 'Allocation quote expired. Review a new quote.');
+  assert.equal(publicErrorMessage('Stock desk NAV, inventory or treasury allowances are unavailable; stock remains pending.', fallback), 'Stock desk NAV, inventory or treasury allowances are unavailable; stock remains pending.');
+  assert.equal(publicErrorMessage('Stock allocation is unavailable; stock remains pending.', fallback), 'Stock allocation is unavailable; stock remains pending.');
+  assert.equal(publicErrorMessage('Stock desk NAV, inventory or treasury allowances are unavailable; stock remains pending. https://rpc.example/?token=secret', fallback), fallback);
   const hash = '0x' + '12'.repeat(32);
   assert.equal(publicErrorMessage(new Error(`Transaction reverted: ${hash}`), fallback), `Transaction reverted: ${hash}`);
   assert.equal(publicErrorMessage(new Error(`Transaction reverted: ${raw}`), fallback), fallback);

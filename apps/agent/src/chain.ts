@@ -1,5 +1,6 @@
 import { stockQuantity } from '../../../packages/cfo/src/stock-quote.ts';
 import { publicErrorMessage } from './public-error.ts';
+import { createTreasuryRpcTransport } from './rpc-transport.ts';
 // Agent CFO — viem chain adapter (Base Sepolia testnet, 84532)
 // Reads the deployed TestLendingHub position and executes real
 // supply / borrow / repay transactions with the agent wallet.
@@ -8,16 +9,17 @@ import { publicErrorMessage } from './public-error.ts';
 // logged, printed, or returned. Every function that writes returns the
 // REAL Sepolia tx hash after waiting for the receipt.
 
-import { createPublicClient, createWalletClient, http, parseAbi, parseEventLogs, encodeFunctionData, keccak256 } from 'viem';
+import { createPublicClient, createWalletClient, parseAbi, parseEventLogs, encodeFunctionData, keccak256 } from 'viem';
 import { baseSepolia } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { TESTNET } from '../../../packages/config/src/testnet.ts';
 
 const RPC_URL = process.env.BASE_SEPOLIA_RPC_URL ?? TESTNET.rpc;
+const treasuryRpcTransport = createTreasuryRpcTransport(RPC_URL);
 
 export const publicClient = createPublicClient({
   chain: baseSepolia,
-  transport: http(RPC_URL, { timeout: 10_000, retryCount: 1 }),
+  transport: treasuryRpcTransport(),
 });
 
 // parseAbi gives viem a properly typed Abi (human-readable strings
@@ -154,7 +156,7 @@ function getWalletClient() {
   return createWalletClient({
     account: getAgentAccount(),
     chain: baseSepolia,
-    transport: http(RPC_URL),
+    transport: treasuryRpcTransport(),
   });
 }
 

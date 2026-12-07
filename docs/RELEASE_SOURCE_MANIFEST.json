@@ -1,9 +1,9 @@
 {
   "schemaVersion": "agent-cfo-release-source-v1",
-  "createdAt": "2026-12-07T19:46:34.498Z",
-  "sourceSetHash": "6aacfc91e1ce9f4d263c4d61e3b3fad3a468fc1ccc44646fcfddbee9b28861de",
-  "fileCount": 249,
-  "totalBytes": 11864114,
+  "createdAt": "2026-12-07T20:21:33.834Z",
+  "sourceSetHash": "18182f6b2dea653cbd6dd14f9b8768d11fdc05bf90479ba941eb9f0199ced54c",
+  "fileCount": 252,
+  "totalBytes": 11873834,
   "sourceDescription": "Curated current working-tree bytes, including modified/untracked implementation; not the root Git HEAD.",
   "rootFiles": [
     ".env.example",
@@ -92,8 +92,8 @@
     },
     {
       "path": "apps/agent/src/autonomy.ts",
-      "bytes": 5565,
-      "sha256": "1a5f7a69a831b23f8abd1833315281b3ca374e7e8a9845db46c7a684cc4c8879"
+      "bytes": 5955,
+      "sha256": "c8acb659976d69021291b6db40d941539647d81c234340366a6595b93b283cbe"
     },
     {
       "path": "apps/agent/src/brief-access.ts",
@@ -112,13 +112,13 @@
     },
     {
       "path": "apps/agent/src/chain.ts",
-      "bytes": 21555,
-      "sha256": "fca2b8d4ed5df4a197657bc32ce80a38871a0bf7e6a98d24bc74dff35663b279"
+      "bytes": 21664,
+      "sha256": "71ce4782024537ce17a31069983917e61458f32ebd84ac024ea58ee0f54c4b24"
     },
     {
       "path": "apps/agent/src/public-error.ts",
-      "bytes": 5116,
-      "sha256": "068212203371e6ced53304aed94b95b53d93596bc0ee209e1579dc35433186d3"
+      "bytes": 5470,
+      "sha256": "18adfb2c3e67e222e9384907b2c7ba224a643db19b7aa51ee2de0803afd1a02a"
     },
     {
       "path": "apps/agent/src/research/contract.ts",
@@ -154,6 +154,11 @@
       "path": "apps/agent/src/revenue.ts",
       "bytes": 2093,
       "sha256": "9e2dafed74ca02e173ff6fef5c5c0be07b810b65d9b43b70ecc8a897b5a9440b"
+    },
+    {
+      "path": "apps/agent/src/rpc-transport.ts",
+      "bytes": 917,
+      "sha256": "dd032cf4bcb8f07e3b79436cd139868569f89bb4fc8df3b3ff1837b7de5bfc53"
     },
     {
       "path": "apps/agent/src/server.ts",
@@ -579,6 +584,11 @@
       "path": "deployments/baseline-balances.json",
       "bytes": 748,
       "sha256": "60d08c4292f1b83bca7c92c94b96407aeabc235e7c058c084dc344ce6a271f3b"
+    },
+    {
+      "path": "deployments/hosted-ltv-check-2026-12-07.json",
+      "bytes": 541,
+      "sha256": "3baa19b7c2cbede3b46b8cecb44f2a41b248319e1fcba5a2d869f773c92e4d1c"
     },
     {
       "path": "deployments/independent-purchase-2026-12-07.json",
@@ -1062,8 +1072,8 @@
     },
     {
       "path": "test/autonomy.test.ts",
-      "bytes": 9690,
-      "sha256": "03f7fc4feff8fc03ceb2041180e55416cd57acb4a34029f9f0c57126fc702869"
+      "bytes": 11979,
+      "sha256": "3a0e0a7b364a3a77d45b128a61b657baa4b102e7ea87aed49b8da8210ec6f292"
     },
     {
       "path": "test/backend-edge.integration.mjs",
@@ -1187,8 +1197,8 @@
     },
     {
       "path": "test/public-error.test.ts",
-      "bytes": 2599,
-      "sha256": "ba4ae5213bbc07b104a5eee5bea819b7b81c402b71a347dbb4e81546064d20ac"
+      "bytes": 3175,
+      "sha256": "71c3f78e810e248b9967b0bc376c0224ed9a94845faf625904146f1277be0e37"
     },
     {
       "path": "test/public-errors.integration.mjs",
@@ -1229,6 +1239,11 @@
       "path": "test/risk.test.ts",
       "bytes": 1023,
       "sha256": "dc14b4599d8178b434caffa6cdd42e164c8b4026d75bc020df7be49702789575"
+    },
+    {
+      "path": "test/rpc-transport.test.ts",
+      "bytes": 4544,
+      "sha256": "c16d0c7fb8552c30fc944bfbba8e169d55d8206ec73323044c1cb85521ba85fe"
     },
     {
       "path": "test/stock-quote.test.ts",
