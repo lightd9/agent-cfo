@@ -1,0 +1,73 @@
+.artwork {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
+
+.artwork :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.posterHidden {
+  opacity: 0;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.video.hasFrame {
+  opacity: 1;
+}
+
+.playbackControl {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #d9dcd7;
+  border-radius: 999px;
+  color: #343a32;
+  background: #fff;
+  box-shadow: 0 2px 8px #20271e0a;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.playbackControl:hover {
+  border-color: #9ca696;
+  background: #f7f9f5;
+}
+
+.playbackControl:focus-visible {
+  outline: 3px solid #0061cd;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video,
+  .playbackControl {
+    display: none;
+  }
+}

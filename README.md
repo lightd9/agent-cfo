@@ -1,176 +1,108 @@
 # Agent CFO
 
-**Base Builder Quest — Stocks Maxxing Season · Track 2: Agentic Stock Finance**
-**Deadline: Dec 12, 2026, 11:59 PM UTC (Dec 13, 12:59 AM Lagos)**
-**Network: Base Sepolia testnet (84532) for execution · Base mainnet (8453) read-only telemetry**
+Agent CFO sells an educational research brief through x402 on Base Sepolia and manages a test-stock treasury through an owner-controlled custody vault. Its deterministic policy can repay test debt, buy funded test-stock inventory and supply stock collateral. Mainnet is read-only reference telemetry.
 
-> **Testnet, done right:** Real NVDAc exists only on mainnet. On Sepolia we use a real B20 test token (`tNVDAc`, created via the B20 factory precompile — same standard, 8 decimals, `uiMultiplier`), a Mirrored NAV feed that copies the live mainnet Chainlink answer, and a TestLendingHub that mirrors Aave V4 Equities Hub rules (70% max LTV). Mainnet is read-only. Test tokens are not securities. Testnet submissions are not judged less favourably per the Official Rules.
->
-> See `docs/TESTNET_DEPLOY.md` for the full deploy checklist, and `packages/config/src/testnet.ts` for every Sepolia address.
+| Network | Role |
+| --- | --- |
+| Base Sepolia (84532) | Circle test-USDC payments, B20 test stock, custom lending hub, inventory desk and custody vault. |
+| Base mainnet (8453) | Read-only NAV and stock reference data. No mainnet transactions. |
 
-An AI agent that earns USDC, holds NVDAc as its treasury, and borrows USDC against it to pay for compute — without blowing up when the stock market closes.
+**tNVDAc is a test token, not NVDAc or a security.** TestLendingHub is a project-built test contract, not Aave. It has no liquidation mechanism. A source-checked NVDA reference brief and a server-side structured research writer now exist. New purchases require a validated generated revision; the currently configured coding-client-only provider rejects application calls, so the live research sale is unavailable. The reference is a labelled sample, not a completed paid generation. Compute-vendor payments are not integrated.
 
-## The idea in 30 seconds
+## Research product and machine buyer
 
-1. Agent sells NVDA research briefs for $5 USDC via x402.
-2. Revenue splits automatically: **50% operating reserve / 30% debt repayment / 20% buy NVDAc**.
-3. Agent deposits NVDAc on **Aave V4 Equities Hub (MAG7 Spoke)** and borrows USDC at **40% LTV max** — well under Aave's 70%.
-4. Borrowed USDC pays compute. Operating reserve ($20 floor) is never invested.
-5. When NVDAc drops or Friday comes, the agent de-risks: auto-repay, stop spend, pause weekend borrowing.
+Read the [checked reference brief](docs/research/reference-brief.md), [evidence/provenance](docs/research/IMPLEMENTATION_EVIDENCE.md) and [current delivery evidence](docs/DELIVERY_EVIDENCE.md). The sample uses retained SEC filings and furnished earnings, with comparable quarterly revenue, margin, EPS and cash-flow facts. Narrative, calculations and token telemetry are identified separately.
 
-Base's brief: combine stock collateral, a capped credit line, and rules that send part of incoming revenue to repayment while keeping an operating reserve.
+Configure an application API key locally (never a browser variable), an enabled model and optional compatible HTTPS base URL. A provider restricted to coding clients cannot power this application. Then deliberately refresh:
 
-## Verified addresses — checked Dec 5, 2026
+~~~powershell
+npm run research:refresh -- --publish
+~~~
 
-### Mainnet (8453) — READ-ONLY telemetry, no funds move here
+This retains primary evidence, validates structured synthesis and publishes immutable bytes under the private research directory. Source/model failure withdraws new offers. Offers expire when disclosure checks are older than a day; purchased artifacts remain recoverable.
 
-All addresses were verified live against the Coinbase Tokenized Stocks API (`api.coinbase.com/v1/tokenized-stocks`, `/nav-feeds`, `/chains`) and `bgd-labs/aave-address-book` `AaveV4Base.sol`. See `packages/config/src/addresses.ts` for sources. These are the **production swap** — one adapter change in `apps/agent/src/aave.ts`.
+With the API running and a separate funded buyer configured in a private environment:
 
-| What | Address |
-|---|---|
-| NVDAc (NVIDIA, 8 dec) | `0xb20000000000000000000078ee7ce2fE4908108C` |
-| USDC (6 dec) | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
-| Aave Equities Hub | `0xa4d5947Eb727A052bae69C593FfC84247EC9864E` |
-| Aave MAG7 Spoke | `0x17905Db0e4A3514467539956c084180616AE7B8D` |
-| MAG7 Spoke Oracle | `0xaBaf048fD7675Ea34a84332371ffd5D55E322A47` |
-| Chainlink NVDAc NAV feed | `0x04689a41629776563E6822F76f2e57D148d28513` |
+~~~powershell
+npm run buyer:agent -- --buyer-file .private/buyer.json
+npm run buyer:agent -- --recover-only --verify-recovery
+~~~
 
-### Sepolia (84532) — LIVE execution, test tokens only
+The default task directory allows one 5-test-USDC purchase. It saves the signed authorization before submission, validates the delivered hash and creates a cited monitoring memo. Reuse the same directory on uncertainty. Browser purchases are paused pending actual wallet proof; browser receipt and legacy recovery remain available.
 
-| What | Address |
-|---|---|
-| Chain / RPC / Explorer | 84532 / `https://sepolia.base.org` / `https://sepolia.basescan.org` |
-| Circle test USDC (6 dec) | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` — faucet.circle.com, 20 USDC / 2h |
-| B20 Factory precompile | `0xB20f000000000000000000000000000000000000` — same on mainnet + Sepolia |
-| Activation Registry | `0x8453000000000000000000000000000000000001` |
-| x402 facilitator | `https://x402.org/facilitator`, network `eip155:84532` |
-| tNVDAc | `0xb2000000000000000000009b665e0de8a0508af3` — "Test NVIDIA Corporation", 8 dec, 10 minted Dec 5, 2026 |
-| MirroredNavFeed | `0x36b0313051B79308e9EaD2714BBb1EEB6F6A180B` — keeper = deployer; keeper tx [0x397d25…53a1ae](https://sepolia.basescan.org/tx/0x397d25299139b0e7a544f102e09e5be6ec7d3bdae20d6c887f29c079853a1ae6) mirrored NAV $134.07948788 (2026-12-04T23:01:48Z) |
-| TestLendingHub | `0xc298cFA0356f267a653B5e387A682bf2E50176Bb` — collateral=tNVDAc, loanToken=Circle test USDC, priceFeed=MirroredNavFeed; funded with 20 test USDC Dec 5, 2026 |
-| AgentCFOPolicy | `0x5bdE2833D064858738868E6147EC6340Cac14029` — agent + owner = deployer |
-| Collateral supplied | 1.5 tNVDAc ($201.12) — approve [0xa687b0…5d95](https://sepolia.basescan.org/tx/0xa687b00418a234028bf0175c099851da12763b55e70633a5853c434ba47a5d95), supply [0xcf0b02…f175](https://sepolia.basescan.org/tx/0xcf0b02ad95ff801710e4cfd33c8e2f825a3ece1cf5185d78cfeaf3325a61f175) |
-| Hub liquidity | 20 test USDC (faucet gives 20 / 2h — top up to 100 for the $60 borrow; until then the live loop runs at $18 borrow, LTV ~9%) |
+## Custody and policy
 
-**Trap — do not mix USDCs on Sepolia:** Circle test USDC `0x036C…CF7e` is the CFO's USDC. Aave faucet USDC `0xba50…D5f` is a different token for Aave V3 Sepolia only, and Aave V3 Sepolia does **not** list tNVDAc as collateral. Aave V3 Pool on Sepolia is `0x8bAB6d1b75f19e9eD9fCe8b9BD338844fF79aE27` — do not use it for stock-backed borrowing.
+The latest source requires a verified AgentTreasuryVault for normal testnet execution. The owner and operator are distinct keys: only the operator belongs in the running API. Payments, collateral, debt and purchased stock belong to the vault. The operator cannot withdraw tokens/collateral, change its mandate or send arbitrary calls; the owner retains recovery and mandate control.
 
-NVDAc snapshot, Dec 5: multiplier `1.0005379395763694`, NAV $134.08 (2026-12-04T23:01:48Z), total supply 79,904.12, ISIN US67066G1040. NAV is a Chainlink total-return value — **not** the DEX price. Always use `balanceOfUI` (raw × multiplier) for B20 balances.
+The vault bounds new borrowing by 40% LTV and 500 test USDC debt, subject to tighter owner settings, a source NAV no older than 24 hours, and the weekday/de-risk calendar. The owner can pause borrowing or revoke the operator. The custom hub and stock desk reject invalid prices or NAV older than 80 hours; this longer valuation window does not permit borrowing against a 24-hour-old price. Friday/Sunday 20:00 NAV boundaries use America/New_York daylight-saving rules; Friday de-risking begins at 18:00 UTC.
 
-Aave NVDAc (observed Dec 5, verify onchain): max LTV 70%, ~$1.39m borrowable, borrow APY ~3.68%. Collateral factors reported 65–79% across MAG7.
+A finite owner-authorized stock budget, 12-USDC single-purchase ceiling, 20-USDC daily ceiling and minimum 20-USDC stock-purchase reserve are enforced in the vault. These defaults may be tightened by the owner. Repayment can use vault funds to reduce debt; the stock-purchase floor is not an absolute owner-withdrawal or repayment escrow. Deposits and loan proceeds do not replenish the stock budget and do not count as earned revenue.
 
-**Do NOT hard-code Aave reserveIds.** Spokes take a `uint256 reserveId`. Run:
-```
-pnpm resolve:reserves
-```
-It reads `Hub.getAssetCount()` / `getAssetConfig()` and matches by token address. If it can't match NVDAc + USDC, stop.
+A verified 5-USDC brief payment allocates 2.50 to the reserve earmark, 1.50 to debt repayment and 1.00 to stock. Unused debt allocation rolls into stock. Actual stock execution must additionally satisfy the onchain reserve floor, finite budget, output minimum, expiry and live inventory. Unexecuted allocations remain pending.
 
-## Why Aave, not Morpho (first)
+## Durable accounting and payment recovery
 
-Morpho Blue has 39 markets listing a Coinbase stock as collateral, but only 7 hold real loans ($41,681 collateral vs $14,413 borrowed). Most are empty. Aave V4 Equities Hub is the live venue with real USDC liquidity. Use Morpho as a comparison / fallback only.
+The API defaults to single-process SQLite with WAL/FULL durability, validated state/checksums and an exclusive process lease. It persists exact treasury transaction bytes before broadcast and reconciles the same hash after a restart. Invalid state or uncertain execution pauses further writes. Accounting is bound to the mode, asset, hub and payment recipient; use a new store for a new custody deployment.
 
-## The weekend problem — your edge
+A transaction hash alone does not grant access to a purchased brief. Retrieval requires its private recovery capability. Buyers retain the original payment authorization/outbox for interrupted-request recovery; signed payment/recovery files must stay private. Replaying the original payment cannot create duplicate revenue.
 
-Chainlink 24/5 feeds run Sun 20:00 ET → Fri 20:00 ET, then hold last close. Tokens keep trading on Aerodrome on weekends, drifting up to 1.9% from the frozen oracle price. The weakest Morpho borrower was ~9.7% from liquidation during that freeze.
+## Run locally
 
-Agent CFO handles it:
-- Friday 18:00 UTC: de-risk to 30% LTV, pause new borrowing Sat/Sun
-- Show Chainlink NAV **and** Aerodrome/0x shadow price side by side
-- Flag drift >1%, do not borrow on drift
-- Stress test on screen: -10% / -20% / -29% drops with LTV + Health Factor
+Use Node 24 or 26 and the committed lockfile:
 
-## Policy (the mandate)
+~~~powershell
+npm ci
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm run dev:agent
+npm run dev:web
+~~~
 
-In `packages/config/src/policy.ts` and `contracts/AgentCFOPolicy.sol`:
+The defaults start an offline simulation preview at localhost:3000 and an API at localhost:3001. Simulation entries are labeled and are not chain proof. Public hosting needs HTTPS, operator authentication, one API process and a persistent private accounting volume. No secret belongs in a NEXT_PUBLIC_ variable.
 
-- Max borrow $500 (demo live at $80), max agent LTV 40%, warn 50%, auto-repay 60%
-- Revenue split 50/30/20, reserve floor $20, daily spend cap $20, max single spend $12
-- Agent can NEVER: withdraw collateral, change policy, borrow on weekends, spend reserve on stocks
+For HTTPS hosting, deploy [the frontend on Vercel](docs/HOSTING_VERCEL.md) and [the persistent API on Render](docs/HOSTING.md). The Render blueprint creates only the API; Vercel receives its public origin through server-only `AGENT_API_URL`. The API must restore the existing verified accounting before serving this funded vault. [Product evidence](docs/DELIVERY_EVIDENCE.md) distinguishes the completed local implementation from the blocked real generation, purchase and hosted checks. `npm run release:package` captures curated working source and verifies a separate clean clone without staging or replacing this checkout.
 
-## Repo layout
+For real custody setup, follow [the deployment guide](docs/TESTNET_DEPLOY.md). The prepare command preserves the original .env, moves the existing testnet owner identity into a separate ignored private file and prepares a fresh operator runtime. Deployment defaults to a read-only plan; public writes and runtime application have explicit commands. Never mount the owner file into the deployed API.
 
-```
-agent-cfo/
-  apps/web/app/page.tsx        Dashboard: CFO / Mandate / Ledger / Risk
-  apps/agent/src/aave.ts       Aave V4 client + policy gate (canBorrowNow)
-  apps/agent/src/revenue.ts    Revenue splitter + spend guard
-  apps/agent/src/x402-service.ts  $5 research brief via x402 exact
-  packages/config/src/addresses.ts  Verified addresses (above)
-  packages/config/src/policy.ts     Mandate numbers
-  packages/cfo/src/risk.ts     LTV, health factor, stress test, weekend freeze
-  contracts/AgentCFOPolicy.sol Onchain mandate
-  scripts/resolve-reserves.ts  Resolve Aave reserveIds at runtime
-  docs/DEMO_SCRIPT.md          3-min Loom, in Base's "Show us" order
-```
+Optional autonomous operation requires testnet mode, API authentication and a verified vault. AGENT_AUTONOMY_ENABLED=true runs one bounded action per observation, at a default 60-second interval (minimum 30 seconds), with optional collateral supply. It reconciles pending submissions, handles eligible repayment/de-risking and executes eligible earned allocations. It never originates borrowing. It does not schedule the NAV keeper.
 
-## How to run — wired app + agent server (Sepolia testnet)
+Stop the API before taking a verified accounting backup:
 
-**Tested Dec 5, 2026 — full loop works in simulation mode. Real Sepolia txs need the deploys in `docs/TESTNET_DEPLOY.md`.**
+~~~powershell
+npm run backup:store -- .private/backups/accounting-2026-12-07.sqlite
+~~~
 
-```bash
-# 1. Install
-npm run install:all
+## Deployment status
 
-# 2. Agent server (port 3001, MODE=simulation by default)
-cd apps/agent && npm run dev
-# -> Agent CFO server on http://localhost:3001 — MODE=simulation — Base Sepolia 84532
+The hardened custody deployment is live on Base Sepolia. Its vault is `0xCE7400035d7be9F4b777054C2004B050d97bc55b`, with separate owner/operator identities and enforced limits. [The current manifest](deployments/sepolia-vault-2026-12-07T01-01-12-423Z.json) records its creation and provisioning transactions. [Read-only validation](deployments/sepolia-vault-2026-12-07T01-01-12-423Z.validation.json) independently matched creation inputs to compiled artifacts, runtime hashes, identities, limits and confirmed supply/borrow receipts.
 
-# 3. Web dashboard (port 3000, in a second terminal)
-cd apps/web && npm run dev
-# -> http://localhost:3000
+A fresh buyer funded directly outside the treasury paid 5 Circle test USDC through the public x402 facilitator. The vault repaid 1.50 USDC, bought 1 USDC of native test stock and supplied that stock as collateral. [Independent purchase evidence](deployments/independent-purchase-2026-12-07.json) records funding provenance, exact Circle transfer/authorization logs, treasury receipts, authenticated retrieval and replay without another charge. Retrieval and exactly-once accounting also survived a runtime restart and an actual verified-backup restore. The read-only deployment verifier rechecks the funding, payment and allocation events against the public chain.
 
-# 4. Run the full demo loop from the terminal
-node scripts/run-demo.mjs
-```
+The [earlier owner-funded demonstration](deployments/live-purchase-2026-12-07.json) remains separately labeled. Total recorded sales are 10 test USDC: 5 from that demonstration and 5 from the independent faucet-funded buyer. Setup funding and loan proceeds do not count as sales.
 
-Tested run, Dec 5 (Saturday — weekend cap applied):
-- `/api/health` → mode simulation, chain 84532, test USDC `0x036C…CF7e`
-- `/api/position` → NAV $134.08 live from mainnet, LTV 40% weekday / 30% weekend
-- `POST /api/brief` → 402 first ($5 test USDC, `eip155:84532`), then paid → split $2.50 reserve / $1.50 repay / $1.00 buy
-- `POST /api/borrow` $60 (weekend) → debt $60, cash $60
-- `POST /api/spend` $12 compute → cash $48, reserve untouched
-- `POST /api/earn` $10 → $5 reserve / $3 repay / $2 buy
-- `POST /api/simulate-drop` -15% → LTV 33.03%, HF 2.12
-- `POST /api/friday-derisk` → repaid $5.23, LTV exactly 30%, HF 2.33, weekend borrowing paused
+Other manifests describe historical deployments; source changes do not upgrade their bytecode. See [current validation](docs/VALIDATION_STATUS.md). Browser-wallet interaction and public hosting are separate deployment checks; the CLI purchase and local fixtures do not prove those environments.
 
-**x402 is v2, not v1 (verified Dec 5 against the live facilitator):** `GET https://x402.org/facilitator/supported` advertises only x402Version 2 for `eip155:84532` — v1 returns `"No facilitator registered for scheme: exact and network: eip155:84532"`. `apps/agent/src/x402.ts` implements v2 verify + settle, fail-closed. A real EIP-3009 signature from a throwaway $0-balance wallet was accepted as valid by the facilitator and failed only on `invalid_exact_evm_insufficient_balance` — i.e. with $5 of Circle test USDC, this exact flow settles. `scripts/pay-brief.mjs` is the real payer client.
+## Verification
 
-**Type-check clean:** `npx tsc --noEmit` in `apps/agent` = 0 errors (Dec 5, after fixing viem 2.58 generic inference with call-site casts + `allowImportingTsExtensions` in tsconfig).
+~~~powershell
+npm run setup:evm
+npm run verify:release
+npm run typecheck
+npm run test:unit
+npm run test:contracts
+npm run test:integration
+npm run test:deployment
+npm run test:deployment-evm
+npm run test:local-evm
+npm run test:vault-evm
+npm run test:crash-evm
+npm run build
+npm run test:web:e2e
+~~~
 
-**Deploy:** `script/Deploy.s.sol` deploys MirroredNavFeed + TestLendingHub + AgentCFOPolicy in one `forge script` run. See `docs/TESTNET_DEPLOY.md`.
-- `MODE=simulation` (default): no contracts needed. Tx hashes start `sim-`. Use for local UI/logic testing only — **do NOT use sim txs in the Loom.**
-- `MODE=testnet`: set `T_NVDAC_ADDRESS`, `TEST_LENDING_HUB_ADDRESS`, `MIRRORED_NAV_FEED_ADDRESS`, `AGENT_PRIVATE_KEY` in `.env`. Borrow/repay then send real Sepolia txs. See `docs/TESTNET_DEPLOY.md`.
+To recheck the current public deployment without signing or sending a transaction:
 
-**Weekend rule (important — Dec 5 and Dec 12 are both Saturdays):** borrowing is allowed on weekends, but capped at 30% LTV, not 40%, because the 24/5 Chainlink feed is frozen. The server enforces this — try to borrow $80 on a Saturday and it will tell you to borrow $60 instead.
+~~~powershell
+npm run verify:deployment -- deployments/sepolia-vault-2026-12-07T01-01-12-423Z.json
+~~~
 
-## Quickstart — Dec 5 (testnet)
-
-```bash
-cp .env.example .env   # Base Sepolia RPC, fresh test wallet only
-# 0. Faucets: ETH from faucets.chain.link/base-sepolia, USDC from faucet.circle.com
-# 1. Deploy tNVDAc via B20 factory — see docs/TESTNET_DEPLOY.md step 1
-# 2. Deploy MirroredNavFeed + run scripts/mirror-nav-keeper.ts
-# 3. Deploy TestLendingHub, fund with 100 test USDC
-# 4. Deploy AgentCFOPolicy
-# 5. x402 brief on eip155:84532, one $5 test payment
-# 6. Full demo: $200 tNVDAc -> $80 borrow -> $12 spend -> $10 revenue split -> -15% drop -> Friday freeze
-# 7. Loom + X post + form by Dec 12, 11:59 PM UTC
-```
-
-## Demo numbers
-
-Weekday: $200 tNVDAc collateral, $80 USDC debt = 40% LTV, Health Factor 1.75 ($200 × 0.70 / $80).
-Weekend (Sat/Sun, feed frozen): $200 collateral, $60 debt = 30% LTV, HF 2.33.
-After -15%: $170 collateral, LTV 47.1% weekday / 35.3% weekend.
-$10 revenue → $5.00 reserve, $3.00 repay, $2.00 buy tNVDAc.
-
-## Compliance — state this in the demo
-
-- Eligible jurisdictions only, no US trading. Regulation S, non-US persons.
-- Tool, not financial advice. User approves the mandate; agent executes inside it.
-- Show borrow cost, liquidation risk, and weekend freeze on the same screen as borrow.
-- No voting rights / endorsement claims from Nvidia, Coinbase, or Base.
-- Testnet submissions are not judged less favourably per the rules — use testnet first, then a tiny real run.
-
-## What to cut if you're behind
-
-Cut: Morpho support, multi-stock, onchain Policy contract.
-Never cut: repay path, risk screen, weekend handling. That's the product.
+CI installs the locked npm graph and checksum-pinned Anvil 1.10.1, checks source completeness and all dependency advisories, runs custody/SQLite rehearsals and builds/tests the production web app. The local EVM installer supports Windows x64 and Linux x64; Solidity compilation uses offline lockfile-pinned solc 0.8.20. The Anvil migration removes the legacy Hardhat/elliptic graph and reproduces all four deployed contract artifacts byte for byte. Clean installation, the full zero-finding dependency audit, 26 contract tests, six deployment regressions and all four EVM suites passed in the primary worktree.

@@ -5,7 +5,7 @@
 export type RiskState = 'SAFE' | 'WATCH' | 'WARN' | 'AUTO_REPAY' | 'WEEKEND_DERISK';
 
 export function computeLtvBps(debtUsdc: number, collateralUsdc: number): number {
-  if (collateralUsdc <= 0) return 0;
+  if (collateralUsdc <= 0) return debtUsdc > 0 ? Infinity : 0;
   return Math.round((debtUsdc / collateralUsdc) * 10000);
 }
 
@@ -43,6 +43,7 @@ export function stressTest(
       dropPct: drop,
       collateralAfterUsdc: Math.round(newCollateral * 100) / 100,
       ltvBps: computeLtvBps(debtUsdc, newCollateral),
+      ltvUnbounded: debtUsdc > 0 && newCollateral <= 0,
       healthFactor: debtUsdc <= 0 ? null : Math.round(healthFactor(newCollateral, debtUsdc) * 100) / 100,
     };
   });
@@ -63,13 +64,33 @@ export function isFeedStale(
   now = new Date(),
   maxAgeMs = 24 * 60 * 60 * 1000,
 ): boolean {
-  return now.getTime() - updatedAt.getTime() > maxAgeMs;
+  const age = now.getTime() - updatedAt.getTime();
+  return !Number.isFinite(age) || age < 0 || !Number.isFinite(maxAgeMs) || maxAgeMs < 0 || age > maxAgeMs;
 }
 
+const easternClock = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', weekday: 'short', hour: '2-digit',
+  minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+});
+
+/** IANA timezone conversion follows Eastern daylight-saving transitions. */
+export function easternTimeParts(now: Date): { day: number; hour: number; minute: number; second: number } {
+  if (!Number.isFinite(now.getTime())) throw new RangeError('Invalid schedule date');
+  const parts = Object.fromEntries(easternClock.formatToParts(now).map(({ type, value }) => [type, value]));
+  return {
+    day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday),
+    hour: Number(parts.hour), minute: Number(parts.minute), second: Number(parts.second),
+  };
+}
+
+/** Inclusive Friday 20:00 ET; exclusive Sunday 20:00 ET, in both EST and EDT. */
 export function isWeekendFreeze(now = new Date()): boolean {
-  // Feed runs Sun 20:00 ET -> Fri 20:00 ET. Approximate in UTC:
-  // Fri 20:00 ET = Sat 00:00/01:00 UTC, Sun 20:00 ET = Mon 00:00/01:00 UTC.
-  // Keep this conservative: treat Sat + Sun (UTC) as frozen.
-  const day = now.getUTCDay(); // 0 Sun, 6 Sat
-  return day === 0 || day === 6;
+  const { day, hour } = easternTimeParts(now);
+  return (day === 5 && hour >= 20) || day === 6 || (day === 0 && hour < 20);
+}
+
+/** Keep the 30% target from the mandated Friday 18:00 UTC deadline until feed reopening. */
+export function isWeekendDeriskWindow(now = new Date()): boolean {
+  const day = now.getUTCDay();
+  return isWeekendFreeze(now) || (day === 5 && now.getUTCHours() >= 18) || day === 6;
 }

@@ -27,6 +27,14 @@ contract MirroredNavFeed {
     function update(int256 _answer, uint256 _updatedAt) external {
         require(msg.sender == keeper || msg.sender == owner, "only keeper");
         require(_answer > 0, "bad price");
+        require(_updatedAt != 0 && _updatedAt <= block.timestamp, "invalid timestamp");
+        // A keeper may replay the identical latest round, but cannot rewrite
+        // its answer or move the source timestamp backwards.
+        require(_updatedAt >= updatedAt, "timestamp regression");
+        if (_updatedAt == updatedAt) {
+            require(_answer == answer, "conflicting round");
+            return;
+        }
         answer = _answer;
         updatedAt = _updatedAt;
         roundId++;

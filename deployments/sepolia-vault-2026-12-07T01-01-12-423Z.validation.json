@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "verifiedAt": "2026-12-07T02:29:26.615Z",
+  "manifest": "deployments/sepolia-vault-2026-12-07T01-01-12-423Z.json",
+  "chainId": 84532,
+  "observationBlock": 68443408,
+  "observationTimestamp": 1796610550,
+  "contracts": {
+    "MirroredNavFeed": {
+      "address": "0x690D79246768271D1c57668db3f02Bc4C3D57430",
+      "transaction": "0xe701439b02db7abea4a47a372ab502723e885ec380e5dc8422fdc2df0adcbcfa",
+      "artifactSha256": "d1c256362be21deee2e379f8ea01376816150824cc5fd15d9019005f356ff0a3",
+      "runtimeCodeHash": "0xd55d501781dc95f8effe72b1017b3ae9a547bb5dd197db6fc8de5eb415ca109d",
+      "creationInputMatchesArtifact": true,
+      "runtimeCodeMatches": true,
+      "blockNumber": 68417034
+    },
+    "TestLendingHub": {
+      "address": "0xC1811563c72Ee162aE1cFAFa2AFE3D46E59DF80A",
+      "transaction": "0xf275dc90cd7547f8d5ed82f84922241192402e09a28c45493acb7ce250d0f6a8",
+      "artifactSha256": "3c7f2c9a950cafa37b379e05a0e56743f5b48932d0809640c57689a9db0622e7",
+      "runtimeCodeHash": "0x76b571e8545e3678c2a75cc06ae8df6222c54c7b4c08fb4de82e4cae4f5fd664",
+      "creationInputMatchesArtifact": true,
+      "runtimeCodeMatches": true,
+      "blockNumber": 68417060
+    },
+    "TestStockDesk": {
+      "address": "0x81101c82E9FdCdbf3c55d1B7B4F77497E7C625DB",
+      "transaction": "0xa85718254d3f2091aa705c87cda567273b3f0c5f25da22f95b3984ebe521973a",
+      "artifactSha256": "036aa45945a1cb829383d1f0a462437a3dece0c5d27c519b24d1a026af62843d",
+      "runtimeCodeHash": "0x9470b8acff1322eaddd489c2572673ce490b579da2c65b9cf72c9301838cb63c",
+      "creationInputMatchesArtifact": true,
+      "runtimeCodeMatches": true,
+      "blockNumber": 68417082
+    },
+    "AgentTreasuryVault": {
+      "address": "0xCE7400035d7be9F4b777054C2004B050d97bc55b",
+      "transaction": "0xfdf8a8175bab38e7e743609ca2d0658b01f504e9980171e3b1fec89bcf24b181",
+      "artifactSha256": "4963999d26420c4916c43945081196951d786dd17577dbd68a0919b1c01a3897",
+      "runtimeCodeHash": "0x2c17cc30471ce890ee3b67122ef44dc58384ea75e6d4da7695f7eee93d0cb821",
+      "creationInputMatchesArtifact": true,
+      "runtimeCodeMatches": true,
+      "blockNumber": 68417108
+    }
+  },
+  "owner": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+  "operator": "0x8EC26bA3Ae5A6742666641FB31BF20B87234c090",
+  "treasury": "0xCE7400035d7be9F4b777054C2004B050d97bc55b",
+  "setupCapitalIsRevenue": false,
+  "mandate": {
+    "maxLtvBps": 4000,
+    "maxDebtUsdcAtomic": "500000000",
+    "reserveFloorUsdcAtomic": "20000000",
+    "remainingStockBudgetUsdcAtomic": "18000000",
+    "maxStockBuyUsdcAtomic": "12000000",
+    "dailyStockCapUsdcAtomic": "20000000"
+  },
+  "chainPosition": {
+    "collateralRaw": "101459896",
+    "debtUsdcAtomic": "7000055",
+    "walletUsdcAtomic": "35000000",
+    "stockWalletRaw": "0",
+    "residualAdapterAllowancesZero": true
+  },
+  "mirroredNav": {
+    "answer": "13699588251",
+    "sourceTimestamp": 1796605224
+  },
+  "accounting": {
+    "driver": "sqlite",
+    "persistenceHealthy": true,
+    "revenueTotalUsdc": 10,
+    "repaidTotalUsdc": 3
+  },
+  "ledgerCoverage": {
+    "retainedEntriesAtStart": 10,
+    "scannedEntries": 10,
+    "pages": 1,
+    "confirmedOnchainReceipts": 10
+  },
+  "confirmedActions": [
+    {
+      "kind": "supply",
+      "amountUsdc": 0.9999987044640948,
+      "transaction": "0xcfcd3bb21c427c761542b59c74f1071f5324b7117c4f73bc1547e6e145667203",
+      "blockNumber": 68438753,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "event": "Supplied",
+        "stockRaw": "729948"
+      }
+    },
+    {
+      "kind": "buy",
+      "amountUsdc": 1,
+      "transaction": "0x45f17f2a19a90b2dc539fa349af904b3a902846d691fcd09b3c927f9216a0254",
+      "blockNumber": 68438716,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "event": "Purchased",
+        "usdcAtomic": "1000000",
+        "stockRaw": "729948"
+      }
+    },
+    {
+      "kind": "repay",
+      "amountUsdc": 1.5,
+      "transaction": "0x21fa9b72627130065159d762e2091108c779340c70d09b02c4a4800bca076930",
+      "blockNumber": 68438690,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "event": "Repaid",
+        "usdcAtomic": "1500000"
+      }
+    },
+    {
+      "kind": "earn",
+      "amountUsdc": 5,
+      "transaction": "0x632dc210237ef05968a4a00dd4e745b02f423e16db68a54359a2df62903bb0c7",
+      "blockNumber": 68438345,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "from": "0x04e69B91D70f359eDd66a32eD3d3809Fa364dE28",
+        "to": "0xCE7400035d7be9F4b777054C2004B050d97bc55b",
+        "amountUsdc": 5
+      }
+    },
+    {
+      "kind": "supply",
+      "amountUsdc": 0.9999987044640948,
+      "transaction": "0xf7b662dc2ff545b8865f5cb3f47047a763c32e6c2dd51e94b87c25305abe9e5a",
+      "blockNumber": 68427989,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "event": "Supplied",
+        "stockRaw": "729948"
+      }
+    },
+    {
+      "kind": "buy",
+      "amountUsdc": 1,
+      "transaction": "0xc8ae3ffe47c99a609313435bb3067aa0c0ca47639b4ccbba956b3486654e5658",
+      "blockNumber": 68427952,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "event": "Purchased",
+        "usdcAtomic": "1000000",
+        "stockRaw": "729948"
+      }
+    },
+    {
+      "kind": "repay",
+      "amountUsdc": 1.5,
+      "transaction": "0xb182c00d564d0f1e607f1dce75a0f25cca6baf137b8d0211e9aa4c97e4a144de",
+      "blockNumber": 68427925,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "event": "Repaid",
+        "usdcAtomic": "1500000"
+      }
+    },
+    {
+      "kind": "earn",
+      "amountUsdc": 5,
+      "transaction": "0xbd52e239eeb8eaa8e164f6cd0871f1e64f3c23c2c50854085e6569a9a7212bf7",
+      "blockNumber": 68427239,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "from": "0x978f794aB2c71A2038840a8f84A843C9945C85C5",
+        "to": "0xCE7400035d7be9F4b777054C2004B050d97bc55b",
+        "amountUsdc": 5
+      }
+    },
+    {
+      "kind": "borrow",
+      "amountUsdc": 10,
+      "transaction": "0x14df5a3bc498fb018bb2718318d728fffdc0fbd914a7e742da811b03fbcc37db",
+      "blockNumber": 68418155,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "event": "Borrowed",
+        "usdcAtomic": "10000000"
+      }
+    },
+    {
+      "kind": "supply",
+      "amountUsdc": 136.99588251,
+      "transaction": "0x47c44b43505e7603b69dc7bec0836e67c41ca2c9ea19701dfa401b06de899b8e",
+      "blockNumber": 68418131,
+      "status": "confirmed",
+      "verifiedEvent": {
+        "event": "Supplied",
+        "stockRaw": "100000000"
+      }
+    }
+  ],
+  "independentBuyerProof": {
+    "status": "passed",
+    "evidence": "deployments/independent-purchase-2026-12-07.json",
+    "buyer": "0x04e69B91D70f359eDd66a32eD3d3809Fa364dE28",
+    "transaction": "0x632dc210237ef05968a4a00dd4e745b02f423e16db68a54359a2df62903bb0c7",
+    "independentSalesUsdc": 5,
+    "ownerFundedDemonstration": "deployments/live-purchase-2026-12-07.json",
+    "onchainFundingPaymentAndAllocationReverified": true
+  },
+  "limitations": [
+    "This read-only check revalidates public onchain evidence; private capability/restart/backup checks are recorded separately in the purchase proof. It does not create buyer settlement or prove browser-wallet interaction, HTTPS hosting or persistent-volume deployment."
+  ]
+}

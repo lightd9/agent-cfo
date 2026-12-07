@@ -1,15 +1,46 @@
 {
-  "description": "Agent CFO \u2014 stock-backed working capital for AI agents. Base Stocks Maxxing Season, Track 2: Agentic Stock Finance.",
+  "description": "Agent CFO — stock-backed working capital for AI agents. Base Stocks Maxxing Season, Track 2: Agentic Stock Finance.",
   "name": "agent-cfo",
   "private": true,
   "scripts": {
+    "build": "npm run build --workspace agent-cfo-agent && npm run build --workspace agent-cfo-web",
+    "typecheck": "npm run typecheck --workspace agent-cfo-agent && npm run typecheck --workspace agent-cfo-web",
+    "test": "npm run test:unit && npm run test:contracts",
+    "test:unit": "node scripts/run-unit-tests.mjs",
+    "verify:release": "node scripts/verify-release-sources.mjs",
+    "test:web:smoke": "node scripts/run-web-smoke.mjs",
+    "test:web:e2e": "node scripts/run-web-smoke.mjs --browser",
+    "test:web:browser": "playwright test",
     "dev:agent": "cd apps/agent && npm run dev",
     "dev:web": "cd apps/web && npm run dev",
     "demo": "node scripts/run-demo.mjs",
     "resolve:reserves": "tsx scripts/resolve-reserves.ts",
-    "install:all": "npm install && cd apps/agent && npm install && cd ../web && npm install",
-    "compile": "npx hardhat compile",
-    "deploy:sepolia": "npx hardhat run scripts/deploy-hardhat.cjs --network baseSepolia"
+    "install:all": "npm ci",
+    "compile": "node scripts/compile-solidity.mjs",
+    "deploy:sepolia": "node scripts/deploy-treasury.cjs --apply",
+    "test:agent": "npm run test:unit",
+    "test:integration": "node test/agent.integration.mjs && node test/treasury-api.integration.mjs && node test/backend-edge.integration.mjs && node test/public-errors.integration.mjs && node --import tsx test/research-purchase.integration.mjs",
+    "test:contracts": "npm run compile && node scripts/run-local-evm.mjs --mocha test/treasury.cjs test/mandate-contracts.cjs",
+    "preflight": "node --env-file-if-exists=.env scripts/preflight.mjs",
+    "verify:deployment": "node --env-file-if-exists=.env scripts/verify-live-deployment.mjs",
+    "test:local-evm": "npm run compile && node scripts/run-local-evm.mjs test/local-evm.cjs",
+    "test:web:routes": "node --import tsx --test test/workspace-routes.test.ts",
+    "test:web:integration": "node test/web-routes.integration.mjs",
+    "treasury:prepare": "node scripts/prepare-treasury.cjs",
+    "treasury:plan": "node scripts/deploy-treasury.cjs",
+    "treasury:deploy": "node scripts/deploy-treasury.cjs --apply",
+    "treasury:apply": "node scripts/prepare-treasury.cjs --apply-runtime",
+    "treasury:nav": "node scripts/mirror-nav.cjs",
+    "backup:store": "node --env-file-if-exists=.env --import tsx scripts/backup-store.mjs",
+    "test:deployment": "node --test test/deployment-scripts.test.cjs",
+    "test:vault-evm": "npm run compile && node scripts/run-local-evm.mjs test/vault-evm.cjs",
+    "test:crash-evm": "npm run compile && node scripts/run-local-evm.mjs test/crash-evm.cjs",
+    "test:deployment-evm": "npm run compile && node scripts/run-local-evm.mjs test/deployment-script-evm.cjs",
+    "setup:evm": "node scripts/install-anvil.mjs",
+    "research:refresh": "node --env-file-if-exists=.env --import tsx scripts/refresh-research.mjs",
+    "buyer:agent": "node --env-file-if-exists=.env --import tsx scripts/buyer-agent.mjs",
+    "test:research-purchase": "node --import tsx test/research-purchase.integration.mjs",
+    "release:package": "node scripts/package-release.mjs --verify"
   },
   "version": "0.1.0",
   "workspaces": [
@@ -17,13 +48,30 @@
     "packages/*"
   ],
   "type": "module",
+  "engines": {
+    "node": ">=24 <27",
+    "npm": ">=10 <12"
+  },
   "devDependencies": {
-    "@nomicfoundation/hardhat-ethers": "^3.1.4",
+    "@playwright/test": "^1.65.2",
     "dotenv": "^18.0.10",
     "ethers": "^6.17.0",
-    "hardhat": "^2.30.0"
+    "solc": "0.8.20",
+    "mocha": "^11.7.0"
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.6.1"
+  },
+  "overrides": {
+    "ws@>=8 <9": "8.23.1",
+    "solc": {
+      "tmp": "0.2.7"
+    },
+    "mocha": {
+      "serialize-javascript": "7.1.5",
+      "glob": "15.0.2",
+      "minimatch": "11.0.10",
+      "diff": "9.0.0"
+    }
   }
 }

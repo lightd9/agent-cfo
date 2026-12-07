@@ -1,0 +1,78 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import BriefCheckout from '../BriefCheckout';
+import ResearchReport, { asResearchArtifact } from '../../components/research-report';
+import type { ResearchArtifact } from '../../../agent/src/research/contract';
+import styles from './research.module.css';
+
+export default function BuyerPage() {
+  const [health, setHealth] = useState<any>(null);
+  const [sample, setSample] = useState<ResearchArtifact | null>(null);
+  const [saleAvailable, setSaleAvailable] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [connectionError, setConnectionError] = useState('');
+  const [sampleError, setSampleError] = useState('');
+  async function connect() {
+    setLoading(true); setConnectionError(''); setSampleError('');
+    const results = await Promise.allSettled([
+      fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(async response => {
+        if (!response.ok) throw new Error('Research service unavailable. Existing receipts remain in this browser.');
+        const result = await response.json();
+        if (result.apiVersion !== 2) throw new Error('Research service needs an update. New payments are paused.');
+        return result;
+      }),
+      fetch('/api/brief/sample', { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(async response => {
+        if (!response.ok) throw new Error('The checked public sample is currently unavailable. No current company figures are asserted here.');
+        const result = await response.json();
+        const artifact = asResearchArtifact(result.sample);
+        if (!artifact) throw new Error('The public sample has an unsupported format. No payment is requested.');
+        return { artifact, saleAvailable: result.saleAvailable === true };
+      }),
+    ]);
+    if (results[0].status === 'fulfilled') setHealth(results[0].value);
+    else { setHealth(null); setConnectionError(results[0].reason instanceof Error ? results[0].reason.message : 'Unable to connect to the service.'); }
+    if (results[1].status === 'fulfilled') { setSample(results[1].value.artifact); setSaleAvailable(results[1].value.saleAvailable); }
+    else { setSample(null); setSaleAvailable(false); setSampleError(results[1].reason instanceof Error ? results[1].reason.message : 'Public sample unavailable.'); }
+    setLoading(false);
+  }
+  useEffect(() => { void connect(); }, []);
+  const available = saleAvailable && health?.mode === 'testnet';
+  return <main className={styles.page}>
+    <nav className={styles.navigation} aria-label="Research navigation"><a href="/">Agent CFO</a><a href="/brief/read">Read a purchased brief</a><a href="/brief/receipt">Receipts and recovery</a><a href="/overview">Operator workspace</a></nav>
+    <header className={styles.hero}>
+      <p className={styles.eyebrow}>A research product for a developer&apos;s agent</p>
+      <h1>NVDA educational research brief</h1>
+      <p>What do NVIDIA&apos;s latest available reported results show about growth, profitability and downside risks? Inspect the sourced report, buy a fixed revision, then turn it into a monitoring memo.</p>
+      <div className={styles.offerStrip}><strong>5 test USDC</strong><span>One NVDA brief</span><span>Base Sepolia · x402</span><span>Educational research</span></div>
+      <p className={styles.muted}>A configured machine buyer is the primary demonstration. Circle test USDC and treasury test tokens have no claim to NVIDIA securities. The buyer has no trading authority.</p>
+    </header>
+    <section aria-labelledby="preview-methodology">
+      <h2 id="preview-methodology">Preview and methodology</h2>
+      <p>Reported figures keep their units, periods and primary-source citations. Bull and bear arguments are analysis. NVDAc token telemetry appears separately.</p>
+      <p role="status" className={styles.muted}>{loading ? 'Loading the checked report and service status…' : connectionError || (available ? 'A prepared research revision is available for machine purchase.' : 'New sales are unavailable. The checked sample and existing purchase recovery are separate from sale availability.')}</p>
+      {sampleError && <p className={styles.notice}>{sampleError}</p>}
+      {(connectionError || sampleError) && <button disabled={loading} onClick={() => void connect()}>{loading ? 'Checking…' : 'Retry research connection'}</button>}
+      {sample && <ResearchReport artifact={sample} sample preview />}
+    </section>
+    <section className={styles.panel} aria-labelledby="machine-buyer">
+      <p className={styles.eyebrow}>Primary purchase flow</p>
+      <h2 id="machine-buyer">Give your agent one bounded task</h2>
+      <p><strong>Produce an NVDA monitoring memo from the purchased research.</strong> The client buys at most one brief per task and saves the exact report, private receipt and a cited monitoring checklist.</p>
+      <ol className={styles.steps}>
+        <li>From the repository, configure a separate funded buyer locally: <code>PAYER_PRIVATE_KEY</code>, the independently checked seller <code>X402_PAY_TO_ADDRESS</code> and <code>AGENT_API_URL</code>. Use a private environment file; no key belongs in the browser or a shared transcript.</li>
+        <li>Run the command. It validates the fixed price, network, asset, recipient and artifact commitment, then saves its signed request before submitting payment.</li>
+        <li>Inspect <code>purchased-report.json</code> and <code>monitoring-memo.md</code> in the private task directory. The execution log records the consumed report hash and confirmed settlement.</li>
+      </ol>
+      <pre className={styles.command}><code>node --env-file-if-exists=.private/buyer.env --import tsx scripts/buyer-agent.mjs</code></pre>
+      <p className={styles.muted}>Retries use the same task directory and original authorization. They do not authorize a replacement purchase while settlement is uncertain.</p>
+      <details><summary>Verify recovery without authorizing another payment</summary><pre className={styles.command}><code>node --env-file-if-exists=.private/buyer.env --import tsx scripts/buyer-agent.mjs --recover-only --verify-recovery</code></pre><p>The original report identity and hash must match after recovery. Keep signed requests and receipt capabilities private.</p></details>
+      <p className={styles.muted}>This is a configured test participant, not evidence of customer demand. Report writing and buyer synthesis do not have access to treasury signers.</p>
+    </section>
+    <section className={styles.panel} aria-labelledby="buyer-scope"><h2 id="buyer-scope">What this product covers</h2><p>One NVIDIA company brief, one 5-test-USDC price. Other stocks, unsupported price targets, portfolio instructions and trade execution are outside this product and are refused before payment.</p><p>Prepared report revisions are reused until deliberately refreshed or withdrawn. Research generation is not performed after your payment. The deterministic CFO manages confirmed earned proceeds separately from report delivery.</p><p className={styles.muted}>The treasury&apos;s 40% cap is debt-to-collateral LTV. It is not a portfolio concentration rule.</p></section>
+    <section className={styles.panel} aria-labelledby="browser-recovery"><h2 id="browser-recovery">Existing browser purchase recovery</h2><BriefCheckout prohibitedPayers={[health?.operatorWallet, health?.ownerWallet].filter(value => typeof value === 'string')} testnet={health?.mode === 'testnet'} ready={health?.apiVersion === 2 && !!health?.testnetConfigured} allowNewPurchases={false} onDelivered={result => {
+      const hash = (result.payment as { txHash: string }).txHash;
+      window.location.assign(`/brief/read?txHash=${encodeURIComponent(hash)}`);
+    }} /></section>
+  </main>;
+}

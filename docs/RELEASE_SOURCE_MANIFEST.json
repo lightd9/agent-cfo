@@ -1,0 +1,1279 @@
+{
+  "schemaVersion": "agent-cfo-release-source-v1",
+  "createdAt": "2026-12-07T18:09:25.671Z",
+  "sourceSetHash": "d1ae1428c57fa4219601e4750bb83aedd7502f7c0c3d0e653b9d7bf4f4f9f338",
+  "fileCount": 245,
+  "totalBytes": 11787786,
+  "sourceDescription": "Curated current working-tree bytes, including modified/untracked implementation; not the root Git HEAD.",
+  "rootFiles": [
+    ".env.example",
+    ".gitignore",
+    ".nvmrc",
+    "foundry.toml",
+    "package.json",
+    "package-lock.json",
+    "playwright.config.ts",
+    "render.yaml",
+    "README.md",
+    "remappings.txt"
+  ],
+  "workspaceFiles": [
+    "apps/agent/package.json",
+    "apps/agent/tsconfig.json",
+    "apps/web/package.json",
+    "apps/web/tsconfig.json",
+    "apps/web/next.config.js",
+    "apps/web/next-env.d.ts",
+    "apps/web/AGENTS.md",
+    "apps/web/vercel.json"
+  ],
+  "sourceTrees": [
+    ".github/workflows",
+    "apps/agent/src",
+    "apps/web/app",
+    "apps/web/components",
+    "apps/web/lib",
+    "apps/web/public",
+    "packages",
+    "contracts",
+    "script",
+    "scripts",
+    "test",
+    "deployments",
+    "docs"
+  ],
+  "exclusions": [
+    "All environment files except blank .env.example",
+    "Private identities, signed buyer outboxes, owner/operator configuration, journals and accounting data",
+    "node_modules, .next*, caches, artifacts, test results and native tools",
+    "Office owner-lock files and the legacy non-runtime .docx guide",
+    "Generated release evidence records are external to the hashed input set"
+  ],
+  "files": [
+    {
+      "path": ".env.example",
+      "bytes": 2691,
+      "sha256": "e2434e9bf9c83ce56b716fd192a74b768e6e6f0d90f6aac81691eb9117639440"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 1983,
+      "sha256": "e933838f35f3f53373e3487a646632da586fecc53e746e03a86ca2c09029fd0c"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 299,
+      "sha256": "2418442ebb85499fda8ce6ec6bb413ef8c8de14b3e81f5d1846e9309eae4576c"
+    },
+    {
+      "path": ".nvmrc",
+      "bytes": 3,
+      "sha256": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10109,
+      "sha256": "31f433727142540801dac8ca46e1dc610f368fa3578af38cb609504ac1cfc0b2"
+    },
+    {
+      "path": "apps/agent/package.json",
+      "bytes": 539,
+      "sha256": "7d08e75ec9b0f9c7f6309ab455bd0cbee856349ca92a8de008a57596735e360f"
+    },
+    {
+      "path": "apps/agent/src/aave.ts",
+      "bytes": 3592,
+      "sha256": "4e53b824aa6e0775f58090c5295094c7b692405764ce4595b638048463842454"
+    },
+    {
+      "path": "apps/agent/src/allocation-quotes.ts",
+      "bytes": 2349,
+      "sha256": "8f2d3532e42a53385152da118d34ef69d73ca2987e716a44eda191b74551bfc0"
+    },
+    {
+      "path": "apps/agent/src/autonomy.ts",
+      "bytes": 5565,
+      "sha256": "1a5f7a69a831b23f8abd1833315281b3ca374e7e8a9845db46c7a684cc4c8879"
+    },
+    {
+      "path": "apps/agent/src/brief-access.ts",
+      "bytes": 2275,
+      "sha256": "7f17e050623b2d4c302275036291642234ed91606e4af07ed9d7acf8e2feeeea"
+    },
+    {
+      "path": "apps/agent/src/brief-orders.ts",
+      "bytes": 11810,
+      "sha256": "d369c5a3bed8e9f1531773b0cb5dff8172be63a50cf40bbea9b6a0ebda8ff4ab"
+    },
+    {
+      "path": "apps/agent/src/brief-sales.ts",
+      "bytes": 1858,
+      "sha256": "ec98463b4da6987fcaa5c9330e5c29eff3a1a23c0d71c01ec0deaf4446f6043e"
+    },
+    {
+      "path": "apps/agent/src/chain.ts",
+      "bytes": 21555,
+      "sha256": "fca2b8d4ed5df4a197657bc32ce80a38871a0bf7e6a98d24bc74dff35663b279"
+    },
+    {
+      "path": "apps/agent/src/public-error.ts",
+      "bytes": 5116,
+      "sha256": "068212203371e6ced53304aed94b95b53d93596bc0ee209e1579dc35433186d3"
+    },
+    {
+      "path": "apps/agent/src/research/contract.ts",
+      "bytes": 9814,
+      "sha256": "ec481f42e269c0a0ac67c42ea7fa2b96872ffded123cfa449cd70e9db9237f28"
+    },
+    {
+      "path": "apps/agent/src/research/evidence.ts",
+      "bytes": 15258,
+      "sha256": "bab5a2fdadc51c2e4e4a2d05b7e278aebf93455b71b15f1f1d08367158ea9b05"
+    },
+    {
+      "path": "apps/agent/src/research/publication.ts",
+      "bytes": 2512,
+      "sha256": "4779ca8a257c46a0533d123114f82aecb1226071eabbe234e849a75e505e8aa9"
+    },
+    {
+      "path": "apps/agent/src/research/reference.ts",
+      "bytes": 5657,
+      "sha256": "753019e5b1b85f043b0149b99911009bffd7b6ee5882db3bbb9926937155c4e7"
+    },
+    {
+      "path": "apps/agent/src/research/render.ts",
+      "bytes": 3143,
+      "sha256": "d7923888921b6018c3fe139f1b8e71f44f684f318adfca6f0324c3f6f1dde1f1"
+    },
+    {
+      "path": "apps/agent/src/research/writer.ts",
+      "bytes": 10468,
+      "sha256": "f5e5d29ec7f222f7c55f565b91a900b4361c5ba323d46fe8a5b3c01c7a7b1176"
+    },
+    {
+      "path": "apps/agent/src/revenue.ts",
+      "bytes": 2093,
+      "sha256": "9e2dafed74ca02e173ff6fef5c5c0be07b810b65d9b43b70ecc8a897b5a9440b"
+    },
+    {
+      "path": "apps/agent/src/server.ts",
+      "bytes": 62293,
+      "sha256": "5ce8976ecd160966bf2da506a11f22fefef2c61582309a592e81803d953e483a"
+    },
+    {
+      "path": "apps/agent/src/store.ts",
+      "bytes": 26378,
+      "sha256": "bbe391127816a9f3d0bcf47bd8d7b94ff57871b312968a4943ea99c9c7556284"
+    },
+    {
+      "path": "apps/agent/src/work-queue.ts",
+      "bytes": 603,
+      "sha256": "1602d8fc6bf59610b22e16b2e42605ce6690525801e052c7661f924dacdd9e88"
+    },
+    {
+      "path": "apps/agent/src/x402-service.ts",
+      "bytes": 1268,
+      "sha256": "8288946cec9e7d45700add0b665fc62cf6701ece702c5dcd5e5f8b00efae078a"
+    },
+    {
+      "path": "apps/agent/src/x402.ts",
+      "bytes": 13255,
+      "sha256": "b9484d3fb6a767551b9e9d1acf50929be42ab65570fbe85301a0207bde7981b9"
+    },
+    {
+      "path": "apps/agent/tsconfig.json",
+      "bytes": 351,
+      "sha256": "bfcbf99cf50e5e71eb9f3edda6f0f722029d97bfdf93fc2f76651bf6dcd75442"
+    },
+    {
+      "path": "apps/web/AGENTS.md",
+      "bytes": 1028,
+      "sha256": "a88ee6ff03e0224bf7fbd2c8047bddea8500b0f4bc8cd367bf7ba2378308cc75"
+    },
+    {
+      "path": "apps/web/app/(workspace)/activity/page.tsx",
+      "bytes": 137,
+      "sha256": "b2f557f7a802d5ca7a57400e89e6c74bd0a426f0e5b248740e90641728adb47d"
+    },
+    {
+      "path": "apps/web/app/(workspace)/credit/page.tsx",
+      "bytes": 269,
+      "sha256": "c346c86eba60c4295f3a207f59d2c80a30fca94401827854a3e472c6b629d163"
+    },
+    {
+      "path": "apps/web/app/(workspace)/earnings/page.tsx",
+      "bytes": 290,
+      "sha256": "bf549abc068c3fab562027049605529cd6fa8f0e12355544a1557ba07bff5a6d"
+    },
+    {
+      "path": "apps/web/app/(workspace)/layout.tsx",
+      "bytes": 362,
+      "sha256": "8f9fdf14d8392a8c2a742f259f1eece85567e08418c1b0edb826c21ac5640928"
+    },
+    {
+      "path": "apps/web/app/(workspace)/mandate/page.tsx",
+      "bytes": 134,
+      "sha256": "0a33c5b72e29887a62ce32537e196a837142057325589f7d7b9e5d37a3f5cdaa"
+    },
+    {
+      "path": "apps/web/app/(workspace)/overview/page.tsx",
+      "bytes": 699,
+      "sha256": "6ef81b0b33551f19c0ae4710b957707a322cc9844f52fcad34c4fd9b1dd362ca"
+    },
+    {
+      "path": "apps/web/app/BriefCheckout.tsx",
+      "bytes": 12504,
+      "sha256": "7243a9b9cfc0a9ad222fb4ff430a0f45bdc23c2a82d6e62daceb317fb7ca70c8"
+    },
+    {
+      "path": "apps/web/app/api/[...path]/route.ts",
+      "bytes": 1724,
+      "sha256": "d85184066cbdfd25cfa1f2c0297b0695a888610fe2a782768f907ecce1f62669"
+    },
+    {
+      "path": "apps/web/app/brief/page.tsx",
+      "bytes": 7890,
+      "sha256": "19eed6d538a44dce66232f261bb271133fc9dd03182cbdc1eedd9acdd1a4f564"
+    },
+    {
+      "path": "apps/web/app/brief/read/page.tsx",
+      "bytes": 322,
+      "sha256": "8d6d2ffd74907b1897052b165a075c1cf78dc058ece99c81f53cd8e2084939d7"
+    },
+    {
+      "path": "apps/web/app/brief/receipt/page.tsx",
+      "bytes": 325,
+      "sha256": "6a77d258c5592d14a9435c8de4076f255daa475a6e4e7816c46e433868d36385"
+    },
+    {
+      "path": "apps/web/app/brief/research.module.css",
+      "bytes": 6634,
+      "sha256": "1887a5ce0345f913092b5087c288754ab2ea865e9ae825ffbf1875b74554fabf"
+    },
+    {
+      "path": "apps/web/app/globals.css",
+      "bytes": 42802,
+      "sha256": "03ae56344840e0ee0b7032abaa5b7e5993d6679137d51dec80874c3b6437a04e"
+    },
+    {
+      "path": "apps/web/app/layout.tsx",
+      "bytes": 441,
+      "sha256": "5d88f69282b00cc4f55c32c567ba903efe617d3d3c97284b86a803ce8c5a8e63"
+    },
+    {
+      "path": "apps/web/app/not-found.tsx",
+      "bytes": 561,
+      "sha256": "51e2a49403f910c7b019579776df7bdf5f8a5b857f34ea151b741120d54849ae"
+    },
+    {
+      "path": "apps/web/app/page.tsx",
+      "bytes": 380,
+      "sha256": "32e195defebd7881c2c1c643b3c5ffe5c64040ff5ab1a8e56016754e3cfd8bed"
+    },
+    {
+      "path": "apps/web/components/brief-library.tsx",
+      "bytes": 9185,
+      "sha256": "419cb2df29ee9c889853bab635acd51bac34b6d294bae25b186262e5cfea8b61"
+    },
+    {
+      "path": "apps/web/components/landing/hero-artwork.module.css",
+      "bytes": 1164,
+      "sha256": "8a8fc2e78a86fc7950b7d2a4a1f4b3bda8ff46752f08bdd615ce5f703dabdbd6"
+    },
+    {
+      "path": "apps/web/components/landing/hero-artwork.tsx",
+      "bytes": 6928,
+      "sha256": "d3d81a33e2a3f6eafba515d9032f4f09f83389075fe43412e67bb3e1e3d5bdfb"
+    },
+    {
+      "path": "apps/web/components/landing/landing-mascot.tsx",
+      "bytes": 800,
+      "sha256": "0303a3d63763b90118bcae9db40e6b73350805e7e5be1f014d608052b83a3cfe"
+    },
+    {
+      "path": "apps/web/components/landing/landing-page.tsx",
+      "bytes": 9575,
+      "sha256": "4d7af3deb982bb9c32d88232e72a5efe6ed82d69c5c1f2ff0572756601a844ab"
+    },
+    {
+      "path": "apps/web/components/landing/landing.module.css",
+      "bytes": 13437,
+      "sha256": "5fd9872cf8788b49265bb320404f9eb74f6e2c498d8171a4ede453f305b3b120"
+    },
+    {
+      "path": "apps/web/components/landing/legacy-section-redirect.tsx",
+      "bytes": 649,
+      "sha256": "2784d910ec03ee4c91dc046d0b93708a8d8fa5f915614bc436e009c020a8a67c"
+    },
+    {
+      "path": "apps/web/components/landing/mochi.js",
+      "bytes": 266010,
+      "sha256": "0d19dd64d97b2e8d38c558356b9a1d46d0e0965bc7c05bdf075009466f2553cf"
+    },
+    {
+      "path": "apps/web/components/landing/product-menu.tsx",
+      "bytes": 2141,
+      "sha256": "3c8b4eac76cb0202abf00891dc3f38305424ed8f7b22b5e057c1e4ca383b8220"
+    },
+    {
+      "path": "apps/web/components/research-report.tsx",
+      "bytes": 12524,
+      "sha256": "7354b12f017cad0aaf9deb05155a161f3689b74abcc56433faed536a9d428494"
+    },
+    {
+      "path": "apps/web/components/ui/geometric-background.tsx",
+      "bytes": 606,
+      "sha256": "36f566ec0a5a11edb438e2e47c80dc1a428264e73f011a829427e2ad2c6b54a8"
+    },
+    {
+      "path": "apps/web/components/workspace/activity-panel.tsx",
+      "bytes": 9610,
+      "sha256": "688ee5f95c7268f0065a1b57958d27f5ef1c298e2e572ddbbc3d1495d0bc63a7"
+    },
+    {
+      "path": "apps/web/components/workspace/attention-panel.tsx",
+      "bytes": 1902,
+      "sha256": "e887ebca73f46defd31f366a2cea033cfc82ed1c30d39e985950aa9f8726322f"
+    },
+    {
+      "path": "apps/web/components/workspace/cash-boundaries.tsx",
+      "bytes": 1668,
+      "sha256": "8ecb255214d752f1bf755e273b359280d289dc30160b07d3fa80d9a775b15fed"
+    },
+    {
+      "path": "apps/web/components/workspace/cashflow-panel.tsx",
+      "bytes": 1757,
+      "sha256": "6e931e1e7dd3f73924d3a5f79a1fa178ada2e7df677f31996a11763df02324c1"
+    },
+    {
+      "path": "apps/web/components/workspace/credit-form.tsx",
+      "bytes": 7975,
+      "sha256": "d21bfe1ae4994596410f2326bdb5f7c0d8db578c4d6bbc172bcb29e32aa5ef06"
+    },
+    {
+      "path": "apps/web/components/workspace/earnings-panel.tsx",
+      "bytes": 10080,
+      "sha256": "a6147cdbb6dacfd38d2c26e2bf4370f12c8fb1dae8a9a4ac3aeb68824f21eeb5"
+    },
+    {
+      "path": "apps/web/components/workspace/environment-notice.tsx",
+      "bytes": 6077,
+      "sha256": "1a2edb65abdaf3fad6e00d513220de1db342b7ac1753fb3381bcf51a4b84c3fe"
+    },
+    {
+      "path": "apps/web/components/workspace/holdings-panel.tsx",
+      "bytes": 4734,
+      "sha256": "6ddc7c3be7ad6fd6db3f15f184b2d52601ac39054eb1054fd6fdf0c4b2369795"
+    },
+    {
+      "path": "apps/web/components/workspace/mandate-panel.tsx",
+      "bytes": 3829,
+      "sha256": "dadcac9a893f6e811de8449b5ab581f892d28407e88c3560fce4004bf57972d8"
+    },
+    {
+      "path": "apps/web/components/workspace/metrics-band.tsx",
+      "bytes": 8988,
+      "sha256": "43f95489db0611d2ed3d2c6ac0535ec329cbefe8986518934bd22be780797cc9"
+    },
+    {
+      "path": "apps/web/components/workspace/nav-icon.tsx",
+      "bytes": 678,
+      "sha256": "de5f6383e343f60a80d641c8b95b4cb21b0457a67817591c5601421186cf4fc4"
+    },
+    {
+      "path": "apps/web/components/workspace/risk-panel.tsx",
+      "bytes": 5049,
+      "sha256": "4e73ec8e614f7923c727f51c4474bfebcdcaf7fb6624a15177cf2c6f4a7f08ae"
+    },
+    {
+      "path": "apps/web/components/workspace/routes.ts",
+      "bytes": 1258,
+      "sha256": "137ef8e8bb3553a4c2b0089638bd6c0718c2463fe135f9311b0f50c24e61a42d"
+    },
+    {
+      "path": "apps/web/components/workspace/sidebar.tsx",
+      "bytes": 3978,
+      "sha256": "c6821d6756bf8d8f317ab0d8fcde1d845afa8ef7c2ebc0d28828a7637fb8f852"
+    },
+    {
+      "path": "apps/web/components/workspace/transaction-panel.tsx",
+      "bytes": 9167,
+      "sha256": "43f46c2c93c8f9a38ce35065977668e7c7dce17bbbbeaa5eeb4073d4a020065c"
+    },
+    {
+      "path": "apps/web/components/workspace/treasury-provider.tsx",
+      "bytes": 22587,
+      "sha256": "4ebcd9d3bff25b81f86979b525ac282ae340b1dd0d56acf234dbd270b4964c7f"
+    },
+    {
+      "path": "apps/web/components/workspace/use-ledger.ts",
+      "bytes": 4018,
+      "sha256": "11a28de652c5a7c629d552e831ee707b7449bcac6386f3d11b20aa80f9f20768"
+    },
+    {
+      "path": "apps/web/components/workspace/wallet-menu.tsx",
+      "bytes": 13296,
+      "sha256": "204c1861c8c14ae936a170f96c70062337e76b3b3be0fa4799f74c4e72cecd01"
+    },
+    {
+      "path": "apps/web/components/workspace/workspace-header.tsx",
+      "bytes": 3986,
+      "sha256": "ed3818a48531ee157fee83a405acc4b4036d2b8b526db348cc8124f0c455eb87"
+    },
+    {
+      "path": "apps/web/components/workspace/workspace-shell.tsx",
+      "bytes": 2126,
+      "sha256": "452fb53918273b478edda3ee905f9faf7a6809f082f29c5874139cddbd97abc9"
+    },
+    {
+      "path": "apps/web/lib/activity-date.ts",
+      "bytes": 748,
+      "sha256": "fbd508745e7e98390516a334fec2e7ecfdf3c7965417270d678be283896d847d"
+    },
+    {
+      "path": "apps/web/lib/brief-payment.ts",
+      "bytes": 4484,
+      "sha256": "55e1d6fb7692221e198659e66371dce6a85c8af2a513a0b1656819ba88aad1d4"
+    },
+    {
+      "path": "apps/web/lib/brief-recovery.ts",
+      "bytes": 5246,
+      "sha256": "6f461ac16524c7f0234afb4d3555cd67da08bc2e45edeb025e5318e47c554b6c"
+    },
+    {
+      "path": "apps/web/lib/ledger-feed.ts",
+      "bytes": 1492,
+      "sha256": "5ff0a12921a6bd641f0d58b4a25d1d90da99c04229d7ed289e68fc3c3a67d6c7"
+    },
+    {
+      "path": "apps/web/lib/transaction-review.ts",
+      "bytes": 7009,
+      "sha256": "f1ce9ea2fa951f0476d97ba4668977d97eccf7967ebd6c51801c9eee0bd16347"
+    },
+    {
+      "path": "apps/web/lib/treasury-service.ts",
+      "bytes": 1127,
+      "sha256": "e1d7d8f18a85ddd752c7373c80f8515ee2999ae8082dec03f6880dde32ebaf66"
+    },
+    {
+      "path": "apps/web/lib/wallet-connection.ts",
+      "bytes": 1857,
+      "sha256": "ff4426af2cc221bce1d18a943780d4cf25fbd18fda1a28104bef57771bf08262"
+    },
+    {
+      "path": "apps/web/next-env.d.ts",
+      "bytes": 337,
+      "sha256": "49516ce0f7bd13dd1cc4e0ae61b8cdc8969f76b0b0e6a008b5f5cb4560debc41"
+    },
+    {
+      "path": "apps/web/next.config.js",
+      "bytes": 159,
+      "sha256": "cf16d2f44ef7a2ff080496e37365f4d7e7b86fa62cd048870000b8f456bcd263"
+    },
+    {
+      "path": "apps/web/package.json",
+      "bytes": 545,
+      "sha256": "0c999c77b80a4d9a72bdc7a0c7d0f867951387055d4f1da3139ab10e791b59ef"
+    },
+    {
+      "path": "apps/web/public/fonts/Instrument-Serif-OFL.txt",
+      "bytes": 4405,
+      "sha256": "129ed7618959716959f2941fdd5b49e0ad6e6c1d78726761786a00253d865521"
+    },
+    {
+      "path": "apps/web/public/fonts/instrument-serif-italic-latin.woff2",
+      "bytes": 22128,
+      "sha256": "5a51946dfffa82972bc98745359c46761515641fda557c25116459a9f83da4a7"
+    },
+    {
+      "path": "apps/web/public/fonts/instrument-serif-latin.woff2",
+      "bytes": 21032,
+      "sha256": "5eb09b5ac0e28b67c2f041c8ba6d244604ca0c0980d65912ab2d47fed84ddc31"
+    },
+    {
+      "path": "apps/web/public/fonts/optimistic-ai-variable.woff2",
+      "bytes": 58884,
+      "sha256": "ebc9afc75b5c1dce27c51b007116f7f7f22ce699c399b9f013982ad10ea904f5"
+    },
+    {
+      "path": "apps/web/public/images/ASSET_CREDITS.md",
+      "bytes": 1696,
+      "sha256": "7e496a068f74cfcb59cf25cbb26056a4bbe7a81dc429f0b3140c1afad94ca3f3"
+    },
+    {
+      "path": "apps/web/public/images/armillary-sphere-web.webp",
+      "bytes": 66604,
+      "sha256": "e6a96b5dadce56192b9f078ba1d351bd7759aa318c251bba2b7f8f60ca35ae43"
+    },
+    {
+      "path": "apps/web/public/images/armillary-sphere.jpg",
+      "bytes": 3089793,
+      "sha256": "6ca6be562f283a5edfa0ae5e3f65a567693de7ef467d82760f818c02b64cff1c"
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "bytes": 976,
+      "sha256": "9ce0325d23a0b5b3450483b9f38673ef4d15b83c42a2d1ba5364be8f14861763"
+    },
+    {
+      "path": "apps/web/vercel.json",
+      "bytes": 173,
+      "sha256": "e6c16acb8ab1a0998f5200ca0236d7e846b1a85c2fd5735681ea090e99ffafb5"
+    },
+    {
+      "path": "contracts/AgentCFOPolicy.sol",
+      "bytes": 2990,
+      "sha256": "79912751b03414d3d3225e585ce6d19d0bc37384d325168a99c533c5b392842d"
+    },
+    {
+      "path": "contracts/AgentTreasuryVault.sol",
+      "bytes": 9452,
+      "sha256": "e9389854875341c1dcd108cc06d035b8d3c0244efe1d62aeff92b75669c2c893"
+    },
+    {
+      "path": "contracts/MarketSchedule.sol",
+      "bytes": 2086,
+      "sha256": "cb6ec5d41e2dd522d944a50c54917cdc25240e1c3c1a26b5faa19da12fc4ce42"
+    },
+    {
+      "path": "contracts/MirroredNavFeed.sol",
+      "bytes": 2204,
+      "sha256": "52f5ef680388e686a3b1bf6a50abac47f59b65bf42d82c15c7bea59b176ca452"
+    },
+    {
+      "path": "contracts/TestLendingHub.sol",
+      "bytes": 7877,
+      "sha256": "6537887e891c0b888ba8c4bf7fb63807bd4d6be03a10041afd05827ecee9a37d"
+    },
+    {
+      "path": "contracts/TestStockDesk.sol",
+      "bytes": 3348,
+      "sha256": "6346ed4c7afff4df6ea73a5576cdf8925e3547ea830ebc46d47d28dac2171e87"
+    },
+    {
+      "path": "contracts/test/LocalPaymentAsset.sol",
+      "bytes": 612,
+      "sha256": "09b13ee3f3fdd3e6f1b6cb2fe222acab54ff464f75431236b54c663a80c2be33"
+    },
+    {
+      "path": "contracts/test/MarketScheduleHarness.sol",
+      "bytes": 368,
+      "sha256": "943b0ef220e339283338dca708838ff14ed77956c1748b079738bae55862bc25"
+    },
+    {
+      "path": "contracts/test/MockAssets.sol",
+      "bytes": 838,
+      "sha256": "45a18a3c4ef00ebf0af9c2dcd0fbd5c81e716b880d79ca6f09b3a796896ac3bc"
+    },
+    {
+      "path": "contracts/test/UncheckedFeedFixture.sol",
+      "bytes": 488,
+      "sha256": "d50b40abf26f369c8b3cecb41e58072d62e141dbabf58288e96ef50c4fcff3c5"
+    },
+    {
+      "path": "deployments/baseline-balances.json",
+      "bytes": 748,
+      "sha256": "60d08c4292f1b83bca7c92c94b96407aeabc235e7c058c084dc344ce6a271f3b"
+    },
+    {
+      "path": "deployments/independent-purchase-2026-12-07.json",
+      "bytes": 6609,
+      "sha256": "e242541628378e1f3c8bc4af2c8b8b895910ce78e202156ac24e3bbb8db1045c"
+    },
+    {
+      "path": "deployments/live-purchase-2026-12-07.json",
+      "bytes": 6560,
+      "sha256": "abbe1da908c16bd188377bae95ede115beeac85c4f00441e4cdd47a114a92a19"
+    },
+    {
+      "path": "deployments/readiness-evidence.json",
+      "bytes": 817,
+      "sha256": "962f5592e143508d0a70ee4ddef5f17ba7e0281f2fa830fb0683bc7fff1a9de3"
+    },
+    {
+      "path": "deployments/sepolia-current.json",
+      "bytes": 1275,
+      "sha256": "897e2d020c56e3f1f8277f0923557c4ca4993e50404527c5b5df868792ee7b8d"
+    },
+    {
+      "path": "deployments/sepolia-vault-2026-12-07T01-01-12-423Z.json",
+      "bytes": 10467,
+      "sha256": "791cc4702c3feb40a56eb0087d82e8fa4172120111ebb94b609cd200f701fbbd"
+    },
+    {
+      "path": "deployments/sepolia-vault-2026-12-07T01-01-12-423Z.validation.json",
+      "bytes": 7267,
+      "sha256": "412b681de811ce4e79f32e44eda5e65970e4255e655d36addaf1d75a08e665a1"
+    },
+    {
+      "path": "docs/ACCOUNTING_STORE.md",
+      "bytes": 4488,
+      "sha256": "6f8d696575c3339ea132392882bd18b8787f902d68959b82fde203ffcd0643a1"
+    },
+    {
+      "path": "docs/DELIVERY_EVIDENCE.md",
+      "bytes": 7499,
+      "sha256": "e301b9af8f03f8198cd400c95124a7874acb3af0ac07681889fdca7d40a1e5be"
+    },
+    {
+      "path": "docs/DEMO_SCRIPT.md",
+      "bytes": 8337,
+      "sha256": "4adbced4ab1890c02f09929645445b578e205dc87085f94c02f7b5a1ddbcd484"
+    },
+    {
+      "path": "docs/DESIGN_SKILLS.md",
+      "bytes": 1636,
+      "sha256": "0be7f4552ec691e37222f062028e881d42513ef3157e8bd0103f50a736019dd1"
+    },
+    {
+      "path": "docs/HOSTING.md",
+      "bytes": 19669,
+      "sha256": "ac758864ced972e7b065dc5c9bc06ce51e16d59225bdd19e77bf476a263d1818"
+    },
+    {
+      "path": "docs/HOSTING_VERCEL.md",
+      "bytes": 9836,
+      "sha256": "08b7b4867130b69c39f92b2e4f378b591e2a86584d7a6c60c60b13f8d9ba39c5"
+    },
+    {
+      "path": "docs/LOCAL_RECOVERY_EVIDENCE.json",
+      "bytes": 688,
+      "sha256": "47b12fada078f72b6340ba6f125c9983cfbd28285bebe2a4a5c600b5670a58ba"
+    },
+    {
+      "path": "docs/MASCOT_ASSET_PLAN.md",
+      "bytes": 2380,
+      "sha256": "9034f5f1558dbcdbf2ea5686bf9556de91fef61d506c19e8a996f0bd244a7893"
+    },
+    {
+      "path": "docs/PRODUCT_DELIVERY_PLAN.md",
+      "bytes": 19785,
+      "sha256": "44b0ee48605e89c391385c02d3f90b88ccd633803c40d6c9b36c9c850acd5b75"
+    },
+    {
+      "path": "docs/REMEDIATION.md",
+      "bytes": 8288,
+      "sha256": "2c9574b08423a5aa81bbf6b3304975db88da7161c7b1ad474865bfecf7908195"
+    },
+    {
+      "path": "docs/SUBMISSION_CHECKLIST.md",
+      "bytes": 5414,
+      "sha256": "1602484f42cbd2af8d1decd493f7403a7398d6338792dcb326829970316fa11f"
+    },
+    {
+      "path": "docs/TESTNET_DEPLOY.md",
+      "bytes": 10845,
+      "sha256": "c726fb6c8b3f61bcf1b584e649c9233a7ed492ba5f2a5a18157648a7fc25557d"
+    },
+    {
+      "path": "docs/TREASURY_MANDATE.md",
+      "bytes": 5448,
+      "sha256": "0c3a61150abfcc0e3943c87d36f3c0e4788a8763cf9c7dd541e899d53e18277f"
+    },
+    {
+      "path": "docs/UX_REVIEW_CHECKLIST.md",
+      "bytes": 22346,
+      "sha256": "1c3c91c275cb944823a754cdfcaf35d47033d52a8b907e7eb393e395a707e391"
+    },
+    {
+      "path": "docs/VALIDATION_STATUS.md",
+      "bytes": 17009,
+      "sha256": "fabf67a6ac47fe37b8d0bcdae243f18c4dafba26df9246dc1b48d8ea32a37840"
+    },
+    {
+      "path": "docs/WORKSPACE_ARCHITECTURE.md",
+      "bytes": 4287,
+      "sha256": "e4cbcd02b2ef0c1edb99a6f192de5f6819bd8814dccd733f98da0281c2d5830c"
+    },
+    {
+      "path": "docs/X_POST.md",
+      "bytes": 1150,
+      "sha256": "f8e490bab1ee0c8d556e88d9030b012923d7491341aa1fe33d54fb817d3a3f7e"
+    },
+    {
+      "path": "docs/research/IMPLEMENTATION_EVIDENCE.md",
+      "bytes": 8273,
+      "sha256": "b7a448d741cf944ac4eb5bf6149b1f944e130ff87fda12781476d34ed8909749"
+    },
+    {
+      "path": "docs/research/README.md",
+      "bytes": 6453,
+      "sha256": "6255eeaa1eea8caa74616893bbb1c524972c6627a9cc62181918437b0f7890c6"
+    },
+    {
+      "path": "docs/research/evidence-pack.json",
+      "bytes": 98589,
+      "sha256": "956fe2711e223d26c9936b95511aa4e39027867e33ecd8c639ac184f99276433"
+    },
+    {
+      "path": "docs/research/reference-brief.json",
+      "bytes": 20717,
+      "sha256": "4cd71fe3b535dd4c91020952369af987822a46ac818f7c717fb4fa8788d73c89"
+    },
+    {
+      "path": "docs/research/reference-brief.md",
+      "bytes": 14839,
+      "sha256": "af7eed5aa17a137bf72db60a8f5dde9c89c65c066b0f1977429b4281ee0dc2bc"
+    },
+    {
+      "path": "docs/research/sources/S_000104581026000073-b8de1f8805e42c2ce970bec47fca457b6684fbcfe920e7a973a509fbf12b5ef2.html",
+      "bytes": 26566,
+      "sha256": "b8de1f8805e42c2ce970bec47fca457b6684fbcfe920e7a973a509fbf12b5ef2"
+    },
+    {
+      "path": "docs/research/sources/S_000104581026000075-1517a0420c19d46d2d21f5dc73747762827c870e8a49236e7b3fc95b72730132.html",
+      "bytes": 1517156,
+      "sha256": "1517a0420c19d46d2d21f5dc73747762827c870e8a49236e7b3fc95b72730132"
+    },
+    {
+      "path": "docs/research/sources/S_000104581026000078-2b6015b293e25cfdb1349e2033ab7d1178bd6e18983984a8fa11608e5346d0f8.html",
+      "bytes": 29290,
+      "sha256": "2b6015b293e25cfdb1349e2033ab7d1178bd6e18983984a8fa11608e5346d0f8"
+    },
+    {
+      "path": "docs/research/sources/S_000104581026000082-32b37ef8fedd6c0dd2fdf346e8033125971f3c93112c800f99796cc59d7d62f8.html",
+      "bytes": 23177,
+      "sha256": "32b37ef8fedd6c0dd2fdf346e8033125971f3c93112c800f99796cc59d7d62f8"
+    },
+    {
+      "path": "docs/research/sources/S_000104581026000088-e939dc101aa3ce1e20d2cb74fb3e2d82d8fd7384201fcfcb8457dab89106565d.html",
+      "bytes": 26920,
+      "sha256": "e939dc101aa3ce1e20d2cb74fb3e2d82d8fd7384201fcfcb8457dab89106565d"
+    },
+    {
+      "path": "docs/research/sources/S_000104581026000090-9e956a8488eea70d175e6a4231442893eb520c5ae726d5be43100a3c1af732ee.html",
+      "bytes": 22150,
+      "sha256": "9e956a8488eea70d175e6a4231442893eb520c5ae726d5be43100a3c1af732ee"
+    },
+    {
+      "path": "docs/research/sources/S_000104581026000095-0a15b0177b8fb19aa7eabbc2705d8c9d9f210fe6ad6d90bb7320d43fea0b30ab.html",
+      "bytes": 43761,
+      "sha256": "0a15b0177b8fb19aa7eabbc2705d8c9d9f210fe6ad6d90bb7320d43fea0b30ab"
+    },
+    {
+      "path": "docs/research/sources/S_CFO-46404db00b524cb2d807eea473194cb55531d4676de8269feeb6c1f446b0b3c7.html",
+      "bytes": 251573,
+      "sha256": "46404db00b524cb2d807eea473194cb55531d4676de8269feeb6c1f446b0b3c7"
+    },
+    {
+      "path": "docs/research/sources/S_COMPANYFACTS-19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff.json",
+      "bytes": 4092966,
+      "sha256": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff"
+    },
+    {
+      "path": "docs/research/sources/S_EARNINGS-c3e7d8887a025c18ac864f30a9742256e9e031f160b88a93263fed8e137900e5.html",
+      "bytes": 348172,
+      "sha256": "c3e7d8887a025c18ac864f30a9742256e9e031f160b88a93263fed8e137900e5"
+    },
+    {
+      "path": "docs/research/sources/S_SUBMISSIONS-07b44b964886d995cee10bb2242af3b832bfba08baf9f2d39e787fd8d4939052.json",
+      "bytes": 159765,
+      "sha256": "07b44b964886d995cee10bb2242af3b832bfba08baf9f2d39e787fd8d4939052"
+    },
+    {
+      "path": "docs/research/sources/S_SUPPLEMENT-d7b1b8a421462c8d16b1f7b8ab3416bd067e160b7dc402162f6e4a35c287eef3.html",
+      "bytes": 240675,
+      "sha256": "d7b1b8a421462c8d16b1f7b8ab3416bd067e160b7dc402162f6e4a35c287eef3"
+    },
+    {
+      "path": "foundry.toml",
+      "bytes": 124,
+      "sha256": "3cc857ca6a9f67a48b627237757d01d500048d1956821659c3698d55878e7cb4"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 100531,
+      "sha256": "d52277f7233e8bf6c03bb8aec6977eef502d48dc09dd6613892c942733b02d38"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3704,
+      "sha256": "c6d2138feba5bf0633bffd529f696aa3e6bed40d01ab9a5ddf6a565f2ea95d35"
+    },
+    {
+      "path": "packages/cfo/src/allocation-preview.ts",
+      "bytes": 596,
+      "sha256": "94f1765d9276fd3f9b7edcf0360a22b7b805315f2fb39a3bebcfd0a65092113f"
+    },
+    {
+      "path": "packages/cfo/src/capacity.ts",
+      "bytes": 705,
+      "sha256": "253e5417ceb3a0628cf94130efa92fa4d5779e5d8bf56f01970b2d4a6e7e8457"
+    },
+    {
+      "path": "packages/cfo/src/derisk.ts",
+      "bytes": 2210,
+      "sha256": "324cb85e67885f4d5764b53b8d72d3f0d0b72ab4dd1cdd6bef4f6c0dbb0c5e34"
+    },
+    {
+      "path": "packages/cfo/src/risk.ts",
+      "bytes": 4025,
+      "sha256": "8a23f635e921cf831bb7243509d5ec83391ab4a56f805f1963e30f6fbd8569bf"
+    },
+    {
+      "path": "packages/cfo/src/stock-quote.ts",
+      "bytes": 366,
+      "sha256": "7669c955692102fc4e82d3bebb4b1fee6db570117080768a112135c4f1bb56db"
+    },
+    {
+      "path": "packages/config/src/addresses.ts",
+      "bytes": 3939,
+      "sha256": "d619b359d34642c4635e61f4e82792962275c229882224bc55d0b3348b908bd3"
+    },
+    {
+      "path": "packages/config/src/policy.ts",
+      "bytes": 2838,
+      "sha256": "1a7d60ca802fe6a21c5d06410a2355786c70792c01eabacf1cee807f73bafa44"
+    },
+    {
+      "path": "packages/config/src/testnet.ts",
+      "bytes": 5082,
+      "sha256": "05b3104be8cf94827146e46c96f7822b49df004bc640d4561d075a3ff8076917"
+    },
+    {
+      "path": "playwright.config.ts",
+      "bytes": 439,
+      "sha256": "f8132a8e20cdf6501a315aad9d652bb5f8096281b24be44d0c1495bf05a5a679"
+    },
+    {
+      "path": "remappings.txt",
+      "bytes": 95,
+      "sha256": "48cb7d9bb997c54ef12627378e542e3ab3c3bb1a05b1bd6b78d94ebdad0fcb01"
+    },
+    {
+      "path": "render.yaml",
+      "bytes": 2362,
+      "sha256": "e0f4e653f0941de79daa72800ab619f7dbe1464c9fbbed97cee965faf4055db7"
+    },
+    {
+      "path": "script/Deploy.s.sol",
+      "bytes": 2096,
+      "sha256": "bcc7f83c8ad6b50d3ef79aaf2b4c19a5237e95561d47c294307206c3ac44a38d"
+    },
+    {
+      "path": "scripts/backup-store.mjs",
+      "bytes": 1694,
+      "sha256": "3fd3a38fb382588d4196dec326dc27c855697b156e46de16c963709cc3f71f81"
+    },
+    {
+      "path": "scripts/buyer-agent.mjs",
+      "bytes": 25206,
+      "sha256": "b2b73833d1bed1bde3d2bd9eabc6fcf9a3b461ee2806d1ef059d1451a9bfd965"
+    },
+    {
+      "path": "scripts/compile-solidity.mjs",
+      "bytes": 3792,
+      "sha256": "a5f8a28940711c3d7bdcaf0857407247ee68634608ce0cf7e9113bbee4d2c7c0"
+    },
+    {
+      "path": "scripts/deploy-current.cjs",
+      "bytes": 252,
+      "sha256": "48be7a6d0337938d8abbd0108e6f0153d79c2caa034961ce6958445861f8295d"
+    },
+    {
+      "path": "scripts/deploy-hardhat.cjs",
+      "bytes": 252,
+      "sha256": "48be7a6d0337938d8abbd0108e6f0153d79c2caa034961ce6958445861f8295d"
+    },
+    {
+      "path": "scripts/deploy-stock-desk.cjs",
+      "bytes": 252,
+      "sha256": "48be7a6d0337938d8abbd0108e6f0153d79c2caa034961ce6958445861f8295d"
+    },
+    {
+      "path": "scripts/deploy-treasury.cjs",
+      "bytes": 20433,
+      "sha256": "40a779624f03f867e59aaf849e30d9697a1012307016f0eed4459f049af02410"
+    },
+    {
+      "path": "scripts/fund-stock-desk.cjs",
+      "bytes": 252,
+      "sha256": "48be7a6d0337938d8abbd0108e6f0153d79c2caa034961ce6958445861f8295d"
+    },
+    {
+      "path": "scripts/initialize-current.cjs",
+      "bytes": 276,
+      "sha256": "88e3e388d32c7d9eb43298ca4bbf44b0f7e18aec0a02ac2dbf453ededbfa676b"
+    },
+    {
+      "path": "scripts/install-anvil.mjs",
+      "bytes": 3435,
+      "sha256": "c828f89293c50d90859132d1d850f91ba2451bf7bc299fde7b009ec27601b863"
+    },
+    {
+      "path": "scripts/lib/deployment-evidence.mjs",
+      "bytes": 3255,
+      "sha256": "f3cd3ec43206f68def57a8520d9b173840522a094fdfb1dfc669a5a124eb3302"
+    },
+    {
+      "path": "scripts/lib/payment-safety.mjs",
+      "bytes": 1477,
+      "sha256": "4b39040fd50393347f4acf862314ae2fdfb711a9653a265a9bf7e5946f3eca9a"
+    },
+    {
+      "path": "scripts/lib/private-files.mjs",
+      "bytes": 441,
+      "sha256": "f7901217cb74bd9a5dbcf04fa9e4ef35baf60a9f50b20116d9ea59a67ee7067b"
+    },
+    {
+      "path": "scripts/lib/treasury-setup.cjs",
+      "bytes": 12136,
+      "sha256": "772ae87f2403e734ead95942a3c35126c82c78ebb86385762282d9abb7231467"
+    },
+    {
+      "path": "scripts/lib/verification-provider.mjs",
+      "bytes": 2011,
+      "sha256": "ddac9fc465dfbf589c5c0410aa2bb26fcf24c6a0b684c14a10ddeaa81aa8d97a"
+    },
+    {
+      "path": "scripts/mirror-nav-keeper.cjs",
+      "bytes": 199,
+      "sha256": "3089015304e842bf2a0bfd3c03663324d4417a1c045cee076cded937a0270812"
+    },
+    {
+      "path": "scripts/mirror-nav-keeper.ts",
+      "bytes": 170,
+      "sha256": "4edc03eb3132872d2f18edc17df3e9b46a66c72d4880282c923d3604cb41b257"
+    },
+    {
+      "path": "scripts/mirror-nav.cjs",
+      "bytes": 3927,
+      "sha256": "7ab4e9fbc4ea344188df8298f62ef16259b77b5884e0edfc9c487dd7db2df499"
+    },
+    {
+      "path": "scripts/package-release.mjs",
+      "bytes": 12727,
+      "sha256": "85453aa80d0be35cbbc942cfa697b9b47cb1fcf16016775feb02e8311134cf13"
+    },
+    {
+      "path": "scripts/pay-brief.mjs",
+      "bytes": 325,
+      "sha256": "0fae1749eed072f6c267c372985b80c420d29fb0df7a70acc79fdaef090af848"
+    },
+    {
+      "path": "scripts/preflight.mjs",
+      "bytes": 8985,
+      "sha256": "d644eda47a72ee98b1b0d69362176c3758b92ee6826214692bb565f16a3bd637"
+    },
+    {
+      "path": "scripts/prepare-treasury.cjs",
+      "bytes": 1221,
+      "sha256": "1bf1905d24614368f221db3d61187a379a002fb12ed8bf7d4fcd9cb24de3084a"
+    },
+    {
+      "path": "scripts/recover-brief.mjs",
+      "bytes": 1922,
+      "sha256": "b623ec9360658f7842fcaa778df38078add2962c5df95b38446357fe73a00fcd"
+    },
+    {
+      "path": "scripts/refresh-research.mjs",
+      "bytes": 2997,
+      "sha256": "0cd4382b652a7ba01052f735513c579e4bae209c6f767f437e02537164a5c265"
+    },
+    {
+      "path": "scripts/resolve-reserves.ts",
+      "bytes": 1737,
+      "sha256": "1f1f40131547165c74e74fd188227792a4794b1ef012b75bf3cdf1f2ad8fe5a3"
+    },
+    {
+      "path": "scripts/run-demo.mjs",
+      "bytes": 769,
+      "sha256": "1bc1781d729b5c66334ec523b71dfdc574ea68c6dea031dd9289a3be564738ec"
+    },
+    {
+      "path": "scripts/run-local-evm.mjs",
+      "bytes": 3873,
+      "sha256": "f0779491b0291a15812356e051a7636d7007466d3efa375bb9ca4b897844396d"
+    },
+    {
+      "path": "scripts/run-unit-tests.mjs",
+      "bytes": 751,
+      "sha256": "82b48931c2be2706382c48caf172ad95772aa7945fb728fbdde5fda9811db54c"
+    },
+    {
+      "path": "scripts/run-web-smoke.mjs",
+      "bytes": 4878,
+      "sha256": "948b11d12716c0d2892261f7e1863f75fefd4c98a3683e833cafbdeb79abb774"
+    },
+    {
+      "path": "scripts/start-hosted-agent.mjs",
+      "bytes": 11865,
+      "sha256": "dfad6452e43907b256ff8df65f8237abb38ed54606063c63af177a0e1e8f2ce7"
+    },
+    {
+      "path": "scripts/supply-collateral.cjs",
+      "bytes": 233,
+      "sha256": "3f116c242ed9bcef88af7b8dea4b2c9556b76503d37754890c273e26f3b107cf"
+    },
+    {
+      "path": "scripts/verify-live-deployment.mjs",
+      "bytes": 11715,
+      "sha256": "54a90fcf9943e35b71523f44db5d2d450c5b4404d154552c3b33002574223c15"
+    },
+    {
+      "path": "scripts/verify-release-sources.mjs",
+      "bytes": 4895,
+      "sha256": "728fa6cbbcf521dd1213cc3fc532c80b25f9c5cea3f43859f211f09d1bbe2486"
+    },
+    {
+      "path": "test/TEST_REPORT.md",
+      "bytes": 5727,
+      "sha256": "a933ec9fc38d27fb7ec17075466b2d4bc9a10b11af4491a6480921353e579a8a"
+    },
+    {
+      "path": "test/TestLendingHub.t.sol",
+      "bytes": 7580,
+      "sha256": "8db60665705f9fb1b42445bf35de33be671ca375146454dcc2aaf7c3d43fe38f"
+    },
+    {
+      "path": "test/activity-date.test.ts",
+      "bytes": 1588,
+      "sha256": "86a058c27a214c1e8fcf8cb321ba96ae738647ba105fbaf2296c132f77777a1b"
+    },
+    {
+      "path": "test/agent.integration.mjs",
+      "bytes": 14063,
+      "sha256": "e4de76f9aad82472eed80dd4fb644baa53dcbac40bf022e560dbc602f8b978d2"
+    },
+    {
+      "path": "test/allocation-preview.test.ts",
+      "bytes": 704,
+      "sha256": "16e6539353eff515cee1a5d7a67d9bad100b2791ccd173b2467acb10adde65c3"
+    },
+    {
+      "path": "test/allocation-quotes.test.ts",
+      "bytes": 1182,
+      "sha256": "4cf3ab89f821a7180e788908cf458984a3399ba79a02e2c76125a63791720157"
+    },
+    {
+      "path": "test/autonomy.test.ts",
+      "bytes": 9690,
+      "sha256": "03f7fc4feff8fc03ceb2041180e55416cd57acb4a34029f9f0c57126fc702869"
+    },
+    {
+      "path": "test/backend-edge.integration.mjs",
+      "bytes": 3799,
+      "sha256": "b5a733ef2f90ce56b12360fe97fab4f202f2afc6bdc84d140d8f107449af6f01"
+    },
+    {
+      "path": "test/brief-access.test.ts",
+      "bytes": 2617,
+      "sha256": "bd8f50c38b6bd909a3f0aa5bb383deb3edb8fadc0be9f0ced44d9d6cd03ebeee"
+    },
+    {
+      "path": "test/brief-orders.test.ts",
+      "bytes": 10627,
+      "sha256": "ff1a8115b618fc272386d6331fbbe8034db6701f73fd28af15f4a847c2073771"
+    },
+    {
+      "path": "test/brief-wallet.test.ts",
+      "bytes": 3686,
+      "sha256": "9c51fffae1743d649419ff4ffa5182894efb6f52f1489158879e6fe10bac09a2"
+    },
+    {
+      "path": "test/browser/checkout.spec.ts",
+      "bytes": 8968,
+      "sha256": "cc47a1b91530180bdd79efcdacc819af8d0af068a5de7af7d622a3452d0b81c4"
+    },
+    {
+      "path": "test/browser/derisk-review.spec.ts",
+      "bytes": 2097,
+      "sha256": "a31539fff8b7de41dd428230c826c6edf0c8ad2642965b53cb0dc1f74027869d"
+    },
+    {
+      "path": "test/browser/fixtures.ts",
+      "bytes": 7121,
+      "sha256": "aca86eb93dce84ce7936ddb232ac9d74f0707b100e9c59a0d7e32ed9491ad77c"
+    },
+    {
+      "path": "test/browser/recovery-controls.spec.ts",
+      "bytes": 2592,
+      "sha256": "4dc3b34bdc3270dcf0ec1b8c1111c0d03871a26d7eb1c82f90f04e1809488b70"
+    },
+    {
+      "path": "test/browser/treasury.spec.ts",
+      "bytes": 8248,
+      "sha256": "d982b30a331e5dec54fa69f826a2ff936f2587d168bd007118d1e017a4b8b483"
+    },
+    {
+      "path": "test/buyer-agent.test.mjs",
+      "bytes": 18090,
+      "sha256": "d7c75c3d65039bfeceaab717eb99af06ba3df131dcf690b1fb08ed2bfa820fa7"
+    },
+    {
+      "path": "test/capacity.test.ts",
+      "bytes": 900,
+      "sha256": "319038602b25be4702659a7275932f0ee56c0e576823dd36db7008ef6309df14"
+    },
+    {
+      "path": "test/crash-evm.cjs",
+      "bytes": 17292,
+      "sha256": "4b0e52301f9fa962adb8a5a5eac330e2d9591e1271d19e88a70b5093ab0d196f"
+    },
+    {
+      "path": "test/deployment-evidence.test.mjs",
+      "bytes": 4133,
+      "sha256": "9a1524b480a1391f4b99848199f460c64acf5cebc0288d94451b96a0ac8cf414"
+    },
+    {
+      "path": "test/deployment-script-evm.cjs",
+      "bytes": 7650,
+      "sha256": "2ac8efa2174b7ff075249c2cb4fc45faca0f79c607fae1c223ee1176355615e4"
+    },
+    {
+      "path": "test/deployment-scripts.test.cjs",
+      "bytes": 8911,
+      "sha256": "9c92df248b63bb5d4177189ef4ee4f539b5444fc4562a80f94e7856c3fbd9c76"
+    },
+    {
+      "path": "test/derisk.test.ts",
+      "bytes": 2598,
+      "sha256": "cca3631f39ea5599355236565171a383c9135ee82e2f3a0e52f0caee7c0bb55b"
+    },
+    {
+      "path": "test/evm-toolchain.test.mjs",
+      "bytes": 6242,
+      "sha256": "c3b07128f444b921b474151d500f306ceaefaecd0f37e054e98832f2faf519ab"
+    },
+    {
+      "path": "test/frontend-recovery.test.ts",
+      "bytes": 4753,
+      "sha256": "ff661615f0fc0e4ff85b4dec0663d7d6669aed216ffbfd9a383e856a1a621811"
+    },
+    {
+      "path": "test/frontend-review-guards.test.ts",
+      "bytes": 9799,
+      "sha256": "432494762655b030b27be25cdbe89eaad137a807352a46fbd2c4cb9d334635a9"
+    },
+    {
+      "path": "test/hosted-startup.test.mjs",
+      "bytes": 6160,
+      "sha256": "9de3c1e2b3e631c600f813f67010346879581e9ca93fdf25dbb299bce575e08e"
+    },
+    {
+      "path": "test/lib/local-evm.cjs",
+      "bytes": 1510,
+      "sha256": "5bd6fa09a25df36506a2bc7f7b11022d7c5758c0eaf07adf0d12c6d791498029"
+    },
+    {
+      "path": "test/local-evm.cjs",
+      "bytes": 8747,
+      "sha256": "91fb82f12a82cceca722c4e26671cd36ed9c8c7715e1c8bfa024898a4da7eaa2"
+    },
+    {
+      "path": "test/mandate-contracts.cjs",
+      "bytes": 18039,
+      "sha256": "937d3570c13d4dace7d27514dd1a4107863e777d71375b741f74b13920c26231"
+    },
+    {
+      "path": "test/payment-safety.test.mjs",
+      "bytes": 1849,
+      "sha256": "d48a57f27548533456a649e1d80477cf12b33727a42ce3a3a5ed6921a3dc7adb"
+    },
+    {
+      "path": "test/public-error.test.ts",
+      "bytes": 2599,
+      "sha256": "ba4ae5213bbc07b104a5eee5bea819b7b81c402b71a347dbb4e81546064d20ac"
+    },
+    {
+      "path": "test/public-errors.integration.mjs",
+      "bytes": 10994,
+      "sha256": "17a168fb5c081745c4bde7c34b16e491caf9ef42c306b92cbcd9ebb82a465f70"
+    },
+    {
+      "path": "test/release-dependencies.test.mjs",
+      "bytes": 3506,
+      "sha256": "4a9535d6dc1568e6e16a5b497a552b8b4dfc340949ae4b5187dca596fc7bf59f"
+    },
+    {
+      "path": "test/research-purchase.integration.mjs",
+      "bytes": 22881,
+      "sha256": "ff35af95bccfbb82b0f8bd5060c9717db85d13ab436ba2cb61d9d5d85010a538"
+    },
+    {
+      "path": "test/research.test.ts",
+      "bytes": 7440,
+      "sha256": "9640593c798e73f926be2f0622c7f10e607ff5e35815bb0827f604ab19ddc6a4"
+    },
+    {
+      "path": "test/review-safety.test.ts",
+      "bytes": 3750,
+      "sha256": "13c0173daa5fcd6de63db6ecf5065ba4750f12b3623500ce1f6a9218e2eca764"
+    },
+    {
+      "path": "test/risk-schedule.test.ts",
+      "bytes": 2643,
+      "sha256": "add35291be08089c47b8729359a93706acddfd5f725bf8f4bf455a3cc296c33d"
+    },
+    {
+      "path": "test/risk.test.ts",
+      "bytes": 1023,
+      "sha256": "dc14b4599d8178b434caffa6cdd42e164c8b4026d75bc020df7be49702789575"
+    },
+    {
+      "path": "test/stock-quote.test.ts",
+      "bytes": 586,
+      "sha256": "2c8da3004b05d5ec46848ae2bda71248d5dff1d36ffa580ceb7dbbc9946a81b4"
+    },
+    {
+      "path": "test/store.test.ts",
+      "bytes": 20161,
+      "sha256": "a9442ae31f5629362186bfcce14de9c0da93b9bb666c51be69409988004dd48d"
+    },
+    {
+      "path": "test/transaction-review.test.ts",
+      "bytes": 682,
+      "sha256": "9d5bf0b1c01682b3ddfbb57758c7bae87b177d92694975f377a0ae1646c6786d"
+    },
+    {
+      "path": "test/treasury-api.integration.mjs",
+      "bytes": 5970,
+      "sha256": "92d24dfc26264a954573741699e0cfc27f37068bc8ad2b8cbc31db5e4391d698"
+    },
+    {
+      "path": "test/treasury.cjs",
+      "bytes": 4295,
+      "sha256": "a4a2d82bbc532e950758b930a27fa04f0ba44a58694c0522060cda732c37812a"
+    },
+    {
+      "path": "test/vault-evm.cjs",
+      "bytes": 21599,
+      "sha256": "3e05bb1fbccd58741aa96bb1f76e209acd87c88a006e8a61b6439b9557cc5583"
+    },
+    {
+      "path": "test/verification-provider.test.mjs",
+      "bytes": 3085,
+      "sha256": "36858285b2c345765451eea1bc2c9f1ee79b8bb59b86cf34b41eecbd434f2fcc"
+    },
+    {
+      "path": "test/wallet-connection.test.ts",
+      "bytes": 1747,
+      "sha256": "3f0562c286184e6f90cf3fa009269185a1f89a4f773c13d6b3e3e9d4437e5b64"
+    },
+    {
+      "path": "test/web-proxy.test.ts",
+      "bytes": 4384,
+      "sha256": "3c80cd4482a1143a9170aa19a2ad7851cd8d52b302773e82c31f1455100a8440"
+    },
+    {
+      "path": "test/web-routes.integration.mjs",
+      "bytes": 2999,
+      "sha256": "84d66e9f97585dcc6b2ca51c948b50ce09a100c2805696df3b6416131b595cc8"
+    },
+    {
+      "path": "test/work-queue.test.ts",
+      "bytes": 1040,
+      "sha256": "34911fccb76b3065ba136a735fdcc68306df2c4f3587ffb941b601b3a8bd71d0"
+    },
+    {
+      "path": "test/workspace-routes.test.ts",
+      "bytes": 756,
+      "sha256": "a045cc269c10cbb7bd803172186f74870379880e1e87e5e5200a27a7b8b80b0c"
+    },
+    {
+      "path": "test/x402.test.ts",
+      "bytes": 3250,
+      "sha256": "03eb7b52549c4d6c0358b96ad6fbcf2697ad3c772be90e89cf2958a63c27a159"
+    }
+  ]
+}

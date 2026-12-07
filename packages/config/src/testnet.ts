@@ -27,7 +27,8 @@ export const TESTNET = {
   testUsdc: '0x036CbD53842c5426634e7929541eC2318f3dCF7e',
 
   // B20 factory precompile — SAME address on mainnet + Sepolia.
-  // B20 is a Rust precompile, no bytecode. Use base-forge (not plain forge),
+  // B20 is a native precompile (the RPC may return a native code marker).
+  // Use base-forge (not plain forge),
   // which registers the precompiles in the EVM.
   b20Factory: '0xB20f000000000000000000000000000000000000',
   activationRegistry: '0x8453000000000000000000000000000000000001',
@@ -38,7 +39,7 @@ export const TESTNET = {
   // x402 — testnet is actually BETTER here.
   // Facilitator https://x402.org/facilitator supports exact/upto/batch on
   // eip155:84532. Set network to eip155:84532, pay with faucet USDC.
-  // Mainnet change is only: network -> eip155:8453 + USDC address.
+  // Mainnet payments require a separately verified integration and deployment.
   x402: {
     network: 'eip155:84532',
     facilitator: 'https://x402.org/facilitator',
@@ -56,8 +57,8 @@ export const TESTNET = {
   // So: do NOT borrow against tNVDAc on Aave V3 Sepolia — it will fail.
   // Instead we deploy TestLendingHub (contracts/TestLendingHub.sol) which
   // mirrors Aave V4 Equities Hub logic (70% max LTV, HF, interest, repay)
-  // with test USDC liquidity funded by the deployer. Mainnet swap = change
-  // the adapter in apps/agent/src/aave.ts to the MAG7 Spoke.
+  // with test USDC liquidity funded by the deployer. The mainnet reference
+  // scaffold in apps/agent/src/aave.ts is not a production execution adapter.
   aaveV3SepoliaPool: '0x8bAB6d1b75f19e9eD9fCe8b9BD338844fF79aE27',
   aaveFaucetUsdc: '0xba50Cd2A20f6DA35D788639E581bca8d0B5d4D5f', // DO NOT USE for CFO
 } as const;
@@ -66,7 +67,7 @@ export const TESTNET = {
 // Create via B20 factory: variant 0 = ASSET, decimals 8, symbol tNVDAc,
 // name "Test NVIDIA Corporation (test token, not a security)".
 // Address is deterministic from (deployer, salt) and starts 0xb200...
-// Fill these in AFTER you deploy. Until then they are null on purpose.
+// Historical deployments; the latest Solidity source requires a new deployment.
 // Example pattern (BotHire, NOT yours):
 //   tNVDAc 0xB200000000000000000000CD8Ba33afdDCE3A8B9
 export const DEPLOYED_TESTNET = {

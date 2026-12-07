@@ -2,11 +2,10 @@
 pragma solidity ^0.8.20;
 
 /// @title AgentCFOPolicy
-/// @notice Onchain mandate for the Agent CFO. The agent is checked against
-/// this policy offchain AND (in the full version) onchain before any borrow.
-/// v1 for Stocks Maxxing: deploy this, set the policy once, and let the
-/// dashboard + agent read it. The owner (user) is the only updater.
-/// The agent address can NEVER update the policy.
+/// @notice Legacy policy metadata/advisory checks. This contract does not hold
+/// assets and cannot constrain an EOA's direct hub/token calls. Actual operator
+/// enforcement requires AgentTreasuryVault custody; deploying this alone does
+/// not enforce the mandate. Only the owner can change this metadata.
 contract AgentCFOPolicy {
     address public owner;
     address public agent;
@@ -53,6 +52,7 @@ contract AgentCFOPolicy {
         uint256 _maxBorrowUsdc
     ) external onlyOwner {
         require(_maxAgentLtvBps < _warnLtvBps, "max < warn");
+        require(_maxAgentLtvBps > 0 && _weekendTargetLtvBps <= _maxAgentLtvBps, "bad target");
         require(_warnLtvBps < _autoRepayLtvBps, "warn < auto");
         require(_autoRepayLtvBps < 7000, "auto < aave max 70%");
         maxAgentLtvBps = _maxAgentLtvBps;
@@ -68,7 +68,8 @@ contract AgentCFOPolicy {
         emit WeekendBorrowPaused(paused);
     }
 
-    /// @notice Pure check the agent / backend must call before borrowing.
+    /// @notice Legacy advisory check; caller-supplied values are not proof of
+    /// the position or its projected LTV. Never use as a custody boundary.
     function canBorrow(uint256 currentLtvBps, uint256 newDebtUsdc, uint256 totalDebtUsdc) external view returns (bool) {
         if (weekendBorrowPaused) return false;
         if (currentLtvBps >= maxAgentLtvBps) return false;

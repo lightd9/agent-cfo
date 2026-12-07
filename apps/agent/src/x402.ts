@@ -96,7 +96,7 @@ type PaymentPayload = {
   };
 };
 
-function decodePayment(header: string): { ok: true; payload: PaymentPayload } | { ok: false; reason: string } {
+export function decodePayment(header: string): { ok: true; payload: PaymentPayload } | { ok: false; reason: string } {
   let json: string = header.trim();
   // X-Payment / PAYMENT-SIGNATURE is base64(JSON). Accept raw JSON too.
   if (!json.startsWith('{')) {
@@ -124,6 +124,12 @@ function decodePayment(header: string): { ok: true; payload: PaymentPayload } | 
     return { ok: false, reason: 'payment payload is missing authorization.from/to/value' };
   }
   if (!p.payload?.signature) return { ok: false, reason: 'payment payload is missing signature' };
+  if (!/^0x[0-9a-fA-F]{40}$/.test(a.from) || !/^0x[0-9a-fA-F]{40}$/.test(a.to)
+    || !/^0x[0-9a-fA-F]{64}$/.test(a.nonce ?? '')
+    || !/^\d+$/.test(a.validAfter ?? '') || !/^\d+$/.test(a.validBefore ?? '')
+    || !Number.isSafeInteger(Number(a.validAfter)) || !Number.isSafeInteger(Number(a.validBefore))) {
+    return { ok: false, reason: 'payment authorization contains invalid addresses, nonce, or timestamps' };
+  }
   return { ok: true, payload: p as PaymentPayload };
 }
 
@@ -164,7 +170,7 @@ async function facilitatorCall(
  */
 export async function verifyAndSettle(
   headerValue: string,
-  opts: { mode: 'testnet' | 'simulation'; payTo: string },
+  opts: { mode: 'testnet' | 'simulation'; payTo: string; prohibitedPayers?: string[]; beforeSettle?: (attempt: { payer: string; nonce: string }) => Promise<void> },
 ): Promise<VerifyResult> {
   // --- Simulation path: one literal demo token only, sim- tx hash ---
   if (opts.mode === 'simulation') {
@@ -192,6 +198,9 @@ export async function verifyAndSettle(
   if (auth.to.toLowerCase() !== opts.payTo.toLowerCase()) {
     return { ok: false, reason: `payment is to ${auth.to}, not the brief payTo ${opts.payTo}` };
   }
+  if ([opts.payTo, ...(opts.prohibitedPayers ?? [])].some(address => auth.from.toLowerCase() === address.toLowerCase())) {
+    return { ok: false, reason: 'Self-payments are not external revenue; use a separate buyer wallet.' };
+  }
   if (auth.value !== BRIEF_AMOUNT_ATOMIC) {
     return { ok: false, reason: `payment value is ${auth.value} atomic, expected ${BRIEF_AMOUNT_ATOMIC} ($5 test USDC)` };
   }
@@ -201,10 +210,15 @@ export async function verifyAndSettle(
   // If the client included the terms it accepted, they must match ours.
   const acc = payload.accepted;
   if (acc) {
+    if (acc.scheme && acc.scheme !== 'exact') return { ok: false, reason: `accepted scheme ${acc.scheme} is not exact` };
+    if (acc.network && acc.network !== X402_NETWORK) return { ok: false, reason: `accepted network ${acc.network} is not ${X402_NETWORK}` };
     const accAmount = acc.maxAmountRequired ?? acc.amount;
     if (acc.asset && acc.asset.toLowerCase() !== X402_ASSET.toLowerCase()) return { ok: false, reason: `accepted asset ${acc.asset} is not the test USDC ${X402_ASSET}` };
     if (acc.payTo && acc.payTo.toLowerCase() !== opts.payTo.toLowerCase()) return { ok: false, reason: `accepted payTo ${acc.payTo} is not the brief payTo` };
     if (accAmount && accAmount !== BRIEF_AMOUNT_ATOMIC) return { ok: false, reason: `accepted amount ${accAmount} is not $5 test USDC` };
+  }
+  if (payload.resource?.url && payload.resource.url !== BRIEF_RESOURCE.url) {
+    return { ok: false, reason: 'payment resource does not match the configured brief URL' };
   }
 
   const requirements = briefRequirements(opts.payTo);
@@ -232,16 +246,19 @@ export async function verifyAndSettle(
     return { ok: false, reason: `facilitator verify failed: ${reason}` };
   }
   const payer = (v.payer as string) ?? auth.from;
+  if (payer.toLowerCase() !== auth.from.toLowerCase()) return { ok: false, reason: 'Verified payer does not match the authorization sender.' };
+  // Durable caller journal must be written before an externally visible charge.
+  await opts.beforeSettle?.({ payer, nonce: auth.nonce });
 
   const settle = await facilitatorCall('/settle', body);
   if (settle.ok === false) return { ok: false, reason: settle.reason };
   const s = settle.json;
   const txHash =
     (s.transaction as string) ?? (s.txHash as string) ?? (s.transactionHash as string) ?? '';
-  if (s.success === false) {
+  if (s.success !== true) {
     return { ok: false, reason: `facilitator settle failed: ${(s.errorReason as string) ?? (s.error as string) ?? 'unknown'}` };
   }
-  if (!txHash || typeof txHash !== 'string' || !txHash.startsWith('0x')) {
+  if (!txHash || typeof txHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(txHash)) {
     // Fail closed: no onchain tx hash, no brief — even if the facilitator
     // said success. A settle with an unknown outcome is not a payment.
     return { ok: false, reason: 'facilitator settle did not return an onchain transaction hash — payment outcome unknown, refusing to deliver' };

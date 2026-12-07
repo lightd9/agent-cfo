@@ -40,15 +40,17 @@ export const CFO_POLICY = {
 
   // --- Weekend / oracle freeze ---
   // Chainlink 24/5 feeds run Sun 20:00 ET -> Fri 20:00 ET, then hold last close.
-  // De-risk by Fri 18:00 UTC. Pause new borrowing Sat/Sun.
+  // De-risk by Fri 18:00 UTC and hold the pause until Sun 20:00 ET.
+  // Resolve ET with America/New_York (EST/EDT), never a UTC-day approximation.
   // Use Aerodrome / 0x quote as a SHADOW price when the feed is stale.
   // If shadow drifts >1% from the frozen oracle price, flag it and do not borrow.
   weekend: {
     deRiskByUtc: 'Friday 18:00 UTC',
     feedFreezeStartEt: 'Friday 20:00 ET',
     feedResumeEt: 'Sunday 20:00 ET',
+    timeZone: 'America/New_York',
     shadowDriftAlertBps: 100, // 1%
-    allowNewBorrowsOnWeekend: true, // capped at weekendTargetLtvBps (30%), NOT the 40% weekday max — Dec 5 & Dec 12 are Saturdays, so a ban would break the demo
+    allowNewBorrowsOnWeekend: false,
   },
 
   // --- Stress test shown on the Risk screen ---
@@ -60,7 +62,7 @@ export const CFO_POLICY = {
     'change this policy',
     'borrow above maxAgentLtvBps',
     'spend operating reserve on stocks',
-    'borrow on weekends',
+    'borrow while the reference NAV feed is frozen',
     'trade US users / offer to US persons',
     'claim voting rights or endorsement from Nvidia / Coinbase / Base',
   ],

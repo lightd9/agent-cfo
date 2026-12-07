@@ -1,0 +1,68 @@
+# Initial deployment is intentionally RESTORE ONLY. Read docs/HOSTING.md before activation.
+# Frontend deployment is separate on Vercel; see docs/HOSTING_VERCEL.md.
+# Source repository only: never include .env, .private, SQLite, owner or buyer files.
+services:
+  - type: web
+    name: agent-cfo-api
+    runtime: node
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run build --workspace agent-cfo-agent
+    startCommand: node --import tsx scripts/start-hosted-agent.mjs
+    # No HTTP health check during restore: every HTTP response is deliberately 503.
+    # Render TCP readiness only enables Shell/SSH. After activation set /api/health.
+    disk:
+      name: agent-cfo-private-data
+      mountPath: /var/data/agent-cfo
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: AGENT_HOSTED_MODE
+        value: restore
+      - key: AGENT_HOSTED_DATA_DIR
+        value: /var/data/agent-cfo
+      - key: AGENT_STORE_DRIVER
+        value: sqlite
+      - key: AGENT_STORE_PATH
+        value: /var/data/agent-cfo/accounting/restored-2026-12-07.sqlite
+      - key: RESEARCH_PUBLICATION_DIR
+        value: /var/data/agent-cfo/research
+      - key: MODE
+        value: testnet
+      - key: AGENT_BIND_HOST
+        value: 0.0.0.0
+      - key: AGENT_AUTONOMY_ENABLED
+        value: "false"
+      - key: AGENT_AUTONOMY_SUPPLY_STOCK
+        value: "true"
+      - key: AGENT_AUTONOMY_INTERVAL_MS
+        value: "60000"
+      - key: X402_NETWORK
+        value: eip155:84532
+      - key: X402_FACILITATOR_URL
+        value: https://x402.org/facilitator
+      - key: AGENT_PUBLIC_URL
+        sync: false
+      - key: BASE_SEPOLIA_RPC_URL
+        sync: false
+      - key: BASE_MAINNET_RPC_URL
+        value: https://mainnet.base.org
+      - key: T_NVDAC_ADDRESS
+        sync: false
+      - key: MIRRORED_NAV_FEED_ADDRESS
+        sync: false
+      - key: TEST_LENDING_HUB_ADDRESS
+        sync: false
+      - key: TEST_STOCK_DESK_ADDRESS
+        sync: false
+      - key: AGENT_TREASURY_VAULT_ADDRESS
+        sync: false
+      - key: X402_PAY_TO_ADDRESS
+        sync: false
+      # Add operator AGENT_PRIVATE_KEY, AGENT_API_TOKEN and model settings in
+      # Dashboard -> API service -> Environment. Never paste keys into this file.
+

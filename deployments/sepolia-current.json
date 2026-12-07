@@ -1,0 +1,27 @@
+{
+  "chainId": 84532,
+  "owner": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+  "stock": "0xb2000000000000000000009b665e0de8a0508af3",
+  "contracts": {
+    "MirroredNavFeed": {
+      "address": "0xe93E12940873CA08c2F9483A2F6849D9aB0B0d5D",
+      "transaction": "0x144acdccb21eafa712287e84bb78224d3be90c2c7855581c7c33c1d7b6a4709b"
+    },
+    "TestLendingHub": {
+      "address": "0xd96DfBAA4279B562CF79dE994d43c154A901C867",
+      "transaction": "0x8bc344815b1ed5b644900beec1f5458dc80f7d4c56f692b32609b757d88a492b"
+    },
+    "TestStockDesk": {
+      "address": "0x2DDC3AF3532Cc144566109212686f718F2B76953",
+      "transaction": "0x52248bcb3f5d2daf688a506483b8cad6b6c94818ec0f6d1bb8bbb64b6de7d0f7"
+    }
+  },
+  "initialization": {
+    "mirror": "0x42dac221336ab95e67d9e0fd73cd0eca0aa6ee352c713d96bc0464878bc6ef4a",
+    "deskInventory": "0x1715137aa029be90497eda0834850dcf4467d51aaea0dfca31a0d70430ad2e26",
+    "hubAllowance": "0x14bfdb137c515276ff36d833ab658516cbe1050b223860221bb7e71916f622cd",
+    "hubLiquidity": "0xc310d1caec09b73fc9a109c41d10afd753a4db81a51c79cd63a9083882490589",
+    "collateralAllowance": "0x1a3da09e2c97ad9b1ad21bc10f7fe6680d840e581599821ca10cfdb8d17ef3ae",
+    "collateral": "0x1444955b1ed680ae00904d017d54b5722d4bc9fcbaa735a4b609a292d23d4ac3"
+  }
+}

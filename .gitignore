@@ -1,11 +1,21 @@
 # Agent CFO — never commit secrets or build output
 .env
 .env.local
+.private/
 node_modules/
 .next/
 out/
-lib/
+/lib/
 artifacts/
 cache/
 *.log
 .DS_Store
+apps/agent/data/
+
+.next-*/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Pinned native local test runtime (Windows/Linux x64)
+.tools/

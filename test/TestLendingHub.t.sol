@@ -13,6 +13,7 @@ import {MirroredNavFeed} from "../contracts/MirroredNavFeed.sol";
 /// faithful stand-in for these tests.
 contract MockERC20 is ERC20 {
     uint8 private _decimals;
+    uint256 public uiMultiplier = 1e18;
 
     constructor(string memory name_, string memory symbol_, uint8 decimals_) ERC20(name_, symbol_) {
         _decimals = decimals_;

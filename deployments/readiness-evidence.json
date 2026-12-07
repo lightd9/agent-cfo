@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-12-06T08:58:33.770Z",
+  "chainId": 84532,
+  "contracts": {
+    "MirroredNavFeed": {
+      "address": "0xe93E12940873CA08c2F9483A2F6849D9aB0B0d5D",
+      "receiptSuccess": true,
+      "creationMatchesCurrentArtifact": true,
+      "codePresent": true
+    },
+    "TestLendingHub": {
+      "address": "0xd96DfBAA4279B562CF79dE994d43c154A901C867",
+      "receiptSuccess": true,
+      "creationMatchesCurrentArtifact": true,
+      "codePresent": true
+    },
+    "TestStockDesk": {
+      "address": "0x2DDC3AF3532Cc144566109212686f718F2B76953",
+      "receiptSuccess": true,
+      "creationMatchesCurrentArtifact": true,
+      "codePresent": true
+    }
+  },
+  "agent": {
+    "address": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+    "ethWei": "12259311718811474",
+    "usdcAtomic": "98500000"
+  }
+}

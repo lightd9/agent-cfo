@@ -1,0 +1,31 @@
+{
+  "collateralUsdc": 134.079487,
+  "debtUsdc": 0,
+  "cashUsdc": 98.5,
+  "walletUsdc": 98.5,
+  "tNvdacWalletRaw": "650000000",
+  "tNvdacWalletUi": 6.5,
+  "tNvdacUiMultiplier": 1,
+  "mirroredFeedUpdatedAt": 1796425308,
+  "mirroredFeedStale": false,
+  "valuationSource": "hub-onchain",
+  "reserveUsdc": 0,
+  "pendingDebtRepaymentUsdc": 0,
+  "pendingStockUsdc": 0,
+  "spentTodayUsdc": 0,
+  "revenueTotalUsdc": 0,
+  "weekendBorrowPaused": false,
+  "dataSource": "onchain",
+  "ltvBps": 0,
+  "ltvPct": 0,
+  "ltvUnbounded": false,
+  "healthFactor": null,
+  "borrowApyPct": 4,
+  "interestPerDayUsdc": 0,
+  "nav": {
+    "navPriceUsd": 134.07948788,
+    "updatedAt": "2026-12-04T23:01:48Z",
+    "multiplier": 1.0005379395763694
+  },
+  "weekendFreeze": true
+}

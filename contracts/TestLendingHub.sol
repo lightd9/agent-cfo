@@ -2,6 +2,7 @@
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /// @title TestLendingHub
 /// @notice TESTNET ONLY — Base Sepolia. Mirrors Aave V4 Equities Hub logic
@@ -20,6 +21,8 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 ///  - Interest: simple, 4% APR for the demo (Aave observed ~3.68%).
 ///    Accrues per second on debt. Repay must cover interest first.
 contract TestLendingHub {
+    using SafeERC20 for IERC20;
+
     IERC20 public immutable collateral; // tNVDAc
     IERC20 public immutable loanToken; // test USDC
     address public immutable priceFeed; // MirroredNavFeed (AggregatorV3-like)
@@ -50,7 +53,8 @@ contract TestLendingHub {
 
     /// @notice Fund the hub with test USDC liquidity (deployer only, testnet).
     function fundLiquidity(uint256 amount) external {
-        loanToken.transferFrom(msg.sender, address(this), amount);
+        require(msg.sender == owner, "not owner");
+        loanToken.safeTransferFrom(msg.sender, address(this), amount);
     }
 
     function price() public view returns (uint256) {
@@ -58,16 +62,20 @@ contract TestLendingHub {
         ( , int256 answer, , uint256 updatedAt, ) = IAggregator(priceFeed).latestRoundData();
         require(answer > 0, "bad price");
         // Stale >80h fails — covers a long weekend, same rule as BotHire.
+        require(updatedAt != 0 && updatedAt <= block.timestamp, "invalid timestamp");
         require(block.timestamp - updatedAt <= 80 hours, "stale feed");
         return uint256(answer); // 8 decimals, USD
     }
 
     function collateralValueUsdc(address user) public view returns (uint256) {
-        // raw (8 dec) * price (8 dec) / 1e8 = USDC value, then to 6 dec
-        // Use balanceOfUI in the frontend for multiplier; here raw is fine
-        // for the demo because the keeper mirrors multiplier-adjusted NAV.
-        uint256 raw = positions[user].collateralRaw;
-        return (raw * price()) / 1e8 / 100; // 8dec -> 6dec: /100
+        return _collateralValueUsdc(positions[user].collateralRaw);
+    }
+
+    function _collateralValueUsdc(uint256 raw) internal view returns (uint256) {
+        // Convert B20 raw units through uiMultiplier before applying the USD NAV.
+        uint256 uiMultiplier = IB20(address(collateral)).uiMultiplier(); // 1e18 = 1.0x
+        uint256 uiRaw = (raw * uiMultiplier) / 1e18;
+        return (uiRaw * price()) / 1e8 / 100; // 8dec -> 6dec: /100
     }
 
     function debtWithInterest(address user) public view returns (uint256) {
@@ -80,7 +88,7 @@ contract TestLendingHub {
 
     function ltvBps(address user) public view returns (uint256) {
         uint256 value = collateralValueUsdc(user);
-        if (value == 0) return 0;
+        if (value == 0) return debtWithInterest(user) == 0 ? 0 : type(uint256).max;
         return (debtWithInterest(user) * 10000) / value;
     }
 
@@ -96,21 +104,22 @@ contract TestLendingHub {
         // FIX: do not accept collateral at a stale price. price() reverts
         // if the feed is bad or >80h stale, before any tokens move.
         price();
-        collateral.transferFrom(msg.sender, address(this), amount);
+        collateral.safeTransferFrom(msg.sender, address(this), amount);
         positions[msg.sender].collateralRaw += amount;
         emit Supplied(msg.sender, amount);
     }
 
     function borrow(uint256 amount) external {
+        require(amount > 0, "zero amount");
         _accrue(msg.sender);
         uint256 value = collateralValueUsdc(msg.sender);
         uint256 newDebt = positions[msg.sender].debt + amount;
         require(value > 0, "no collateral");
-        require((newDebt * 10000) / value <= MAX_LTV_BPS, "exceeds 70% max LTV");
+        require(newDebt * 10000 <= value * MAX_LTV_BPS, "exceeds 70% max LTV");
         require(loanToken.balanceOf(address(this)) >= amount, "no liquidity");
         positions[msg.sender].debt = newDebt;
         positions[msg.sender].lastAccrued = block.timestamp;
-        loanToken.transfer(msg.sender, amount);
+        loanToken.safeTransfer(msg.sender, amount);
         emit Borrowed(msg.sender, amount, ltvBps(msg.sender));
     }
 
@@ -122,7 +131,7 @@ contract TestLendingHub {
         // smaller, overcharging the borrower.
         uint256 actual = amount > debt ? debt : amount;
         require(actual > 0, "no debt");
-        loanToken.transferFrom(msg.sender, address(this), actual);
+        loanToken.safeTransferFrom(msg.sender, address(this), actual);
         positions[msg.sender].debt = debt - actual;
         positions[msg.sender].lastAccrued = block.timestamp;
         emit Repaid(msg.sender, actual);
@@ -135,15 +144,15 @@ contract TestLendingHub {
         uint256 remaining = positions[msg.sender].collateralRaw - amount;
         uint256 debt = positions[msg.sender].debt;
         if (debt > 0) {
-            uint256 remainingValue = (remaining * price()) / 1e8 / 100;
+            uint256 remainingValue = _collateralValueUsdc(remaining);
             // FIX: withdrawing ALL collateral while debt > 0 made
             // remainingValue == 0 and the division below reverted with a
             // panic (division by zero) instead of a clean error.
             require(remainingValue > 0, "would breach LTV");
-            require((debt * 10000) / remainingValue <= MAX_LTV_BPS, "would breach LTV");
+            require(debt * 10000 <= remainingValue * MAX_LTV_BPS, "would breach LTV");
         }
         positions[msg.sender].collateralRaw = remaining;
-        collateral.transfer(msg.sender, amount);
+        collateral.safeTransfer(msg.sender, amount);
         emit Withdrawn(msg.sender, amount);
     }
 
@@ -155,4 +164,8 @@ contract TestLendingHub {
 
 interface IAggregator {
     function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80);
+}
+
+interface IB20 {
+    function uiMultiplier() external view returns (uint256);
 }

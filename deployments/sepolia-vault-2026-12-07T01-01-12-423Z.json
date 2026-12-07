@@ -1,0 +1,260 @@
+{
+  "version": 2,
+  "status": "provisioned",
+  "chainId": 84532,
+  "owner": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+  "operator": "0x8EC26bA3Ae5A6742666641FB31BF20B87234c090",
+  "stock": "0xb2000000000000000000009b665e0de8a0508af3",
+  "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+  "contracts": {
+    "MirroredNavFeed": {
+      "address": "0x690D79246768271D1c57668db3f02Bc4C3D57430",
+      "transaction": "0xe701439b02db7abea4a47a372ab502723e885ec380e5dc8422fdc2df0adcbcfa",
+      "artifactSha256": "d1c256362be21deee2e379f8ea01376816150824cc5fd15d9019005f356ff0a3",
+      "runtimeCodeHash": "0xd55d501781dc95f8effe72b1017b3ae9a547bb5dd197db6fc8de5eb415ca109d"
+    },
+    "TestLendingHub": {
+      "address": "0xC1811563c72Ee162aE1cFAFa2AFE3D46E59DF80A",
+      "transaction": "0xf275dc90cd7547f8d5ed82f84922241192402e09a28c45493acb7ce250d0f6a8",
+      "artifactSha256": "3c7f2c9a950cafa37b379e05a0e56743f5b48932d0809640c57689a9db0622e7",
+      "runtimeCodeHash": "0x76b571e8545e3678c2a75cc06ae8df6222c54c7b4c08fb4de82e4cae4f5fd664"
+    },
+    "TestStockDesk": {
+      "address": "0x81101c82E9FdCdbf3c55d1B7B4F77497E7C625DB",
+      "transaction": "0xa85718254d3f2091aa705c87cda567273b3f0c5f25da22f95b3984ebe521973a",
+      "artifactSha256": "036aa45945a1cb829383d1f0a462437a3dece0c5d27c519b24d1a026af62843d",
+      "runtimeCodeHash": "0x9470b8acff1322eaddd489c2572673ce490b579da2c65b9cf72c9301838cb63c"
+    },
+    "AgentTreasuryVault": {
+      "address": "0xCE7400035d7be9F4b777054C2004B050d97bc55b",
+      "transaction": "0xfdf8a8175bab38e7e743609ca2d0658b01f504e9980171e3b1fec89bcf24b181",
+      "artifactSha256": "4963999d26420c4916c43945081196951d786dd17577dbd68a0919b1c01a3897",
+      "runtimeCodeHash": "0x2c17cc30471ce890ee3b67122ef44dc58384ea75e6d4da7695f7eee93d0cb821"
+    }
+  },
+  "createdAt": "2026-12-07T01:01:12.423Z",
+  "setupCapitalIsRevenue": false,
+  "historicalAssetsMigrated": false,
+  "steps": {
+    "deploy-MirroredNavFeed": {
+      "status": "confirmed",
+      "detail": {
+        "contract": "MirroredNavFeed",
+        "constructorArguments": [
+          "0xf6347195E5a52fd97394C0d61b8089430c10D6A6"
+        ]
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 17,
+      "to": null,
+      "value": "0",
+      "dataHash": "5d1472ee0aa53197662dd1061f38d96d69c5b19a88f541b0f66b5b6206eaa149",
+      "transactionHash": "0xe701439b02db7abea4a47a372ab502723e885ec380e5dc8422fdc2df0adcbcfa",
+      "preparedAt": "2026-12-07T01:01:14.247Z",
+      "blockNumber": 68417034,
+      "confirmedAt": "2026-12-07T01:01:16.686Z"
+    },
+    "deploy-TestLendingHub": {
+      "status": "confirmed",
+      "detail": {
+        "contract": "TestLendingHub",
+        "constructorArguments": [
+          "0xb2000000000000000000009b665e0de8a0508af3",
+          "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "0x690D79246768271D1c57668db3f02Bc4C3D57430"
+        ]
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 18,
+      "to": null,
+      "value": "0",
+      "dataHash": "69121b62380a79c3f8db0314acd51123cc86a505718ade05a157bf103e633cb3",
+      "transactionHash": "0xf275dc90cd7547f8d5ed82f84922241192402e09a28c45493acb7ce250d0f6a8",
+      "preparedAt": "2026-12-07T01:01:19.432Z",
+      "blockNumber": 68417060,
+      "confirmedAt": "2026-12-07T01:01:21.472Z"
+    },
+    "deploy-TestStockDesk": {
+      "status": "confirmed",
+      "detail": {
+        "contract": "TestStockDesk",
+        "constructorArguments": [
+          "0xb2000000000000000000009b665e0de8a0508af3",
+          "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "0x690D79246768271D1c57668db3f02Bc4C3D57430"
+        ]
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 19,
+      "to": null,
+      "value": "0",
+      "dataHash": "68e02d32c7f6904bab4639c2100541be4165e728eecfd491236a863097b5af1a",
+      "transactionHash": "0xa85718254d3f2091aa705c87cda567273b3f0c5f25da22f95b3984ebe521973a",
+      "preparedAt": "2026-12-07T01:01:24.065Z",
+      "blockNumber": 68417082,
+      "confirmedAt": "2026-12-07T01:01:25.952Z"
+    },
+    "deploy-AgentTreasuryVault": {
+      "status": "confirmed",
+      "detail": {
+        "contract": "AgentTreasuryVault",
+        "constructorArguments": [
+          "0x8EC26bA3Ae5A6742666641FB31BF20B87234c090",
+          "0xC1811563c72Ee162aE1cFAFa2AFE3D46E59DF80A",
+          "0x81101c82E9FdCdbf3c55d1B7B4F77497E7C625DB"
+        ]
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 20,
+      "to": null,
+      "value": "0",
+      "dataHash": "341023f06e0a593dd82f34b45f30ea5d948ede71567432517f218ef77fec2a30",
+      "transactionHash": "0xfdf8a8175bab38e7e743609ca2d0658b01f504e9980171e3b1fec89bcf24b181",
+      "preparedAt": "2026-12-07T01:01:28.615Z",
+      "blockNumber": 68417108,
+      "confirmedAt": "2026-12-07T01:01:31.168Z"
+    },
+    "mirror-source-nav-1796605224": {
+      "status": "confirmed",
+      "detail": {
+        "source": "0x04689a41629776563E6822F76f2e57D148d28513",
+        "sourceTimestamp": "1796605224",
+        "sourceAnswer": "13699588251"
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 21,
+      "to": "0x690D79246768271D1c57668db3f02Bc4C3D57430",
+      "value": "0",
+      "dataHash": "1af965cd5b53222b9e4217e98cfd10f3b285658fbaf117aa568b0eec39d11dfc",
+      "transactionHash": "0x315291ba1f7c04ebc812f5524f5a18b01cd4f5ff36ed32794d84844afdb0eb32",
+      "preparedAt": "2026-12-07T01:01:34.159Z",
+      "blockNumber": 68417133,
+      "confirmedAt": "2026-12-07T01:01:36.340Z"
+    },
+    "finite-stock-budget": {
+      "status": "confirmed",
+      "detail": {
+        "usdc": "20"
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 22,
+      "to": "0xCE7400035d7be9F4b777054C2004B050d97bc55b",
+      "value": "0",
+      "dataHash": "69c475c9535342ecd38db3697d1ed311b1d3ec2a75ced9aede0b3d53a83ea14c",
+      "transactionHash": "0xdaa290d8a2111f0d28135a6b308f93ec094d8978c45a7f7eb2f124eae2fff376",
+      "preparedAt": "2026-12-07T01:01:38.157Z",
+      "blockNumber": 68417156,
+      "confirmedAt": "2026-12-07T01:01:41.130Z"
+    },
+    "hub-allowance": {
+      "status": "confirmed",
+      "detail": {
+        "amountAtomic": "40000000"
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 23,
+      "to": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "value": "0",
+      "dataHash": "a30d6bfd98cf15bd0765304f8cee90d57e742ebcf24d0d1b912c8fb61099dc97",
+      "transactionHash": "0xf05689263fdc1bea36cc72f07381d0ff3c15892b525d2dee8580e7269ab5065b",
+      "preparedAt": "2026-12-07T01:01:43.178Z",
+      "blockNumber": 68417181,
+      "confirmedAt": "2026-12-07T01:01:45.860Z"
+    },
+    "hub-liquidity": {
+      "status": "confirmed",
+      "detail": {
+        "setupCapital": true
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 24,
+      "to": "0xC1811563c72Ee162aE1cFAFa2AFE3D46E59DF80A",
+      "value": "0",
+      "dataHash": "5026ee11e8974881e48580409e2d8e18df6958aab1e79c84c358b2a110982243",
+      "transactionHash": "0x00ebc5117c3429b78aa68d3bbde1a9979c85ea56135a96a19dc040a13cdea0ae",
+      "preparedAt": "2026-12-07T01:01:47.762Z",
+      "blockNumber": 68417205,
+      "confirmedAt": "2026-12-07T01:01:50.448Z"
+    },
+    "desk-inventory": {
+      "status": "confirmed",
+      "detail": {
+        "setupCapital": true,
+        "amountRaw": "100000000"
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 25,
+      "to": "0xb2000000000000000000009B665E0DE8a0508af3",
+      "value": "0",
+      "dataHash": "a7cd9708a1a6835b6d97be496d1ee14eb09af76a908197c51f17e318655d0570",
+      "transactionHash": "0x931d9fe91a4f5f8a37174137d6c5e02db0f7b394bc725795b3d24b7ddf2ecfbe",
+      "preparedAt": "2026-12-07T01:01:52.273Z",
+      "blockNumber": 68417222,
+      "confirmedAt": "2026-12-07T01:01:53.795Z"
+    },
+    "vault-stock": {
+      "status": "confirmed",
+      "detail": {
+        "setupCapital": true,
+        "amountRaw": "100000000"
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 26,
+      "to": "0xb2000000000000000000009B665E0DE8a0508af3",
+      "value": "0",
+      "dataHash": "702e0e1745179cc6b5d765dd4054054ccd590d651d0d141aa22477ff853ba8c5",
+      "transactionHash": "0x031080ddc8f47861a1358b7e66a3f606462cde9ba48a9bca84db6a506a5972dd",
+      "preparedAt": "2026-12-07T01:01:55.370Z",
+      "blockNumber": 68417239,
+      "confirmedAt": "2026-12-07T01:01:57.086Z"
+    },
+    "vault-usdc": {
+      "status": "confirmed",
+      "detail": {
+        "setupCapital": true,
+        "amountAtomic": "20000000"
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 27,
+      "to": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "value": "0",
+      "dataHash": "5edcfbce7d37e60323f30425da05d66c19dbe598013489e93f7e6ecae20bf8d4",
+      "transactionHash": "0x3b2d6e1a57b2e8b8b83b09124968116d123406557896efb05892997d5768912e",
+      "preparedAt": "2026-12-07T01:01:58.645Z",
+      "blockNumber": 68417254,
+      "confirmedAt": "2026-12-07T01:02:00.432Z"
+    },
+    "operator-gas": {
+      "status": "confirmed",
+      "detail": {
+        "setupCapital": true
+      },
+      "from": "0xf6347195E5a52fd97394C0d61b8089430c10D6A6",
+      "nonce": 28,
+      "to": "0x8EC26bA3Ae5A6742666641FB31BF20B87234c090",
+      "value": "200000000000000",
+      "dataHash": "a54942c8e365f3784f38b8d437f9d708290db60738b00cdcfb934c32d1be97f3",
+      "transactionHash": "0x0d7917a0b9bec9782617e38f5a2fbd8a7981ba8aca854df312af0ca3c83e05c4",
+      "preparedAt": "2026-12-07T01:02:02.594Z",
+      "blockNumber": 68417275,
+      "confirmedAt": "2026-12-07T01:02:04.390Z"
+    }
+  },
+  "verifiedAt": "2026-12-07T01:02:05.871Z",
+  "independentBuyerProof": {
+    "status": "passed",
+    "evidence": "deployments/independent-purchase-2026-12-07.json",
+    "buyer": "0x04e69B91D70f359eDd66a32eD3d3809Fa364dE28",
+    "transaction": "0x632dc210237ef05968a4a00dd4e745b02f423e16db68a54359a2df62903bb0c7",
+    "independentSalesUsdc": 5,
+    "ownerFundedDemonstration": "deployments/live-purchase-2026-12-07.json"
+  },
+  "mandate": {
+    "maxLtvBps": 4000,
+    "maxBorrowUsdcAtomic": "500000000",
+    "reserveFloorUsdcAtomic": "20000000",
+    "stockBudgetUsdcAtomic": "20000000",
+    "maxStockBuyUsdcAtomic": "12000000",
+    "dailyStockBuyCapUsdcAtomic": "20000000"
+  }
+}

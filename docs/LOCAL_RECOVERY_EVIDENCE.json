@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-12-07T13:28:36.291Z",
+  "environment": "local existing Base Sepolia API; offline restored backup validation",
+  "revision": 41,
+  "originalCommittedPayloadUnchangedAfterRestart": true,
+  "legacyPurchasesRetrievedExactly": 2,
+  "missingCapabilityRejected": true,
+  "restoredBackupValidatedWithCurrentStoreCode": true,
+  "restoredEntitlementsRequestsLedgerContextAndAccountingEqual": true,
+  "revenueTotalUsdc": 10,
+  "reserveUsdc": 5,
+  "pendingTreasuryExecution": false,
+  "limitations": [
+    "No new research sale or generation",
+    "Backup copy loaded offline; no duplicate funded treasury API started",
+    "Hosted restart and restore remain unverified"
+  ]
+}

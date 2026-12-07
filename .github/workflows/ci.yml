@@ -1,0 +1,64 @@
+name: Release verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      MODE: simulation
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install the committed dependency graph
+        run: npm ci
+      - name: Install the pinned local EVM (Linux x64)
+        run: npm run setup:evm
+      - name: Install the browser runtime
+        run: npx playwright install --with-deps chromium
+      - name: Check release source completeness
+        run: npm run verify:release
+      - name: Audit runtime and development dependencies
+        run: |
+          npm audit --omit=dev
+          npm audit
+      - name: Typecheck agent and web
+        run: npm run typecheck
+      - name: Unit and wallet review regressions
+        run: npm run test:unit
+      - name: Compile with the pinned local Solidity compiler
+        run: npm run compile
+      - name: Contract invariants
+        run: npm run test:contracts
+      - name: Private owner setup and deployment recovery regressions
+        run: npm run test:deployment
+      - name: Actual deployment script rehearsal on isolated EVM
+        run: npm run test:deployment-evm
+      - name: Agent integration
+        run: npm run test:integration
+      - name: Local EVM rehearsal
+        run: npm run test:local-evm
+      - name: Custody vault and SQLite EVM rehearsal
+        run: npm run test:vault-evm
+      - name: Crash recovery and revoked operator reconciliation
+        run: npm run test:crash-evm
+      - name: Production build
+        run: npm run build
+      - name: Production routes, proxy, and hydrated browser flows
+        run: npm run test:web:e2e
