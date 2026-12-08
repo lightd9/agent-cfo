@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { workspaceRoutes } from "./routes";
 import EnvironmentNotice, { TestnetNotice, WeekendNavNotice } from "./environment-notice";
+import BrandMark from "../brand-mark";
 import styles from "./workspace-header.module.css";
 
 export default function WorkspaceHeader() {
@@ -45,7 +46,8 @@ export default function WorkspaceHeader() {
       <div className={`workspace-topbar ${styles.topbar}`}>
         <div className={`workspace-toolbar ${styles.toolbar}`}>
           <span className={`workspace-breadcrumb ${styles.breadcrumb}`}>
-            AGENT CFO / WORKSPACE
+            <BrandMark size={18} />
+            <span>AGENT CFO / WORKSPACE</span>
           </span>
           <div className={`workspace-notices ${styles.notices}`}>
             <TestnetNotice />

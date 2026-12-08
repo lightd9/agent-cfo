@@ -1,9 +1,112 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Citation, ResearchArtifact, ResearchFact } from '../../agent/src/research/contract';
 import { isResearchArtifactRenderSafe, verifyResearchArtifactIntegrity } from '../lib/research-artifact-integrity';
 import styles from '../app/brief/research.module.css';
+
+function FactDetailPopover({ label, locator, calculation }: { label: string; locator: string; calculation?: string }) {
+  const id = useId().replace(/:/g, '');
+  const trigger = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [position, setPosition] = useState({ top: 12, left: 12, width: 320 });
+
+  function placePopover() {
+    const box = trigger.current?.getBoundingClientRect();
+    if (!box) return;
+    const width = Math.min(360, Math.max(220, window.innerWidth - 24));
+    const estimatedHeight = Math.min(250, Math.max(130, window.innerHeight * 0.42));
+    const left = Math.min(Math.max(12, box.left), window.innerWidth - width - 12);
+    let top = box.bottom + 8;
+    if (top + estimatedHeight > window.innerHeight - 12) top = Math.max(12, box.top - estimatedHeight - 8);
+    setPosition({ top, left, width });
+  }
+
+  function show() {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    placePopover();
+    setOpen(true);
+  }
+
+  function scheduleClose() {
+    if (pinned || trigger.current === document.activeElement) return;
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 120);
+  }
+
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+  useEffect(() => {
+    if (!open) return;
+    const reposition = () => placePopover();
+    window.addEventListener('resize', reposition);
+    window.addEventListener('scroll', reposition, true);
+    return () => {
+      window.removeEventListener('resize', reposition);
+      window.removeEventListener('scroll', reposition, true);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (!pinned) return;
+    const dismissOutside = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (trigger.current?.contains(target) || document.getElementById(id)?.contains(target)) return;
+      setPinned(false);
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    return () => document.removeEventListener('pointerdown', dismissOutside);
+  }, [id, pinned]);
+
+  const content = open && typeof document !== 'undefined' ? createPortal(
+    <div
+      id={id}
+      role="tooltip"
+      className={styles.factDetailPanel}
+      style={position}
+      onMouseEnter={() => { if (closeTimer.current) clearTimeout(closeTimer.current); }}
+      onMouseLeave={scheduleClose}
+      onKeyDown={(event) => { if (event.key === 'Escape') { setOpen(false); setPinned(false); trigger.current?.focus(); } }}
+    >
+      <strong>{label}{calculation ? ' · Calculation' : ' · Source locator'}</strong>
+      <p>{locator}</p>
+      {calculation && <p>{calculation}</p>}
+    </div>,
+    document.body,
+  ) : null;
+
+  return <>
+    <button
+      ref={trigger}
+      type="button"
+      className={styles.factDetailTrigger}
+      aria-label={`Show source locator${calculation ? ' and calculation' : ''} for ${label}`}
+      aria-haspopup="true"
+      aria-expanded={open}
+      aria-describedby={open ? id : undefined}
+      onMouseEnter={show}
+      onMouseLeave={scheduleClose}
+      onFocus={show}
+      onBlur={(event) => {
+        if (event.relatedTarget instanceof HTMLElement && event.relatedTarget.id === id) return;
+        if (!pinned) setOpen(false);
+      }}
+      onClick={() => {
+        if (pinned) { setPinned(false); setOpen(false); }
+        else { setPinned(true); show(); }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') { setPinned(false); setOpen(false); }
+      }}
+    >
+      Details
+    </button>
+    {content}
+  </>;
+}
 
 /** Presentation boundary only; the seller and machine buyer run the complete research validator. */
 export function asResearchArtifact(value: unknown): ResearchArtifact | null {
@@ -53,7 +156,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
   // malformed nested shape. Hooks above still run on every render; no report
   // field is dereferenced until this runtime boundary has passed.
   if (!isResearchArtifactRenderSafe(artifact)) {
-    return <div className={styles.notice} role="alert">This saved research artifact has an unsupported format. Its content is withheld. Preserve your receipt and retrieve the original report from the service.</div>;
+    return <p className={styles.inlineError} role="alert">This saved research artifact has an unsupported format. Its content is withheld. Preserve your receipt and retrieve the original report from the service.</p>;
   }
   const p = artifact.payload;
 
@@ -73,8 +176,8 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
     </section>;
   }
 
-  if (integrity === 'invalid') return <div className={styles.notice} role="alert">This saved report does not match its artifact hash. Its content is withheld. Preserve your receipt and retrieve the original brief from the service.</div>;
-  if (integrity !== 'verified') return <div className={styles.notice} role="status">{integrity === 'checking' ? 'Verifying the saved report before displaying its contents…' : 'Browser integrity verification is unavailable. Preserve your receipt and retrieve the original brief from the service.'}</div>;
+  if (integrity === 'invalid') return <p className={styles.inlineError} role="alert">This saved report does not match its artifact hash. Its content is withheld. Preserve your receipt and retrieve the original brief from the service.</p>;
+  if (integrity !== 'verified') return <p className={styles.inlineStatus} role="status">{integrity === 'checking' ? 'Verifying the saved report before displaying its contents…' : 'Browser integrity verification is unavailable. Preserve your receipt and retrieve the original brief from the service.'}</p>;
   const fullReport = <>
     <div className={styles.arguments}>
       {narrative('Bull case', p.bullCase, 'Arguments that support the business thesis; interpretation, not a forecast.')}
@@ -120,7 +223,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
     <section className={styles.section}>
       <h3>Coverage and limitations</h3>
       <p>Latest issuer filing checked: {researchDate(p.coverage.latestFilingDate)}. {p.coverage.status === 'current-checked' ? 'Current at the declared evidence-check time.' : 'Coverage is incomplete; this revision is not available for a new purchase.'}</p>
-      {p.coverage.unincorporatedDisclosures.length > 0 && <div className={styles.notice}><strong>Newer disclosures not incorporated</strong><ul>{p.coverage.unincorporatedDisclosures.map((value, i) => <li key={i}>{value}</li>)}</ul></div>}
+      {p.coverage.unincorporatedDisclosures.length > 0 && <div className={styles.inlineWarning}><strong>Newer disclosures not incorporated</strong><ul>{p.coverage.unincorporatedDisclosures.map((value, i) => <li key={i}>{value}</li>)}</ul></div>}
       <ul>{p.limitations.map((value, index) => <li key={index}>{value}</li>)}</ul>
       <p className={styles.muted}>Writing method: {p.generation.method === 'openai' ? `OpenAI structured synthesis (${p.generation.model}); facts and citations checked by deterministic validation.` : 'Precomputed source-checked reference report. No runtime model call was made; a purchase of this revision demonstrates delivery of the dated reference snapshot.'}</p>
       <p>{p.disclaimer}</p>
@@ -132,7 +235,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
       <p className={styles.eyebrow}>{sample ? 'Public sample · no purchase required' : 'Your purchased revision'}</p>
       <h2>{p.title}</h2>
       <p>{p.question}</p>
-      {p.generation.method === 'reference-reviewed' && <p className={styles.notice}><strong>Dated reference snapshot</strong> · Evidence checked {researchDate(p.evidenceCheckedAt)}. Source dates and content belong to this fixed revision; current disclosures are not rechecked when it is read or purchased. No completed live model generation is claimed.</p>}
+      {p.generation.method === 'reference-reviewed' && <p className={styles.inlineStatus}><strong>Dated reference snapshot</strong> · Evidence checked {researchDate(p.evidenceCheckedAt)}. Source dates and content belong to this fixed revision; current disclosures are not rechecked when it is read or purchased. No completed live model generation is claimed.</p>}
       <dl className={styles.metadata}>
         <div><dt>Reporting period</dt><dd>{p.reportingPeriod.label}</dd></div>
         <div><dt>Period ended</dt><dd>{researchDate(p.reportingPeriod.end)}</dd></div>
@@ -158,7 +261,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
             <th scope="row">{fact.label}<span className={styles.factBasis}>{fact.basis === 'calculated' ? 'Calculated from reported facts' : 'Reported'}</span></th>
             <td><strong>{displayResearchNumber(fact.value, fact.unit)}</strong></td>
             <td><span>{fact.periodKind} · {fact.periodStart ? `${researchDate(fact.periodStart)} – ` : 'Ended '}{researchDate(fact.periodEnd)}</span>{fact.comparison && <p className={styles.comparison}>Comparable {fact.comparison.periodKind}: {displayResearchNumber(fact.comparison.value, fact.unit)}<br />Ended {researchDate(fact.comparison.periodEnd)}</p>}</td>
-            <td>{citations({ sourceIds: fact.sourceIds, factIds: [] })}<details><summary>Fact locator{fact.calculation ? ' and calculation' : ''}</summary><p>{fact.locator}</p>{fact.calculation && <p>{fact.calculation}</p>}</details></td>
+            <td>{citations({ sourceIds: fact.sourceIds, factIds: [] })}<FactDetailPopover label={fact.label} locator={fact.locator} calculation={fact.calculation} /></td>
           </tr>)}</tbody>
         </table>
       </div>

@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import BriefCheckout from '../BriefCheckout';
+import BrandMark from '../../components/brand-mark';
 import ResearchReport, { asResearchArtifact, researchDate } from '../../components/research-report';
+import GeometricBackground from '../../components/ui/geometric-background';
 import type { ResearchArtifact, ResearchOfferProvenance } from '../../../agent/src/research/contract';
 import styles from './research.module.css';
 
@@ -67,21 +69,33 @@ export default function BuyerPage() {
   const available = saleAvailable && health?.mode === 'testnet';
   const referenceDemo = available && offer?.provenance.mode === 'reviewed-reference-demo';
   return <main className={styles.page}>
-    <nav className={styles.navigation} aria-label="Research navigation"><a href="/">Agent CFO</a><a href="/brief/read">Read a purchased brief</a><a href="/brief/receipt">Receipts and recovery</a><a href="/overview">Operator workspace</a></nav>
+    <GeometricBackground className={styles.geometry} />
+    <nav className={styles.navigation} aria-label="Research navigation">
+      <a className={styles.brand} href="/" aria-label="Agent CFO home"><BrandMark size={32} /><span>Agent CFO</span></a>
+      <div className={styles.navigationLinks}><a href="/brief/read">Read a purchased brief</a><a href="/brief/receipt">Receipts and recovery</a><a href="/overview">Operator workspace <span aria-hidden="true">↗</span></a></div>
+    </nav>
     <header className={styles.hero}>
-      <p className={styles.eyebrow}>A research product for a developer&apos;s agent</p>
-      <h1>NVDA educational research brief</h1>
-      <p>What do NVIDIA&apos;s latest available reported results show about growth, profitability and downside risks? Inspect the sourced report, buy a fixed revision, then turn it into a monitoring memo.</p>
-      <div className={styles.offerStrip}><strong>5 test USDC</strong><span>One NVDA brief</span><span>Base Sepolia · x402</span><span>Educational research</span></div>
-      <p className={styles.muted}>A configured machine buyer is the primary demonstration. Circle test USDC and treasury test tokens have no claim to NVIDIA securities. The buyer has no trading authority.</p>
+      <div className={styles.heroCopy}>
+        <p className={styles.eyebrow}>RESEARCH FOR AUTONOMOUS AGENTS</p>
+        <h1>NVDA <em>research brief</em></h1>
+        <p className={styles.heroDescription}>A sourced look at NVIDIA&apos;s reported growth, profitability and downside risks. Inspect the evidence, buy one fixed revision, then give your agent a bounded monitoring task.</p>
+        <p className={styles.heroNote}>Educational research only. No securities claims, price targets or trading authority.</p>
+      </div>
+      <aside className={styles.offerCard} aria-label="Brief offer">
+        <p className={styles.eyebrow}>ONE FIXED REVISION</p>
+        <p className={styles.price}><span className={styles.coin} aria-hidden="true">$</span><strong>5</strong><span>test USDC</span></p>
+        <div className={styles.offerMeta}><span>Base Sepolia</span><span aria-hidden="true">·</span><span>x402 delivery</span></div>
+        <p className={styles.muted}>A configured machine buyer is the primary demonstration. Circle test USDC and treasury test tokens have no claim to NVIDIA securities.</p>
+      </aside>
     </header>
-    <section aria-labelledby="preview-methodology">
-      <h2 id="preview-methodology">Preview and methodology</h2>
-      <p>Reported figures keep their units, periods and primary-source citations. Bull and bear arguments are analysis. NVDAc token telemetry appears separately.</p>
-      <p role="status" className={styles.muted}>{loading ? (sample ? 'Checking live service. The sample is ready to read.' : 'Loading the checked sample…') : connectionError || (available ? (referenceDemo ? 'A dated reference demo is available for machine purchase.' : 'A prepared research revision is available for machine purchase.') : 'New sales are unavailable. Existing purchase recovery needs the live service.')}</p>
-      {referenceDemo && <div className={styles.notice}><strong>Dated reference demo · evidence checked {researchDate(offer.evidenceCheckedAt)}</strong><p>This purchase delivers the fixed, precomputed source-checked report. No runtime model call or current disclosure refresh is claimed. The client requires <code>--allow-reference-demo</code> before it will authorize the 5-test-USDC payment.</p></div>}
-      {sample && savedSample && <p className={styles.notice}>Saved checked sample · {researchDate(sample.payload.evidenceCheckedAt)}. Dates and figures are from this snapshot; it does not confirm live service or sale availability.</p>}
-      {sampleError && <p className={styles.notice}>{sampleError}</p>}
+    <section className={styles.reportSection} aria-labelledby="preview-methodology">
+      <div className={styles.sectionHeading}>
+        <div><p className={styles.eyebrow}>PUBLIC PREVIEW</p><h2 id="preview-methodology">Preview and methodology</h2></div>
+        <p className={styles.sectionIntro}>Reported figures keep their units, periods and primary source citations. Bull and bear arguments are analysis; NVDAc token telemetry is shown separately.</p>
+      </div>
+      <p role="status" className={styles.inlineStatus}>{loading ? (sample ? 'Checking live service. The sample is ready to read.' : 'Loading the checked sample…') : connectionError || (available ? (referenceDemo ? `Dated reference available for machine purchase · Evidence checked ${researchDate(offer.evidenceCheckedAt)}` : 'A prepared research revision is available for machine purchase.') : 'New sales are unavailable. Existing purchase recovery needs the live service.')}</p>
+      {sample && savedSample && <p className={styles.inlineStatus}>Saved checked sample · {researchDate(sample.payload.evidenceCheckedAt)}. Dates and figures are from this snapshot; it does not confirm live service or sale availability.</p>}
+      {sampleError && <p role="alert" className={styles.inlineError}>{sampleError}</p>}
       {(connectionError || sampleError) && <button disabled={loading} onClick={() => void connect()}>{loading ? 'Checking…' : 'Retry research connection'}</button>}
       {sample && <ResearchReport artifact={sample} sample preview />}
     </section>
@@ -89,7 +103,7 @@ export default function BuyerPage() {
       <p className={styles.eyebrow}>7 December 2026 · Historical testnet demonstration</p>
       <h2 id="recorded-purchase">Recorded machine purchase</h2>
       <p>A configured machine buyer paid <strong>5 Circle test USDC</strong> through x402 on Base Sepolia, received the fixed research revision and consumed it to produce a cited, deterministic monitoring memo.</p>
-      <p className={styles.muted}>This is a precomputed, reviewed reference: evidence checked 7 December 2026 at 12:36 UTC; reported quarter ended 25 October 2026. No runtime model generation or current disclosure refresh is claimed. This participant does not establish customer demand.</p>
+      <p className={styles.inlineStatus}>Precomputed reviewed reference · Evidence checked 7 December 2026 at 12:36 UTC · Reported quarter ended 25 October 2026. No runtime model generation or current disclosure refresh is claimed. This configured participant does not establish customer demand.</p>
       <nav className={styles.navigation} aria-label="Recorded purchase evidence">
         <a href="/evidence/hosted-reference-purchase-2026-12-07.json">Purchase and recovery record (JSON)</a>
         <a href="/evidence/hosted-monitoring-memo-2026-12-07.md">Consumed monitoring memo (Markdown)</a>

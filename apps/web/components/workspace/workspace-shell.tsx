@@ -8,6 +8,7 @@ import WorkspaceHeader from "./workspace-header";
 import TransactionPanel from "./transaction-panel";
 import { legacyWorkspaceRoute } from "./routes";
 import GeometricBackground from "../ui/geometric-background";
+import BrandMark from "../brand-mark";
 export default function WorkspaceShell({
   children,
 }: {
@@ -39,7 +40,7 @@ export default function WorkspaceShell({
           <TransactionPanel />
           <div className="workspace-page">{children}</div>
           <footer className="footer-note">
-            Agent CFO · Earn-to-Own treasury
+            <span className="footer-brand"><BrandMark size={20} />Agent CFO · Earn-to-Own treasury</span>
             <span>
               Test assets are not securities · Not financial advice · No issuer
               or Base endorsement implied

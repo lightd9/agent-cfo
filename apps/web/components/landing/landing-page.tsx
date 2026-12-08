@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandMark from "../brand-mark";
 import GeometricBackground from "../ui/geometric-background";
 import LandingMascot from "./landing-mascot";
 import LegacySectionRedirect from "./legacy-section-redirect";
@@ -19,32 +20,6 @@ function Arrow({ className = "" }: { className?: string }) {
         d="M5 12h14m-5-5 5 5-5 5"
         stroke="currentColor"
         strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function Mark() {
-  return (
-    <svg
-      width="27"
-      height="27"
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M25 8.5a10.5 10.5 0 1 0 0 15"
-        stroke="currentColor"
-        strokeWidth="3.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M16 16h12m-6-6 6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="3.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -129,7 +104,7 @@ export default function LandingPage() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.brand} aria-label="Agent CFO home">
-            <Mark />
+            <BrandMark size={32} />
             <span>Agent CFO</span>
           </Link>
           <nav className={styles.navigation} aria-label="Product navigation">
@@ -277,7 +252,7 @@ export default function LandingPage() {
       </main>
       <footer className={styles.footer}>
         <Link href="/" className={styles.brand}>
-          <Mark />
+          <BrandMark size={32} />
           <span>Agent CFO</span>
         </Link>
         <p>

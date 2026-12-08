@@ -617,6 +617,9 @@ dd {
   padding: 0 var(--workspace-gutter);
 }
 .workspace-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   flex-shrink: 0;
   color: var(--color-muted);
   font-size: 11px;
@@ -640,6 +643,9 @@ dd {
   margin-bottom: 0;
   color: var(--color-muted);
   font-size: 14px;
+}
+.workspace-route-heading h1:focus-visible {
+  outline: none;
 }
 .top-status {
   display: flex;
@@ -841,6 +847,14 @@ dd {
   padding: 22px 0 10px;
   color: var(--color-muted);
   font-size: 12px;
+}
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  color: var(--color-text);
+  font-weight: 600;
 }
 .footer-note span {
   display: block;

@@ -1,10 +1,10 @@
 {
   "schemaVersion": "agent-cfo-release-source-v1",
-  "createdAt": "2026-12-08T18:58:00.685Z",
-  "sourceSetHash": "335c55aebf4abba39f456069d28e5714d8dbcc2ada51c02c795cc2a075d3630b",
-  "fileCount": 299,
-  "totalBytes": 12228822,
-  "sourceDescription": "Same verified application source, with later recording-deployment evidence and documentation. Verification is tied to the earlier source capture below.",
+  "createdAt": "2026-12-08T21:07:55.147Z",
+  "sourceSetHash": "cb7a64c55da0492bb56a6d54ecb42796d76cb35c718cbdef2e4d79bc75a20c41",
+  "fileCount": 301,
+  "totalBytes": 12239222,
+  "sourceDescription": "Research brief layout, report detail popovers and shared branding design delta over 782cecafb9c0e8349c8550024c607b19c33bc06f. Focused checks below apply to this capture; earlier full clean-clone verification is historical.",
   "rootFiles": [
     ".env.example",
     ".gitignore",
@@ -243,8 +243,8 @@
     },
     {
       "path": "apps/web/app/brief/page.tsx",
-      "bytes": 13657,
-      "sha256": "439754eb8caafe3c97c61aa11de7cf03792b6c13e4e3d4d3340836718393d446"
+      "bytes": 14317,
+      "sha256": "e87fceef6b9fafcb36ca7f4c7b5a3b5792641f1e3edd29ac8c9a59fac275b3a5"
     },
     {
       "path": "apps/web/app/brief/read/page.tsx",
@@ -258,13 +258,13 @@
     },
     {
       "path": "apps/web/app/brief/research.module.css",
-      "bytes": 6634,
-      "sha256": "1887a5ce0345f913092b5087c288754ab2ea865e9ae825ffbf1875b74554fabf"
+      "bytes": 12947,
+      "sha256": "352400ec81ec17d948b0e7acd265325bc665b4b6d2e45848ab147d0c9aac8261"
     },
     {
       "path": "apps/web/app/globals.css",
-      "bytes": 43508,
-      "sha256": "92e1895edf93f3d0bdbed210a9e7f75d73610c6458b2fc741a542906c034fb82"
+      "bytes": 43789,
+      "sha256": "fdd1f7a06139ea7f7916ed0618b22e52ef320049481c33501bcd1c4bcc3cf052"
     },
     {
       "path": "apps/web/app/layout.tsx",
@@ -285,6 +285,11 @@
       "path": "apps/web/app/page.tsx",
       "bytes": 380,
       "sha256": "32e195defebd7881c2c1c643b3c5ffe5c64040ff5ab1a8e56016754e3cfd8bed"
+    },
+    {
+      "path": "apps/web/components/brand-mark.tsx",
+      "bytes": 3267,
+      "sha256": "cd1237813145301bfe2a716b705db1ed9fb001272744c17af7b1f1675e129201"
     },
     {
       "path": "apps/web/components/brief-library.tsx",
@@ -308,8 +313,8 @@
     },
     {
       "path": "apps/web/components/landing/landing-page.tsx",
-      "bytes": 9575,
-      "sha256": "4d7af3deb982bb9c32d88232e72a5efe6ed82d69c5c1f2ff0572756601a844ab"
+      "bytes": 9156,
+      "sha256": "f0ac692d917e791cdd71fe9556e2583a5b7afb8d732df7699b2efe61eb998d17"
     },
     {
       "path": "apps/web/components/landing/landing.module.css",
@@ -330,6 +335,11 @@
       "path": "apps/web/components/landing/product-menu.tsx",
       "bytes": 2141,
       "sha256": "3c8b4eac76cb0202abf00891dc3f38305424ed8f7b22b5e057c1e4ca383b8220"
+    },
+    {
+      "path": "apps/web/components/motion/LICENSE.beui",
+      "bytes": 1072,
+      "sha256": "9e27b491d5691a1bd95708e79de23beb2962f33fe6c1ee31ab639f43009a0b20"
     },
     {
       "path": "apps/web/components/motion/card.tsx",
@@ -383,8 +393,8 @@
     },
     {
       "path": "apps/web/components/research-report.tsx",
-      "bytes": 12659,
-      "sha256": "2433ced6e796fdecd1296145a0d1618408139937615ed1ec28dec6878e9073f5"
+      "bytes": 16431,
+      "sha256": "f64f9859c3880003e1bd8dfabce98b78948d7aa4fc39ff5107b5f6a5930c898b"
     },
     {
       "path": "apps/web/components/ui/geometric-background.tsx",
@@ -528,13 +538,13 @@
     },
     {
       "path": "apps/web/components/workspace/workspace-header.tsx",
-      "bytes": 4801,
-      "sha256": "4e3f7c2c8f998e759db868cfbb8210f8c59d4e2208940cd44de1fdb9198ce7d1"
+      "bytes": 4889,
+      "sha256": "c8532aa2d993bf8421a3d2f41dd3a7d0f3dbdf340def43137ff64e244fff061d"
     },
     {
       "path": "apps/web/components/workspace/workspace-shell.tsx",
-      "bytes": 2126,
-      "sha256": "452fb53918273b478edda3ee905f9faf7a6809f082f29c5874139cddbd97abc9"
+      "bytes": 2226,
+      "sha256": "49b0b1f21316fae74fbad79a4e15dfd7895e1e55a4ab0580b21a9e3c27712280"
     },
     {
       "path": "apps/web/lib/activity-chart.ts",
@@ -898,8 +908,8 @@
     },
     {
       "path": "docs/SUPADEMO_RECORDING_MAP.md",
-      "bytes": 7396,
-      "sha256": "96557c35a715150f84126677f46136531f50cea063f03d02bd311e4517e4268c"
+      "bytes": 2662,
+      "sha256": "55cfb8a4e529453f89359f9edfe24df98e7c351a67396fcf234dee1e013a4f54"
     },
     {
       "path": "docs/TESTNET_DEPLOY.md",
@@ -1548,17 +1558,16 @@
     }
   ],
   "verification": {
-    "captureCommit": "fe511d33eba7c8d06be294c0a4476f71fe452c95",
-    "sourceSetHash": "0e9005b6df3a11f1f13ede006bf4d49fb6d43c418f878ad51d9343a70f1204e5",
-    "allFourCleanChecksPassed": true,
-    "lockfileUnchanged": true,
-    "applicationSourceUnchanged": true,
-    "metadataOnlyChanges": [
-      "docs/DELIVERY_EVIDENCE.md",
-      "docs/VALIDATION_STATUS.md",
-      "docs/SUBMISSION_CHECKLIST.md",
-      "docs/HOSTING_VERCEL.md",
-      "deployments/recording-release-observation-2026-12-08.json"
-    ]
+    "baseCommit": "782cecafb9c0e8349c8550024c607b19c33bc06f",
+    "productionWebBuildPassed": true,
+    "focusedTests": {
+      "passed": 21,
+      "files": [
+        "test/frontend-recovery.test.ts",
+        "test/public-sample.test.ts"
+      ]
+    },
+    "dependenciesReusedFromEarlierLockedInstall": true,
+    "fullCleanInstallRerun": false
   }
 }
