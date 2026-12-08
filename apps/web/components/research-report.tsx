@@ -2,25 +2,12 @@
 
 import { useEffect, useId, useState } from 'react';
 import type { Citation, ResearchArtifact, ResearchFact } from '../../agent/src/research/contract';
+import { isResearchArtifactRenderSafe, verifyResearchArtifactIntegrity } from '../lib/research-artifact-integrity';
 import styles from '../app/brief/research.module.css';
 
 /** Presentation boundary only; the seller and machine buyer run the complete research validator. */
 export function asResearchArtifact(value: unknown): ResearchArtifact | null {
-  const a = value as ResearchArtifact;
-  const p = a?.payload;
-  if (a?.schemaVersion !== 'nvda-research-v1' || !/^[a-f0-9]{64}$/.test(a.artifactHash ?? '')
-    || a.artifactId !== `nvda-${a.artifactHash}` || !p || typeof p.title !== 'string'
-    || !p.reportingPeriod || !p.coverage || !p.generation || !p.tokenReference
-    || !['facts', 'sources', 'executiveSummary', 'bullCase', 'bearCase', 'risks', 'thesisChanges', 'limitations'].every(key => Array.isArray(p[key]))) return null;
-  return a;
-}
-
-function canonical(value: unknown): string {
-  if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
-  if (typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
-  if (value && typeof value === 'object') return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
-  throw new Error('Non-JSON report payload.');
+  return isResearchArtifactRenderSafe(value) ? value : null;
 }
 
 export function displayResearchNumber(value: number, unit: ResearchFact['unit']): string {
@@ -50,21 +37,25 @@ function tokenUrl(value: string): string | undefined {
 export default function ResearchReport({ artifact, sample = false, preview = false }: { artifact: ResearchArtifact; sample?: boolean; preview?: boolean }) {
   const prefix = useId().replace(/:/g, '');
   const [integrity, setIntegrity] = useState<'checking' | 'verified' | 'unavailable' | 'invalid'>('checking');
-  const p = artifact.payload;
   useEffect(() => {
     let active = true;
     setIntegrity('checking');
-    if (!globalThis.crypto?.subtle) { setIntegrity('unavailable'); return; }
     void (async () => {
       try {
-        const bytes = new TextEncoder().encode(canonical(artifact.payload));
-        const digest = await crypto.subtle.digest('SHA-256', bytes);
-        const hash = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
-        if (active) setIntegrity(hash === artifact.artifactHash ? 'verified' : 'invalid');
+        const valid = await verifyResearchArtifactIntegrity(artifact);
+        if (active) setIntegrity(valid ? 'verified' : (globalThis.crypto?.subtle ? 'invalid' : 'unavailable'));
       } catch { if (active) setIntegrity('invalid'); }
     })();
     return () => { active = false; };
   }, [artifact]);
+
+  // Keep the recovery controls usable when a saved or fetched value has a
+  // malformed nested shape. Hooks above still run on every render; no report
+  // field is dereferenced until this runtime boundary has passed.
+  if (!isResearchArtifactRenderSafe(artifact)) {
+    return <div className={styles.notice} role="alert">This saved research artifact has an unsupported format. Its content is withheld. Preserve your receipt and retrieve the original report from the service.</div>;
+  }
+  const p = artifact.payload;
 
   const sourceId = (id: string) => `${prefix}-source-${id}`;
   const factId = (id: string) => `${prefix}-fact-${id}`;
@@ -83,6 +74,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
   }
 
   if (integrity === 'invalid') return <div className={styles.notice} role="alert">This saved report does not match its artifact hash. Its content is withheld. Preserve your receipt and retrieve the original brief from the service.</div>;
+  if (integrity !== 'verified') return <div className={styles.notice} role="status">{integrity === 'checking' ? 'Verifying the saved report before displaying its contents…' : 'Browser integrity verification is unavailable. Preserve your receipt and retrieve the original brief from the service.'}</div>;
   const fullReport = <>
     <div className={styles.arguments}>
       {narrative('Bull case', p.bullCase, 'Arguments that support the business thesis; interpretation, not a forecast.')}

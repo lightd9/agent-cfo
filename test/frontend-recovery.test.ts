@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PENDING_PAYMENT_KEY, PURCHASES_KEY, clearPendingBriefPayment, readPendingBriefPayment, readBriefPurchases, recordBriefPurchase, retrieveBrief, reconcileBriefPayment, withBriefPaymentLock } from '../apps/web/lib/brief-recovery.ts';
+import { createHash } from 'node:crypto';
+import { PENDING_PAYMENT_KEY, PURCHASES_KEY, RECEIPT_BACKUP_MAX_BYTES, clearPendingBriefPayment, parseReceiptBackup, readPendingBriefPayment, readBriefPurchases, recordBriefPurchase, retrieveBrief, reconcileBriefPayment, withBriefPaymentLock } from '../apps/web/lib/brief-recovery.ts';
+import { canonicalResearchJson, isResearchArtifactRenderSafe } from '../apps/web/lib/research-artifact-integrity.ts';
 
 const txHash = `0x${'a'.repeat(64)}`;
 const brief = { payment: { txHash }, recoveryToken: 'private-receipt-key', brief: 'Paid brief' };
@@ -9,6 +11,10 @@ function storage() {
   return { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); }, removeItem: (key: string) => { values.delete(key); } };
 }
 function reply(body: unknown, status = 200) { return new Response(JSON.stringify(body), { status }); }
+function artifact(payload = { revision: 'nvda-test-revision', body: 'Source-checked sample' }) {
+  const artifactHash = createHash('sha256').update(canonicalResearchJson(payload)).digest('hex');
+  return { schemaVersion: 'nvda-research-v1', artifactId: `nvda-${artifactHash}`, artifactHash, payload };
+}
 
 test('paid receipt credentials and content survive a fresh browser session and retain multiple purchases', () => {
   const durable = storage();
@@ -59,6 +65,77 @@ test('paid retrieval sends its recovery credential only in the Authorization hea
   assert.equal(result.brief, 'Paid brief');
   await assert.rejects(retrieveBrief(txHash, 'wrong', async () => reply({ error: 'Unauthorized' }, 403)), /Unauthorized/);
   await assert.rejects(retrieveBrief(txHash, 'key', async () => reply({ ...brief, payment: { txHash: `0x${'b'.repeat(64)}` } })), /does not match/);
+});
+
+test('receipt backup parser accepts browser export metadata and ignores non-identity fields', () => {
+  const parsed = parseReceiptBackup(JSON.stringify({
+    version: 2, txHash: txHash.toUpperCase(), recoveryToken: 'private-receipt-key', receivedAt: new Date().toISOString(),
+    orderId: 'order-123', artifact: { schemaVersion: 'nvda-research-v1', artifactId: `nvda-${'c'.repeat(64)}`, artifactHash: 'c'.repeat(64), revision: 'nvda-q4-2026', payload: { report: 'ignored' }, sourceUrl: 'https://evil.example' },
+    report: { recoveryToken: 'attacker-value' },
+  }));
+  assert.equal(parsed.txHash, txHash);
+  assert.equal(parsed.recoveryToken, 'private-receipt-key');
+  assert.deepEqual(parsed.artifact, { schemaVersion: 'nvda-research-v1', artifactId: `nvda-${'c'.repeat(64)}`, artifactHash: 'c'.repeat(64), revision: 'nvda-q4-2026' });
+  assert.equal('api' in parsed, false);
+});
+
+test('receipt backup parser rejects malformed, oversized, machine-private, and mismatched artifact identity', () => {
+  assert.throws(() => parseReceiptBackup('{'), /valid JSON/);
+  assert.throws(() => parseReceiptBackup(JSON.stringify({ version: 2, txHash, recoveryToken: 'key', delivery: {} })), /Unsupported/);
+  assert.throws(() => parseReceiptBackup(JSON.stringify({ version: 2, txHash, recoveryToken: 'key', api: 'http://127.0.0.1:3001', brief: {} })), /Unsupported/);
+  assert.throws(() => parseReceiptBackup(JSON.stringify({ version: 2, txHash, recoveryToken: 'key', artifact: { schemaVersion: 'nvda-research-v1', artifactId: `nvda-${'d'.repeat(64)}`, artifactHash: 'e'.repeat(64), revision: 'v1' } })), /artifact identity/);
+  assert.throws(() => parseReceiptBackup('x'.repeat(RECEIPT_BACKUP_MAX_BYTES + 1)), /too large/);
+});
+
+test('receipt backup artifact expectation is checked before persistence', async () => {
+  const wrong = 'f'.repeat(64);
+  await assert.rejects(retrieveBrief(txHash, brief.recoveryToken, async () => reply({ ...brief, artifact: artifact({ revision: 'other' }) }), { artifactHash: wrong, revision: 'expected' }), /differs from the revision/);
+});
+
+test('receipt order expectation is checked even when no artifact metadata is present', async () => {
+  await assert.rejects(retrieveBrief(txHash, brief.recoveryToken, async () => reply({
+    ...brief, orderId: 'different-order', artifact: null,
+  }), { orderId: 'expected-order' }), /differs from the revision/);
+  await assert.rejects(retrieveBrief(txHash, brief.recoveryToken, async () => reply({
+    ...brief, artifact: null,
+  }), { orderId: 'expected-order' }), /differs from the revision/);
+});
+
+test('receipt order remains bound when artifact hash and revision also match', async () => {
+  const saved = artifact();
+  await assert.rejects(retrieveBrief(txHash, brief.recoveryToken, async () => reply({
+    ...brief, artifact: saved, orderId: 'different-order',
+  }), { artifactHash: saved.artifactHash, revision: saved.payload.revision, orderId: 'expected-order' }), /differs from the revision/);
+});
+
+test('render boundary rejects malformed nested research entries before JSX dereferences them', () => {
+  assert.equal(isResearchArtifactRenderSafe({
+    schemaVersion: 'nvda-research-v1', artifactId: `nvda-${'a'.repeat(64)}`, artifactHash: 'a'.repeat(64),
+    payload: { title: 'NVDA', executiveSummary: [null], facts: [], sources: [], bullCase: [], bearCase: [], risks: [], thesisChanges: [], limitations: [], reportingPeriod: {}, coverage: {}, generation: {}, tokenReference: {},
+    },
+  }), false);
+});
+
+test('same-metadata payload tampering is rejected before it can replace a saved paid report', async () => {
+  const durable = storage();
+  const originalArtifact = artifact();
+  const original = { ...brief, artifact: originalArtifact, orderId: 'original-order' };
+  recordBriefPurchase(durable, original);
+  const before = durable.getItem(PURCHASES_KEY);
+  const changedArtifact = { ...originalArtifact, payload: { ...originalArtifact.payload, body: 'Tampered report bytes' } };
+  await assert.rejects(retrieveBrief(txHash, brief.recoveryToken, async () => reply({
+    ...brief, artifact: changedArtifact, orderId: 'original-order',
+  }), { artifactHash: originalArtifact.artifactHash, revision: originalArtifact.payload.revision, orderId: 'original-order' }), /integrity check/);
+  assert.equal(durable.getItem(PURCHASES_KEY), before);
+  assert.equal(readBriefPurchases(durable)[0].brief.artifact.artifactHash, originalArtifact.artifactHash);
+});
+
+test('recovered purchase retains its receipt creation time when importing a backup', () => {
+  const durable = storage();
+  const originalReceiptTime = '2026-12-07T12:00:00.000Z';
+  const saved = recordBriefPurchase(durable, brief, { receivedAt: originalReceiptTime });
+  assert.equal(saved.receivedAt, originalReceiptTime);
+  assert.equal(readBriefPurchases(durable)[0].receivedAt, originalReceiptTime);
 });
 
 test('expired authorization recovery requires explicit unused proof and rejects ambiguous settlement', async () => {

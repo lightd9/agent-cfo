@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { readBriefPurchases, recordBriefPurchase, retrieveBrief, withBriefPaymentLock, type BriefPurchase } from '../lib/brief-recovery';
+import { useEffect, useState, type ChangeEvent } from 'react';
+import { parseReceiptBackup, readBriefPurchases, recordBriefPurchase, retrieveBrief, withBriefPaymentLock, RECEIPT_BACKUP_MAX_BYTES, type BriefArtifactExpectation, type BriefPurchase } from '../lib/brief-recovery';
 import ResearchReport, { asResearchArtifact, researchDate } from './research-report';
 import styles from '../app/brief/research.module.css';
 
@@ -37,6 +37,7 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     try {
       const history = readBriefPurchases(localStorage);
@@ -44,24 +45,54 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
       const requested = new URLSearchParams(window.location.search).get('txHash');
       setSelected(history.find(p => p.txHash.toLowerCase() === requested?.toLowerCase())?.txHash ?? history[0]?.txHash ?? '');
     } catch (cause) { setError(true); setMessage(cause instanceof Error ? cause.message : 'Receipt history unavailable.'); }
+    finally { setReady(true); }
   }, []);
   const purchase = purchases.find(p => p.txHash === selected);
   const artifact = asResearchArtifact(purchase?.brief.artifact);
   const payment = purchase?.brief.payment as { payer?: string; mode?: string } | undefined;
 
-  async function recover(hash: string, key: string) {
+  async function recover(hash: string, key: string, expected?: BriefArtifactExpectation) {
     setBusy(true); setError(false); setMessage('Retrieving your paid brief…');
     try {
-      const result = await retrieveBrief(hash.trim(), key.trim());
       const previous = purchases.find(item => item.txHash.toLowerCase() === hash.trim().toLowerCase());
       const original = asResearchArtifact(previous?.brief.artifact);
+      const expectedHash = expected?.artifactHash ?? original?.artifactHash;
+      const expectedRevision = expected?.revision ?? original?.payload.revision;
+      if (expected?.artifactHash && original && original.artifactHash.toLowerCase() !== expected.artifactHash.toLowerCase()) {
+        throw new Error('This receipt backup belongs to a different report revision. Nothing was saved.');
+      }
+      const result = await retrieveBrief(hash.trim(), key.trim(), fetch, {
+        ...(expectedHash ? { artifactHash: expectedHash } : {}),
+        ...(expectedRevision ? { revision: expectedRevision } : {}),
+        ...(expected?.orderId ? { orderId: expected.orderId } : {}),
+      });
       if (original && asResearchArtifact(result.artifact)?.artifactHash !== original.artifactHash) throw new Error('The retrieved artifact differs from your purchased revision. Your original browser copy and receipt were preserved.');
-      const saved = await withBriefPaymentLock(async () => recordBriefPurchase(localStorage, result));
+      const saved = await withBriefPaymentLock(async () => recordBriefPurchase(localStorage, result, expected?.receivedAt ? { receivedAt: expected.receivedAt } : {}));
       setPurchases(readBriefPurchases(localStorage)); setSelected(saved.txHash);
       setToken(''); setTxHash('');
       setMessage('Paid brief retrieved and saved with your receipt in this browser.');
     } catch (cause) { setError(true); setMessage(cause instanceof Error ? cause.message : 'Recovery failed. Keep your recovery key and retry.'); }
     finally { setBusy(false); }
+  }
+  async function importReceipt(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > RECEIPT_BACKUP_MAX_BYTES) {
+      setError(true); setMessage('Receipt backup is too large. Choose the JSON file downloaded from this browser.');
+      return;
+    }
+    setBusy(true); setError(false); setMessage('Reading your receipt backup…');
+    try {
+      const receipt = parseReceiptBackup(await file.text());
+      await recover(receipt.txHash, receipt.recoveryToken, {
+        ...(receipt.artifact ? { artifactHash: receipt.artifact.artifactHash, revision: receipt.artifact.revision } : {}),
+        ...(receipt.orderId ? { orderId: receipt.orderId } : {}),
+        ...(receipt.receivedAt ? { receivedAt: receipt.receivedAt } : {}),
+      });
+    } catch (cause) {
+      setBusy(false); setError(true); setMessage(cause instanceof Error ? cause.message : 'Receipt backup could not be imported.');
+    }
   }
   function downloadReceipt() {
     if (!purchase) return;
@@ -89,11 +120,11 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
         {artifact ? <><div><dt>Report revision</dt><dd>{artifact.payload.revision}</dd></div><div><dt>Artifact SHA-256</dt><dd className={styles.hash}>{artifact.artifactHash}</dd></div><div><dt>Order</dt><dd className={styles.hash}>{String(purchase.brief.orderId ?? 'Not stated')}</dd></div></> : <div><dt>Original product</dt><dd>Legacy template; no research hash</dd></div>}
       </dl>
       <p><a href={`https://sepolia.basescan.org/tx/${purchase.txHash}`} target="_blank" rel="noreferrer">View settlement transaction</a></p>
-      <div className={styles.receiptActions}><button className="inline-button" disabled={busy} onClick={() => void recover(purchase.txHash, purchase.recoveryToken)}>Retrieve this brief from service</button>{receiptOnly && <a className="button" href={`/brief/read?txHash=${encodeURIComponent(purchase.txHash)}`}>Read this purchased revision</a>}</div>
+      <div className={styles.receiptActions}><button className="inline-button" disabled={busy || !ready} onClick={() => void recover(purchase.txHash, purchase.recoveryToken)}>Retrieve this brief from service</button>{receiptOnly && <a className="button" href={`/brief/read?txHash=${encodeURIComponent(purchase.txHash)}`}>Read this purchased revision</a>}</div>
       <details><summary>Keep a recovery backup</summary><p>Your receipt and brief stay in this browser after closing the tab. Download a backup before clearing browser data. The recovery key grants access to this paid brief; keep the file private.</p><button className="button" onClick={downloadReceipt}>Download receipt backup</button></details>
       </article>
     </> : <p>No saved purchase in this browser. Recover an existing receipt below, or return to checkout to retry a pending payment.</p>}
-    <details className="panel"><summary>Recover using a receipt backup</summary><form className="brief-recovery-form" onSubmit={event => { event.preventDefault(); void recover(txHash, token); }}><label>Settlement transaction hash<input className="recovery-input" autoComplete="off" value={txHash} onChange={event => setTxHash(event.target.value)} required /></label><label>Recovery key<input className="recovery-input" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} required /></label><button className="button button-primary" disabled={busy}>{busy ? 'Retrieving…' : 'Retrieve paid brief'}</button></form></details>
+    <details className="panel"><summary>Recover using a receipt backup</summary><div className="brief-recovery-form"><label>Receipt backup JSON<input className="recovery-input" type="file" accept="application/json,.json" onChange={event => void importReceipt(event)} disabled={busy || !ready} /><span className={styles.muted}>Choose the private JSON downloaded from this browser (maximum 64 KiB). The file is used only to retrieve this paid receipt; its report content and any URLs are ignored.</span></label><p className={styles.muted}>No file? You can still enter the settlement hash and recovery key manually.</p><form onSubmit={event => { event.preventDefault(); void recover(txHash, token); }}><label>Settlement transaction hash<input className="recovery-input" autoComplete="off" value={txHash} onChange={event => setTxHash(event.target.value)} required /></label><label>Recovery key<input className="recovery-input" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} required /></label><button className="button button-primary" disabled={busy || !ready}>{busy ? 'Retrieving…' : 'Retrieve paid brief'}</button></form></div></details>
     {message && <p role={error ? 'alert' : 'status'} className={error ? 'checkout-message checkout-error' : 'checkout-message'}>{message}</p>}
   </>;
 }

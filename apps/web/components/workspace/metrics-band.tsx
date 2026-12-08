@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { useTreasury, usd } from "./treasury-provider";
+import { useTreasury, usd, EXPLORER } from "./treasury-provider";
 
 function MetricSymbol({
   kind,
@@ -220,7 +220,10 @@ function MetricSymbol({
   );
 }
 export default function MetricsBand() {
-  const { pos, connectionError, ltv, maxLtvPct } = useTreasury();
+  const { pos, health, connectionError, ltv, maxLtvPct } = useTreasury();
+  const dailyInterest = pos ? pos.debtUsdc * pos.borrowApyPct / 100 / 365 : null;
+  const hub = health?.testLendingHub;
+  const borrower = health?.treasuryAddress ?? health?.agentWallet;
 
   return (
     <section className="metrics-grid" aria-label="Key treasury metrics">
@@ -249,15 +252,21 @@ export default function MetricsBand() {
       <article className="metric-card">
         <h2 className="metric-head">
           <MetricSymbol kind="debt" />
-          <span>Outstanding debt</span>
+          <span>Agent treasury debt</span>
         </h2>
         <div className="metric-value">{pos ? usd(pos.debtUsdc) : "—"}</div>
         <div className="metric-foot">
           <span>
             {pos?.borrowApyPct ?? "—"}% demo APR ·{" "}
-            {usd(pos?.interestPerDayUsdc)}/day
+            {dailyInterest !== null && dailyInterest > 0 && dailyInterest < 0.01 ? "<$0.01" : usd(dailyInterest)}/day estimated
           </span>
-          <span>Test USDC</span>
+          <span>{pos?.dataSource === "onchain" ? "Onchain test-USDC loan + interest" : pos?.dataSource === "simulation" ? "Simulated test-USDC loan" : "Loan source awaiting verification"}</span>
+          <details><summary>Borrower and lender</summary>
+            <p>The seller agent treasury borrows test USDC against deposited tNVDAc collateral. This balance is owed to the project-built TestLendingHub on Base Sepolia.</p>
+            {borrower && /^0x[0-9a-fA-F]{40}$/.test(borrower) && <p><a href={`${EXPLORER}/address/${borrower}`} target="_blank" rel="noreferrer">Borrower: agent treasury vault ↗</a></p>}
+            {hub && /^0x[0-9a-fA-F]{40}$/.test(hub) && <p><a href={`${EXPLORER}/address/${hub}`} target="_blank" rel="noreferrer">Lender: TestLendingHub ↗</a></p>}
+            <p>Test assets only. This is not a customer loan or an Aave position.</p>
+          </details>
         </div>
       </article>
       <article className="metric-card metric-risk">

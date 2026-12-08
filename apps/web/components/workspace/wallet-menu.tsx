@@ -13,10 +13,14 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import {
   connectBrowserWallet,
+  forgetWalletAccount,
+  readRememberedWalletAccount,
+  rememberWalletAccount,
   selectedWalletAccount,
   type BrowserWalletProvider,
 } from "../../lib/wallet-connection";
 import { EXPLORER, shortAddr } from "./treasury-provider";
+import styles from "./compact-navigation.module.css";
 
 function browserProvider() {
   return (window as unknown as { ethereum?: BrowserWalletProvider }).ethereum;
@@ -50,6 +54,7 @@ export default function WalletMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [account, setAccount] = useState<string | null>(null);
+  const [rememberedAccount, setRememberedAccount] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -72,6 +77,32 @@ export default function WalletMenu({
   const headingId = `${popupId}-heading`;
   const noteId = `${popupId}-note`;
   const validExecutionWallet = selectedWalletAccount([executionWallet]);
+
+  useEffect(() => {
+    try {
+      setRememberedAccount(readRememberedWalletAccount(window.localStorage));
+    } catch {
+      setRememberedAccount(null);
+    }
+  }, []);
+
+  const saveAccount = useCallback((value: string) => {
+    try {
+      if (rememberWalletAccount(window.localStorage, value))
+        setRememberedAccount(value);
+    } catch {
+      // Storage access can be disabled; the current provider state still works.
+    }
+  }, []);
+
+  const clearRememberedAccount = useCallback(() => {
+    try {
+      forgetWalletAccount(window.localStorage);
+      setRememberedAccount(null);
+    } catch {
+      setError("This browser could not clear the saved wallet address.");
+    }
+  }, []);
 
   const close = useCallback((restoreFocus = true) => {
     setOpen(false);
@@ -97,6 +128,7 @@ export default function WalletMenu({
         accountVersion.current++;
         const selected = selectedWalletAccount(accounts);
         setAccount(selected);
+        if (selected) saveAccount(selected);
         setError(
           Array.isArray(accounts) && accounts.length && !selected
             ? "Your wallet returned an invalid EVM account. Select an account and reconnect."
@@ -130,15 +162,18 @@ export default function WalletMenu({
             active.current &&
             providerRef.current === valid &&
             accountVersion.current === version
-          )
-            setAccount(selectedWalletAccount(accounts));
+          ) {
+            const selected = selectedWalletAccount(accounts);
+            setAccount(selected);
+            if (selected) saveAccount(selected);
+          }
         })
         .catch(() => {
           /* Only explicit Connect reports permission errors. */
         });
       return valid;
     },
-    [],
+    [saveAccount],
   );
 
   useEffect(() => {
@@ -156,7 +191,7 @@ export default function WalletMenu({
       providerRef.current = undefined;
       window.removeEventListener("ethereum#initialized", attach);
     };
-  }, [bindProvider]);
+  }, [bindProvider, saveAccount]);
 
   useEffect(() => {
     setOpen(false);
@@ -251,8 +286,10 @@ export default function WalletMenu({
     const version = ++accountVersion.current;
     try {
       const connected = await connectBrowserWallet(provider);
-      if (active.current && version === accountVersion.current)
+      if (active.current && version === accountVersion.current) {
         setAccount(connected);
+        saveAccount(connected);
+      }
     } catch (cause) {
       if (active.current && version === accountVersion.current)
         setError(
@@ -269,7 +306,7 @@ export default function WalletMenu({
   return (
     <div
       ref={rootRef}
-      className="wallet-menu"
+      className={`wallet-menu ${styles.wallet}`}
       data-open={open ? "true" : "false"}
     >
       <div className="wallet-row">
@@ -288,15 +325,29 @@ export default function WalletMenu({
         </span>
         <button
           ref={triggerRef}
-          className="wallet-menu-trigger"
+          className={`wallet-menu-trigger ${styles.trigger}`}
           type="button"
           aria-label={open ? "Close wallet menu" : "Open wallet menu"}
           aria-expanded={open}
           aria-controls={popupId}
           aria-haspopup="dialog"
+          title={
+            open
+              ? "Close wallet menu"
+              : account
+                ? "View connected wallet"
+                : rememberedAccount
+                  ? "Reconnect last used wallet"
+                  : "Connect wallet or view account"
+          }
           onClick={() => (open ? close() : setOpen(true))}
         >
+          <span className={styles.compactWalletIcon}>
+            <WalletIcon />
+            {account && <i className={styles.connectedDot} />}
+          </span>
           <svg
+            className={styles.desktopWalletIcon}
             width="16"
             height="20"
             viewBox="0 0 16 20"
@@ -323,7 +374,7 @@ export default function WalletMenu({
               visibility: popupPosition ? "visible" : "hidden",
             }}
             id={popupId}
-            className="wallet-popover"
+            className={`wallet-popover ${styles.popup}`}
             role="dialog"
             aria-labelledby={headingId}
             aria-describedby={noteId}
@@ -335,7 +386,7 @@ export default function WalletMenu({
               </h2>
               <button
                 ref={closeRef}
-                className="wallet-popover-close"
+                className={`wallet-popover-close ${styles.closeButton}`}
                 type="button"
                 aria-label="Close wallet menu"
                 onClick={() => close()}
@@ -361,17 +412,39 @@ export default function WalletMenu({
               ref={connectRef}
               className="wallet-menu-item"
               type="button"
-              disabled={connecting}
+              disabled={connecting || !!account}
               onClick={() => void connect()}
             >
               <WalletIcon />
-              {connecting ? "Connecting…" : "Connect wallet"}
+              {connecting
+                ? "Connecting…"
+                : account
+                  ? "Browser wallet connected"
+                  : rememberedAccount
+                    ? "Reconnect last used wallet"
+                    : "Connect wallet"}
             </button>
             {account && (
               <p className="wallet-menu-address">
                 <span>Browser wallet</span>
                 <code>{account}</code>
               </p>
+            )}
+            {!account && rememberedAccount && (
+              <div className={styles.rememberedWallet}>
+                <p className="wallet-menu-address">
+                  <strong>Last used browser wallet</strong>
+                  <code>{rememberedAccount}</code>
+                  <small>This address is saved on this device; the wallet is not connected.</small>
+                </p>
+                <button
+                  type="button"
+                  className={styles.forgetWallet}
+                  onClick={clearRememberedAccount}
+                >
+                  Forget saved address
+                </button>
+              </div>
             )}
             {error && (
               <p className="wallet-menu-error" role="alert">

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { workspaceRoutes } from "./routes";
 import EnvironmentNotice, { TestnetNotice, WeekendNavNotice } from "./environment-notice";
+import styles from "./workspace-header.module.css";
 
 export default function WorkspaceHeader() {
   const {
@@ -21,35 +22,52 @@ export default function WorkspaceHeader() {
     workspaceRoutes.find((item) => item.href === pathname) ??
     workspaceRoutes[0];
   const heading = useRef<HTMLHeadingElement>(null);
+  const syncLabel = connectionError
+    ? "Sync unavailable"
+    : pos?.dataSource === "onchain"
+      ? "Synced with Base Sepolia"
+      : pos?.dataSource === "simulation"
+        ? "Simulation data"
+        : "Connecting";
+  const compactSyncLabel = connectionError
+    ? "Offline"
+    : pos?.dataSource === "onchain"
+      ? "Synced"
+      : pos?.dataSource === "simulation"
+        ? "Preview"
+        : "Connecting";
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [pathname]);
 
   return (
     <>
-      <div className="workspace-topbar">
-        <div className="workspace-toolbar">
-          <span className="workspace-breadcrumb">AGENT CFO / WORKSPACE</span>
-          <div className="workspace-notices">
+      <div className={`workspace-topbar ${styles.topbar}`}>
+        <div className={`workspace-toolbar ${styles.toolbar}`}>
+          <span className={`workspace-breadcrumb ${styles.breadcrumb}`}>
+            AGENT CFO / WORKSPACE
+          </span>
+          <div className={`workspace-notices ${styles.notices}`}>
             <TestnetNotice />
             <WeekendNavNotice />
           </div>
-          <div className="top-status">
+          <div className={`top-status ${styles.status}`}>
             <div className="sync-meta">
-              <span className="sync-label">
+              <span
+                className={`sync-label ${styles.syncLabel}`}
+                role="status"
+                aria-label={syncLabel}
+              >
                 <span
                   className={`status-dot ${!connectionError && pos?.dataSource === "onchain" ? "green" : "amber"}`}
                   aria-hidden="true"
                 />
-                {connectionError
-                  ? "Sync unavailable"
-                  : pos?.dataSource === "onchain"
-                    ? "Synced with Base Sepolia"
-                    : pos?.dataSource === "simulation"
-                      ? "Simulation data"
-                      : "Connecting"}
+                <span className={styles.fullSyncLabel}>{syncLabel}</span>
+                <span className={styles.compactSyncLabel} aria-hidden="true">
+                  {compactSyncLabel}
+                </span>
               </span>
-              <small>
+              <small className={styles.timestamp}>
                 {connectionError
                   ? "Refresh treasury data to retry."
                   : lastSynced
@@ -58,8 +76,10 @@ export default function WorkspaceHeader() {
               </small>
             </div>
             <button
-              className="sync-refresh button-primary"
+              className={`sync-refresh button-primary ${styles.refresh}`}
               onClick={() => void refresh()}
+              aria-label="Refresh treasury data"
+              title="Refresh treasury data"
             >
               <svg
                 width="18"
@@ -83,7 +103,7 @@ export default function WorkspaceHeader() {
                   strokeLinecap="round"
                 />
               </svg>
-              Refresh data
+              <span className={styles.refreshLabel}>Refresh data</span>
             </button>
           </div>
         </div>

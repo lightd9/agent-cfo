@@ -1,0 +1,179 @@
+.compactWalletIcon {
+  display: none;
+}
+
+.popup {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+}
+
+.rememberedWallet {
+  margin: 8px 0 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--color-subtle);
+}
+
+.rememberedWallet .forgetWallet {
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rememberedWallet .forgetWallet:hover {
+  background: transparent;
+  color: var(--color-text);
+}
+
+@media (max-width: 760px) {
+  .sidebar:global(.sidebar) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 10px;
+    overflow: visible;
+  }
+
+  .sidebar > :global(.side-nav) {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(5, minmax(44px, 1fr));
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sidebar :global(.side-nav-highlight) {
+    display: none;
+  }
+
+  .sidebar :global(.side-nav) > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+    color: #66717e;
+  }
+
+  .sidebar :global(.side-nav) > a:hover {
+    background: #f4f6f8;
+    color: #303b4a;
+  }
+
+  .sidebar :global(.side-nav) > a[aria-current="page"],
+  .sidebar :global(.side-nav) > a[aria-current="page"]:hover {
+    background: #eef2ff;
+    color: #3167cf;
+    box-shadow: inset 0 0 0 1px #e4eaff;
+  }
+
+  .sidebar :global(.side-nav) > a:focus-visible,
+  .wallet .trigger:focus-visible {
+    outline: 2px solid #3567df;
+    outline-offset: 2px;
+  }
+
+  .sidebar :global(.side-nav .nav-icon) {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .routeLabel {
+    display: none;
+  }
+
+  .sidebar:global(.sidebar) > .wallet {
+    display: block;
+    flex: 0 0 44px;
+    width: 44px;
+    margin: 0;
+  }
+
+  .wallet :global(.wallet-row) {
+    display: block;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+  }
+
+  .wallet :global(.wallet-row > .avatar),
+  .wallet :global(.wallet-copy),
+  .desktopWalletIcon {
+    display: none;
+  }
+
+  .sidebar .wallet .trigger {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid #e4e8ed;
+    border-radius: 11px;
+    background: #fff;
+    color: #3b4654;
+  }
+
+  .sidebar .wallet .trigger:hover,
+  .sidebar .wallet .trigger[aria-expanded="true"] {
+    border-color: #ccd7ed;
+    background: #eef2ff;
+    color: #3167cf;
+  }
+
+  .compactWalletIcon {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .compactWalletIcon > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .connectedDot {
+    position: absolute;
+    top: -3px;
+    right: -4px;
+    width: 7px;
+    height: 7px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #2e8a59;
+  }
+
+  .popup .closeButton {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .sidebar:global(.sidebar) {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .sidebar > :global(.side-nav) {
+    gap: 2px;
+  }
+}

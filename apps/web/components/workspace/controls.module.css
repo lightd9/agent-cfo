@@ -1,0 +1,382 @@
+.summaryTotals > div,
+.mandateCards > div {
+  background: var(--color-subtle);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 #ffffffa6;
+}
+
+.summaryTotals > div {
+  padding: 22px 24px;
+  border-radius: 16px;
+}
+
+.mandateCards > div {
+  padding: 22px;
+}
+
+.filterToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--color-border);
+}
+
+.filterSummary {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.filterSummary strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.filterSummary > span {
+  overflow-wrap: anywhere;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.filterActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterButton,
+.applyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 1px solid var(--color-text);
+  border-radius: 12px;
+  background: var(--color-text);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.filterButton:hover,
+.applyButton:hover {
+  border-color: #30343d;
+  background: #30343d;
+  box-shadow: 0 3px 8px #171b2414;
+}
+
+.filterButton.filterButton:hover,
+.filterButton.filterButton[aria-expanded="true"] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: #fff;
+}
+
+.filterCount {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 6px;
+  background: #ffffff26;
+  font-size: 11px;
+}
+
+.chevron {
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.chevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.clearButton {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.clearButton:hover {
+  background: var(--color-subtle);
+  color: var(--color-text);
+}
+
+.filterPopover,
+.contractPopover {
+  width: min(420px, calc(100vw - 24px));
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.5;
+  overscroll-behavior: contain;
+}
+
+.popoverHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px 17px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.popoverHeader h3 {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+.popoverEyebrow {
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+
+.closeButton {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-subtle);
+  color: var(--color-muted);
+}
+
+.closeButton:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.filterFields {
+  display: grid;
+  gap: 20px;
+  padding: 20px 22px;
+}
+
+.filterFields label {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.filterFields input,
+.filterFields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #c9ced5;
+  border-radius: 10px;
+  background: var(--color-subtle);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.filterFields input::placeholder {
+  color: var(--color-muted);
+}
+
+.dateFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dateFields legend {
+  margin-bottom: 9px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.dateFields label {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.filterHint {
+  margin: -4px 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.popoverFooter {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 22px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-subtle);
+}
+
+.contractDropdown {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.contractButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 550;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.contractButton:hover {
+  border-color: #c9ced5;
+  background: var(--color-subtle);
+}
+
+.contractButton > span {
+  flex: 1;
+}
+
+.contractButton > svg:first-child {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+.contractPopover {
+  width: min(500px, calc(100vw - 24px));
+}
+
+.contractList {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 5px 22px;
+}
+
+.contractList > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.contractList > div:last-child {
+  border-bottom: 0;
+}
+
+.contractList > div > span:first-child {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.contractList a {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.dataSourceNote {
+  margin: 0;
+  padding: 16px 22px 20px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-subtle);
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 560px) {
+  .filterToolbar {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .filterActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .summaryTotals > div,
+  .mandateCards > div {
+    padding: 18px;
+  }
+
+  .contractList > div {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .filterFields input,
+  .filterFields select {
+    font-size: 16px;
+  }
+
+  .popoverHeader,
+  .filterFields,
+  .popoverFooter {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .filterButton,
+  .applyButton,
+  .contractButton {
+    transition: none;
+  }
+}

@@ -48,3 +48,10 @@ The clone started clean; the lockfile remained unchanged. Git status after build
 The complete earlier evidence document is preserved byte-for-byte at the beginning of this document (3826 bytes; SHA-256 `a37de120167407783838f3f38f71a7da383cac65e01cdfc838f7890cb6905f8b`). The original working checkout remains unstaged and intact. No runtime identities, model/provider credentials, signed buyer requests, recovery capabilities, accounting databases or build output are included in the curated tree. Both public evidence copies match their retained purchase-proof and memo bytes.
 
 The final source hash covers the runnable source, complete documentation, public historical purchase proof, consumed monitoring memo and release observation. The generated manifest and this cumulative evidence remain outside their own hashed input set. Publishing this tree does not itself deploy it; API and frontend deployment commits retain their separate evidence. A private repository publication does not establish second-person access or authorize a visibility change, public post or submission.
+
+
+## 8 December recording release: verification in progress
+
+The current source capture is `fe511d33eba7c8d06be294c0a4476f71fe452c95`, source-set SHA-256 `0e9005b6df3a11f1f13ede006bf4d49fb6d43c418f878ad51d9343a70f1204e5`, with 298 source files. The fresh production/browser run passed 30/30 cases, source verification passed for 244 files, and 17 focused receipt/RPC plus three native-toolchain cases passed. The latest research-purchase integration timed out in its final server import; no complete rerun pass is claimed.
+
+A separate clean clone is running locked installation, source verification, full build and web smoke. Those four commands are not yet claimed passed for this capture. This interim source publication is made for the user-requested recording release, with all runtime secrets and private accounting data excluded. The earlier checkpoints above keep their exact historical scope. The recording map is `docs/SUPADEMO_RECORDING_MAP.md`.

@@ -19,7 +19,7 @@ const routes = [
   ],
   ["/overview", "Treasury overview", "Holdings &amp; reserve"],
   ["/credit", "Credit & risk", "Credit line"],
-  ["/earnings", "Earnings & allocations", "Brief revenue &amp; allocations"],
+  ["/earnings", "Earnings & allocations", "Brief revenue"],
   ["/activity", "Activity", "Activity history"],
   [
     "/mandate",

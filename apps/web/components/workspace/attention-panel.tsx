@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Card } from "../motion/card";
 import { useTreasury, usd } from "./treasury-provider";
 
 export default function AttentionPanel() {
@@ -7,8 +8,9 @@ export default function AttentionPanel() {
     useTreasury();
 
   return (
-    <section
+    <Card
       className="panel overview-attention"
+      role="region"
       aria-labelledby="attention-heading"
     >
       <div className="section-heading">
@@ -47,6 +49,6 @@ export default function AttentionPanel() {
           Refresh data
         </button>
       </div>
-    </section>
+    </Card>
   );
 }

@@ -20,19 +20,19 @@ test('de-risk approval shows the stricter owner target, freezes its maximum and 
   await expect(confirm).toBeEnabled();
 
   api.position.debtUsdc = 25.010001;
-  await page.getByRole('button', { name: 'Refresh data', exact: true }).click();
+  await page.getByRole('button', { name: 'Refresh treasury data', exact: true }).click();
   await expect(review).toContainText('Required repayment exceeds the reviewed maximum');
   await expect(confirm).toBeDisabled();
   await expect(review).toContainText('Repayment: up to $15.01 test USDC');
 
   api.position.debtUsdc = 25.00004;
   api.position.maxAgentLtvBps = 2000;
-  await page.getByRole('button', { name: 'Refresh data', exact: true }).click();
+  await page.getByRole('button', { name: 'Refresh treasury data', exact: true }).click();
   await expect(review).toContainText('The owner de-risk target changed');
   await expect(confirm).toBeDisabled();
 
   api.position.maxAgentLtvBps = 1000;
-  await page.getByRole('button', { name: 'Refresh data', exact: true }).click();
+  await page.getByRole('button', { name: 'Refresh treasury data', exact: true }).click();
   await expect(confirm).toBeEnabled();
   await confirm.click();
   await expect.poll(() => submitted).toEqual({ targetLtvBps: 1000, maxRepaymentUsdc: 15.01 });

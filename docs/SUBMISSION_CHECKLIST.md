@@ -30,7 +30,7 @@ This records the completed hosted **reviewed-reference demo** separately from th
 - [x] Curated clean clone `0f08f4c3bbeab78310c64eb18a91c038f55d57de` passed locked install, release-source check, full build and web smoke. Later RPC capture `c747646e34c3c21a2b00472166928b7481636aa2` has 14 focused tests/typecheck/review and actual Railway clean install/backend build; full checks were not rerun for this delta. [Exact hashes/times](CLEAN_RELEASE_EVIDENCE.md).
 - [x] Capture/package final documentation/evidence bytes with complete source and no private artifacts; final capture `4323a9c7e89d574e5395078bb5f7c328c0017608` and published source commit `55938d18c92865080f0db068a9145825f6eb0090` are documented in [clean-release evidence](CLEAN_RELEASE_EVIDENCE.md). Earlier full-build results remain tied to their original capture; the final capture also passed all four clean checks.
 - [x] Actual hosted sample, synced treasury and reader/receipt recovery forms visually inspected near 500px width; dated report/five facts/citations readable and wallet controls disabled as intended.
-- [ ] End-to-end paid-browser reader recovery with the private capability verified. The empty-browser form inspection does not establish this gate.
+- [x] Existing paid-browser reader recovery with the private capability verified in real Chromium on 8 December: same report/hash after tab closure and repeat authorized retrieval, zero API mutation requests. [Evidence](../deployments/hosted-browser-recovery-2026-12-08.json). This covers the deployed reader; local import changes and real wallet signing remain separate.
 - [ ] Second-person quickstart/source access verified. Source is currently in **private** `lightd9/agent-cfo`, branch `codex/product-delivery-2026-12-07`, [draft PR #1](https://github.com/lightd9/agent-cfo/pull/1); public visibility has not been authorized.
 - [ ] Real browser-wallet signing verified before enabling browser checkout. Until then the public purchase button stays disabled; machine purchase/recovery is primary.
 
@@ -38,7 +38,7 @@ Selected hosting guides: [Railway](HOSTING_RAILWAY.md), [Vercel](HOSTING_VERCEL.
 
 ## Recording and submission
 
-- [ ] Record [the three-minute take](DEMO_SCRIPT.md): existing buyer task/terms/payment → actual report/citations → consumed hash/memo → automated receipts → recover SAME order. No additional purchase for the recording.
+- [ ] Record [the screen-by-screen Supademo take](SUPADEMO_RECORDING_MAP.md), with [the three-minute script](DEMO_SCRIPT.md): existing buyer task/terms/payment → actual report/citations → consumed hash/memo → automated receipts → recover SAME order. No additional purchase for the recording.
 - [ ] Display original provenance/dates, testnet boundary and current observed worker/position values; label cuts, earlier footage and restored-state evidence accurately.
 - [ ] Inspect/hide private receipts/capabilities, signed requests, env files, databases, keys and operator controls before recording.
 - [x] Official [Quest](https://www.base.org/stocksmaxxing) and [rules](https://www.base.org/stocksmaxxing/rules) rechecked at 21:02 UTC on 7 December: deadline **12 December 2026, 23:59 UTC** (13 December, 00:59 Africa/Lagos); Agentic Stock Finance covers agent research/earning/trading; public X video tagging `@buildonbase` plus official form required. Testnet is not judged less favorably; no purchase/payment required. Automated submissions are void, so the user must submit.

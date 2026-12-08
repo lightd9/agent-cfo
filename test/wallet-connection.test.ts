@@ -2,6 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   connectBrowserWallet,
+  forgetWalletAccount,
+  readRememberedWalletAccount,
+  rememberWalletAccount,
   selectedWalletAccount,
 } from "../apps/web/lib/wallet-connection.ts";
 
@@ -62,4 +65,53 @@ test("wallet connection exposes recoverable missing-provider, declined, pending 
       expected,
     );
   }
+});
+
+test("remembered wallet storage keeps only a validated public address and clears it on request", () => {
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+    removeItem: (key: string) => { values.delete(key); },
+  };
+
+  assert.equal(readRememberedWalletAccount(storage), null);
+  assert.equal(rememberWalletAccount(storage, account), true);
+  assert.equal(readRememberedWalletAccount(storage), account);
+  assert.deepEqual([...values.values()], [account]);
+  assert.equal([...values.keys()].length, 1);
+
+  for (const secretLike of [
+    "private-key-material",
+    "signature: 0x" + "a".repeat(130),
+    "seed phrase words that must never be stored",
+    "0x" + "0".repeat(40),
+    "0x1234",
+  ]) {
+    assert.equal(rememberWalletAccount(storage, secretLike), false);
+    assert.equal(readRememberedWalletAccount(storage), account);
+    assert.deepEqual([...values.values()], [account]);
+  }
+
+  forgetWalletAccount(storage);
+  assert.equal(readRememberedWalletAccount(storage), null);
+  assert.equal(values.size, 0);
+});
+
+test("remembered wallet storage ignores invalid remembered values and unavailable storage", () => {
+  const invalidStorage = {
+    getItem: () => "private-key-material",
+    setItem: () => {},
+    removeItem: () => {},
+  };
+  assert.equal(readRememberedWalletAccount(invalidStorage), null);
+
+  const unavailableStorage = {
+    getItem: () => { throw new Error("storage disabled"); },
+    setItem: () => { throw new Error("storage disabled"); },
+    removeItem: () => { throw new Error("storage disabled"); },
+  };
+  assert.equal(readRememberedWalletAccount(unavailableStorage), null);
+  assert.equal(rememberWalletAccount(unavailableStorage, account), false);
+  assert.doesNotThrow(() => forgetWalletAccount(unavailableStorage));
 });

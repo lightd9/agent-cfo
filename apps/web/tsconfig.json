@@ -1,5 +1,11 @@
 {
   "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
     "lib": [
       "dom",
       "dom.iterable",
@@ -32,11 +38,6 @@
     "components/**/*.tsx",
     "lib/**/*.ts",
     ".next/types/**/*.ts",
-    ".next-landing-final/types/**/*.ts",
-    ".next-workspace-clean/types/**/*.ts",
-    ".next-workspace-depth/types/**/*.ts",
-    ".next-workspace-toolbar/types/**/*.ts",
-    ".next-desktop-account/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [

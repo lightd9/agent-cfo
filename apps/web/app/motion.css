@@ -1,0 +1,17 @@
+/* beUI source components only; the existing application keeps its own reset. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css" source(none);
+@import "../components/motion/theme.css";
+@source "../components/motion";
+
+:root {
+  --background: #fff;
+  --foreground: #171b24;
+  --card: #f3f4f6;
+  --muted: #f3f4f6;
+  --muted-foreground: #616875;
+  --border: #e6e9ee;
+  --popover: #fff;
+  --primary: #0061cd;
+  --primary-foreground: #fff;
+}

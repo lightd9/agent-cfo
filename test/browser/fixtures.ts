@@ -66,6 +66,7 @@ export type MockApi = {
   paidSubmissions: number;
   reconcile: 'unpaid' | 'unresolved' | 'delivered';
   receiptAuthorizations: string[];
+  retrievalBrief?: Record<string, any>;
   ledger: Array<Record<string, any>>;
   supply?: (route: Route) => Promise<void>;
 };
@@ -108,7 +109,7 @@ export async function mockApi(context: BrowserContext): Promise<MockApi> {
     }
     if (path === '/api/brief' && request.method() === 'GET') {
       api.receiptAuthorizations.push(headers.authorization ?? '');
-      return headers.authorization === `Bearer ${RECOVERY_TOKEN}` ? reply(PAID_BRIEF) : reply({ error: 'Receipt key required.' }, 404);
+      return headers.authorization === `Bearer ${RECOVERY_TOKEN}` ? reply(api.retrievalBrief ?? PAID_BRIEF) : reply({ error: 'Receipt key required.' }, 404);
     }
     if (path === '/api/brief') {
       if (headers['x-payment']) { api.paidSubmissions++; return reply(PAID_BRIEF); }

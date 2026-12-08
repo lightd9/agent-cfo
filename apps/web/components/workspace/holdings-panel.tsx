@@ -1,6 +1,30 @@
 "use client";
 
 import { useTreasury, usd, fmtTime } from "./treasury-provider";
+import { Card } from "../motion/card";
+import { ChartCandlestick, CircleDollarSign } from "lucide-react";
+
+function AssetLabel({
+  kind,
+  children,
+}: {
+  kind: "stock" | "stablecoin";
+  children: string;
+}) {
+  const Icon = kind === "stock" ? ChartCandlestick : CircleDollarSign;
+  return (
+    <span className="asset-label" data-asset={kind}>
+      <Icon
+        className="asset-label-icon"
+        size={16}
+        strokeWidth={1.8}
+        aria-hidden="true"
+        focusable="false"
+      />
+      <span>{children}</span>
+    </span>
+  );
+}
 
 export default function HoldingsPanel() {
   const { pos, health, reserveTarget, reserveCoverage, navTime, busy, act, isTestnet, actionsLocked, actionReason } = useTreasury();
@@ -8,11 +32,11 @@ export default function HoldingsPanel() {
   const hasValuation = pos?.tNvdacWalletValueUsdc != null && Number.isFinite(pos.tNvdacWalletValueUsdc) && pos.tNvdacWalletValueUsdc > 0;
 
   return (
-    <section className="panel treasury-panel">
+    <Card className="panel treasury-panel" role="region" aria-labelledby="holdings-heading">
       <div className="section-heading">
         <div>
           <span className="eyebrow">PORTFOLIO</span>
-          <h2>Holdings &amp; reserve</h2>
+          <h2 id="holdings-heading">Holdings &amp; reserve</h2>
         </div>
         <span className="source-pill">
           {!pos
@@ -39,12 +63,16 @@ export default function HoldingsPanel() {
           </thead>
           <tbody>
             <tr>
-              <td>tNVDAc test collateral</td>
+              <td>
+                <AssetLabel kind="stock">tNVDAc test collateral</AssetLabel>
+              </td>
               <td>Deposited in custom lending hub</td>
               <td>{usd(pos?.collateralUsdc)} valuation</td>
             </tr>
             <tr>
-              <td>tNVDAc test stock</td>
+              <td>
+                <AssetLabel kind="stock">tNVDAc test stock</AssetLabel>
+              </td>
               <td>{health?.treasuryAddress ? "Treasury contract" : "Agent wallet"}</td>
               <td>
                 {pos?.tNvdacWalletUi == null
@@ -53,7 +81,9 @@ export default function HoldingsPanel() {
               </td>
             </tr>
             <tr>
-              <td>Test USDC</td>
+              <td>
+                <AssetLabel kind="stablecoin">Test USDC</AssetLabel>
+              </td>
               <td>{health?.treasuryAddress ? "Treasury contract" : "Agent wallet"}</td>
               <td>{usd(pos?.walletUsdc)}</td>
             </tr>
@@ -101,6 +131,6 @@ export default function HoldingsPanel() {
         This is an allocation earmark, not a separate wallet or escrow. The
         agent’s spend controls cannot use it for stock purchases.
       </p>
-    </section>
+    </Card>
   );
 }

@@ -35,10 +35,16 @@ function NoticeIcon({ warning = false }: { warning?: boolean }) {
 
 function NoticeDisclosure({
   label,
+  accessibleLabel,
+  compactLabel,
+  className,
   children,
   interactive = false,
 }: {
   label: string;
+  accessibleLabel?: string;
+  compactLabel?: string;
+  className?: string;
   children: React.ReactNode;
   interactive?: boolean;
 }) {
@@ -80,7 +86,7 @@ function NoticeDisclosure({
 
   return (
     <div
-      className="weekend-nav-notice"
+      className={`weekend-nav-notice${className ? ` ${className}` : ""}`}
       ref={container}
       onMouseEnter={() => {
         setHovered(true);
@@ -99,6 +105,8 @@ function NoticeDisclosure({
         className="weekend-nav-trigger"
         ref={trigger}
         type="button"
+        aria-label={accessibleLabel ?? label}
+        title={accessibleLabel ?? label}
         aria-describedby={interactive ? undefined : descriptionId}
         aria-controls={descriptionId}
         aria-expanded={open}
@@ -110,13 +118,22 @@ function NoticeDisclosure({
           }
         }}
       >
-        {label}
+        {compactLabel ? (
+          <>
+            <span className="notice-full-label">{label}</span>
+            <span className="notice-compact-label" aria-hidden="true">
+              {compactLabel}
+            </span>
+          </>
+        ) : (
+          label
+        )}
       </button>
       <div
         className="weekend-nav-popover"
         id={descriptionId}
         role={interactive ? "region" : "tooltip"}
-        aria-label={interactive ? label : undefined}
+        aria-label={interactive ? accessibleLabel ?? label : undefined}
         hidden={!open}
       >
         {children}
@@ -130,7 +147,13 @@ export function TestnetNotice() {
   if (!isTestnet) return null;
 
   return (
-    <NoticeDisclosure label="Testnet execution · Base Sepolia" interactive>
+    <NoticeDisclosure
+      className="testnet-nav-notice"
+      label="Testnet execution · Base Sepolia"
+      accessibleLabel="Testnet execution · Base Sepolia"
+      compactLabel="Testnet · Base Sepolia"
+      interactive
+    >
       <p>
         tNVDAc is a test B20 token and the lending hub is a project-built
         testnet mirror. Mainnet NVDAc/NAV is read-only telemetry; no mainnet
@@ -154,7 +177,11 @@ export function WeekendNavNotice() {
   if (!pos?.weekendFreeze && !pos?.weekendBorrowPaused && !pos?.weekendDeriskWindow) return null;
 
   return (
-    <NoticeDisclosure label="Borrowing is paused by weekend or frozen NAV policy">
+    <NoticeDisclosure
+      label="Borrowing is paused by weekend or frozen NAV policy"
+      accessibleLabel="Borrowing is paused by weekend or frozen NAV policy"
+      compactLabel="Policy pause"
+    >
       <p>New borrowing pauses on weekends. Repayment remains available.</p>
       <p>NAV last updated {navTime ? fmtTime(navTime.toISOString()) : "—"}.</p>
       {(navStale || pos.mirroredFeedStale) && (

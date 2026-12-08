@@ -4,15 +4,17 @@ import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const webRoot = join(root, 'apps', 'web');
 const require = createRequire(import.meta.url);
 const temporary = await mkdtemp(join(tmpdir(), 'agent-cfo-web-smoke-'));
 const processes = [];
+let isolatedDist = null;
 async function availablePort() {
   const server = createServer();
   server.listen(0, '127.0.0.1');
@@ -28,6 +30,13 @@ function start(args, cwd, env) {
   child.on('error', error => { processInfo.error = error; });
   for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { processInfo.logs = (processInfo.logs + data).slice(-16000); });
   return processInfo;
+}
+async function waitForExit(processInfo) {
+  let code = processInfo.child.exitCode;
+  let signal = processInfo.child.signalCode;
+  if (code === null && signal === null) [code, signal] = await once(processInfo.child, 'exit');
+  if (processInfo.error) throw processInfo.error;
+  return { code, signal };
 }
 async function ready(url, processInfo) {
   const deadline = Date.now() + 60000;
@@ -50,9 +59,23 @@ try {
     AGENT_API_TOKEN: 'isolated-smoke-operator-key',
     NEXT_TELEMETRY_DISABLED: '1',
   };
+  const browserMode = process.argv.includes('--browser');
+  let webEnv = env;
+  if (browserMode) {
+    // The checkout can have a stale build or another live Next process. Build
+    // into a unique distDir and serve that exact output without touching .next.
+    isolatedDist = await mkdtemp(join(webRoot, '.next-browser-smoke-'));
+    const distDir = relative(webRoot, isolatedDist);
+    assert.ok(distDir && !distDir.startsWith(`..${sep}`) && distDir !== '..', 'Browser build directory must stay inside apps/web.');
+    webEnv = { ...env, NEXT_DIST_DIR: distDir };
+    const build = start([require.resolve('next/dist/bin/next'), 'build', '--webpack'], webRoot, webEnv);
+    const built = await waitForExit(build);
+    if (built.code !== 0) throw new Error(`Isolated production build failed (${built.signal ?? built.code}):\n${build.logs}`);
+    process.stdout.write(build.logs);
+  }
   const agent = start(['--import', 'tsx', 'apps/agent/src/server.ts'], root, env);
   await ready(`${env.AGENT_API_URL}/api/health`, agent);
-  const web = start([require.resolve('next/dist/bin/next'), 'start', '-p', String(webPort), '-H', '127.0.0.1'], join(root, 'apps/web'), env);
+  const web = start([require.resolve('next/dist/bin/next'), 'start', '-p', String(webPort), '-H', '127.0.0.1'], webRoot, webEnv);
   const base = `http://127.0.0.1:${webPort}`;
   await ready(base, web);
   const routeTests = start(['test/web-routes.integration.mjs'], root, { ...env, WORKSPACE_TEST_URL: base });
@@ -74,9 +97,9 @@ try {
   assert.equal(sample.saleAvailable, false);
   assert.equal(sample.sample.schemaVersion, 'nvda-research-v1');
   console.log('PASS: production App Router, API proxy, operator authorization, checked sample and no-charge research unavailability.');
-  if (process.argv.includes('--browser')) {
+  if (browserMode) {
     const browserTests = start([require.resolve('@playwright/test/cli'), 'test'], root, { ...env, PLAYWRIGHT_BASE_URL: base });
-    const [browserStatus] = await once(browserTests.child, 'exit');
+    const { code: browserStatus } = await waitForExit(browserTests);
     process.stdout.write(browserTests.logs);
     assert.equal(browserStatus, 0, 'Hydrated browser regressions failed');
   }
@@ -90,4 +113,10 @@ try {
     }
   }
   await rm(temporary, { recursive: true, force: true });
+  if (isolatedDist) {
+    const resolvedWebRoot = resolve(webRoot);
+    const resolvedDist = resolve(isolatedDist);
+    assert.ok(resolvedDist.startsWith(`${resolvedWebRoot}${sep}`), 'Refusing to remove a path outside apps/web.');
+    await rm(resolvedDist, { recursive: true, force: true });
+  }
 }

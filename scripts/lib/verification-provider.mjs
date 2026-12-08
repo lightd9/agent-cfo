@@ -34,12 +34,15 @@ export class VerificationProvider extends JsonRpcProvider {
       for (let attempt = 0; ; attempt++) {
         if (this.destroyed) throw new Error('Verification provider is closed.');
         await delay(Math.max(0, this.#nextStart - Date.now()));
-        this.#nextStart = Date.now() + this.#spacing;
         try {
           const results = await this.#request(payload);
           if (!results.some(result => result.error?.code === -32007) || attempt >= 3) return results;
         } catch (error) {
           if (error.response?.statusCode !== 429 || attempt >= 3) throw error;
+        } finally {
+          // Pace from completion: transport/event-loop delays must not consume
+          // the gap and let the next queued request burst immediately after it.
+          this.#nextStart = Date.now() + this.#spacing;
         }
         await delay(this.#backoff * (attempt + 1));
       }

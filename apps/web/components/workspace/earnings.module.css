@@ -1,0 +1,309 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  min-width: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.column > :global(.panel) {
+  margin-bottom: 0;
+}
+
+.card,
+.cashflow {
+  display: block;
+  min-width: 0;
+  gap: 0;
+  background: #fff;
+}
+
+.heading {
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+}
+
+.heading :global(.price-chip) {
+  flex-shrink: 0;
+}
+
+.product {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid #eceff1;
+  border-radius: 16px;
+  background: #f5f6f7;
+}
+
+.book {
+  flex: 0 0 108px;
+  width: 108px;
+  height: 108px;
+}
+
+.productCopy {
+  min-width: 0;
+}
+
+.productCopy strong,
+.productCopy span,
+.productCopy small {
+  display: block;
+}
+
+.productCopy strong {
+  font-size: 16px;
+  letter-spacing: -.025em;
+}
+
+.productCopy span,
+.productCopy small {
+  margin-top: 7px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.note {
+  margin: 14px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.buyerLink {
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.saleValue {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.saleValue span {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.saleMeta {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.hash {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.hash code {
+  display: block;
+  margin-top: 5px;
+  color: #69717b;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.splits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.splits small,
+.splits strong,
+.splits span {
+  display: block;
+}
+
+.splits small,
+.splits span {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.splits small {
+  color: var(--color-muted);
+}
+
+.splits strong {
+  margin: 6px 0 5px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pending {
+  padding-top: 18px;
+  margin: 18px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.pending h3 {
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.dataRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.dataRow span {
+  color: var(--color-muted);
+}
+
+.dataRow strong {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  padding: 14px 0 0;
+  margin-top: 5px;
+  border-top: 1px solid var(--color-border);
+}
+
+.total span {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.total strong {
+  font-size: 19px;
+  letter-spacing: -.025em;
+}
+
+.workerDetails {
+  display: block;
+  margin: 0;
+}
+
+.workerDetails > div {
+  display: grid;
+  grid-template-columns: minmax(100px, .8fr) minmax(0, 1.3fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.workerDetails dt {
+  color: var(--color-muted);
+}
+
+.workerDetails dd {
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.blocker {
+  padding: 14px 16px;
+  margin-top: 14px;
+  border: 1px solid #eceff1;
+  border-radius: 12px;
+  background: #f7f8f9;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.blocker strong {
+  font-weight: 600;
+}
+
+.blocker p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+}
+
+.cashflow :global(.cashflow-line) {
+  gap: 16px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.cashflow :global(.panel-intro) {
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .column {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 540px) {
+  .product {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .book {
+    flex-basis: 84px;
+    width: 84px;
+    height: 96px;
+  }
+
+  .heading {
+    gap: 10px;
+  }
+
+  .heading :global(h2) {
+    font-size: 17px;
+  }
+
+  .splits {
+    gap: 8px;
+  }
+
+  .splits strong {
+    font-size: 22px;
+  }
+}

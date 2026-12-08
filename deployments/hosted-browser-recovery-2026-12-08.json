@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "agent-cfo-hosted-browser-recovery-v1",
+  "observedAt": "2026-12-08T17:27:31.396Z",
+  "web": "https://agent-cfo-six.vercel.app",
+  "payment": "0xfe21e0c6a8dc65e736927fe7e724ffbab44a9d6390aad7f3fa38e60ed86e3da1",
+  "artifactHash": "df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68",
+  "manualPrivateCapabilityRecovery": true,
+  "payloadSha256Verified": true,
+  "tabClosureAndReopen": true,
+  "repeatAuthorizedRetrieval": true,
+  "apiMutationRequests": 0,
+  "realWalletSigning": false,
+  "scope": "Existing paid artifact recovered in a real Chromium browser against hosted web/API; no wallet signing or new purchase.",
+  "frontend": "Previously deployed frontend; local recovery changes are not deployed by this check."
+}

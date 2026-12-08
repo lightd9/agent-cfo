@@ -1,13 +1,15 @@
 "use client";
 
 import { useTreasury, usd } from "./treasury-provider";
+import { Card } from "../motion/card";
 
 export default function CashBoundaries() {
   const { pos, pendingDebt, pendingStock } = useTreasury();
 
   return (
-    <section
+    <Card
       className="panel cash-boundaries"
+      role="region"
       aria-labelledby="cash-boundaries-heading"
     >
       <div className="section-heading">
@@ -45,6 +47,6 @@ export default function CashBoundaries() {
           : `${pos.tNvdacWalletUi.toFixed(4)} tNVDAc`}
         . Separate from deposited collateral.
       </p>
-    </section>
+    </Card>
   );
 }

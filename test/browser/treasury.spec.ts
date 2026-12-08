@@ -12,7 +12,7 @@ test('the hydrated interface respects stricter verified vault limits and the bor
   await page.getByLabel('Amount to borrow', { exact: true }).fill('4');
   await expect(page.getByRole('button', { name: /^Borrow \$4\.00/ })).toBeEnabled();
   api.position.borrowingFeedStale = true;
-  await page.getByRole('button', { name: 'Refresh data', exact: true }).click();
+  await page.getByRole('button', { name: 'Refresh treasury data', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Borrow \$4\.00/ })).toBeDisabled();
   await page.goto('/mandate');
   await expect(page.getByText('$24.00 max', { exact: true })).toBeVisible();
@@ -28,7 +28,7 @@ test('the vault owner pause blocks new loans and application resume while keepin
   await expect(page.getByText('The treasury owner paused borrowing onchain. The owner must reopen the vault before new loans. Repayments remain available.', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Borrow \$1\.00/ })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Review resuming borrowing' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Repay', exact: true }).click();
+  await page.getByRole('tab', { name: 'Repay', exact: true }).click();
   await page.getByLabel('Amount to repay', { exact: true }).fill('1');
   await expect(page.getByRole('button', { name: /^Repay \$1\.00/ })).toBeEnabled();
 });
@@ -65,7 +65,7 @@ test('fresh NAV cannot bypass a persisted pause; explicit review resumes borrowi
   const resume = page.getByRole('button', { name: 'Review resuming borrowing' });
   await expect(resume).toBeDisabled();
   api.position.weekendDeriskWindow = false;
-  await page.getByRole('button', { name: 'Refresh data', exact: true }).click();
+  await page.getByRole('button', { name: 'Refresh treasury data', exact: true }).click();
   await expect(resume).toBeEnabled();
   await expect(page.getByRole('button', { name: /^Borrow \$1\.00/ })).toBeDisabled();
   await resume.click();
@@ -112,4 +112,18 @@ test('activity pages older events while all-time revenue remains independent of 
   await page.getByRole('button', { name: 'Show more loaded activity', exact: true }).click();
   await expect(page.getByRole('row').filter({ hasText: 'Payment 74' })).toBeVisible();
   await expect(revenue).toContainText('$800.00');
+});
+
+
+test('debt card identifies the agent borrower and test lender without rounding small daily interest to zero', async ({ context, page }) => {
+  const api = await mockApi(context);
+  api.position.debtUsdc = 5.501068;
+  await page.goto('/overview');
+  const card = page.locator('article.metric-card').filter({ has: page.getByRole('heading', { name: 'Agent treasury debt', exact: true }) });
+  await expect(card).toContainText('$5.50');
+  await expect(card).toContainText('<$0.01/day estimated');
+  await card.getByText('Borrower and lender', { exact: true }).click();
+  await expect(card).toContainText('seller agent treasury');
+  await expect(card.getByRole('link', { name: 'Lender: TestLendingHub' })).toHaveAttribute('href', `https://sepolia.basescan.org/address/${api.health.testLendingHub}`);
+  expect(api.posts).toHaveLength(0);
 });

@@ -7,7 +7,16 @@ import {
   shortTx,
   fmtTime,
 } from "./treasury-provider";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Card } from "../motion/card";
+import {
+  MorphPopover,
+  MorphPopoverContent,
+  MorphPopoverTrigger,
+} from "../motion/popover-morph";
+import styles from "./controls.module.css";
+import ActivityCharts from "./activity-charts";
+import ActivityEventDetails from "./activity-event-details";
 
 export default function ActivityPanel() {
   const {
@@ -18,7 +27,6 @@ export default function ActivityPanel() {
     ledgerError,
     loadMoreLedger,
     reloadLedger,
-    status,
     connectionError,
     executionFilter,
     fromDate,
@@ -35,6 +43,28 @@ export default function ActivityPanel() {
     setSearch,
     setVisibleCount,
   } = useTreasury();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [draft, setDraft] = useState({ execution: executionFilter, from: fromDate, to: toDate, search });
+  const filterTrigger = useRef<HTMLButtonElement>(null);
+  const filterId = useId();
+  const filterCount = Number(executionFilter !== "all") + Number(!!fromDate) + Number(!!toDate) + Number(!!search.trim());
+  const executionLabel = { all: "All entries", onchain: "Confirmed transactions", accounting: "Accounting entries", simulation: "Simulations" }[executionFilter] ?? "All entries";
+  const changeFiltersOpen = (open: boolean) => {
+    if (open) setDraft({ execution: executionFilter, from: fromDate, to: toDate, search });
+    setFiltersOpen(open);
+  };
+  const clearFilters = () => {
+    setExecutionFilter("all");
+    setFromDate("");
+    setToDate("");
+    setSearch("");
+    setDraft({ execution: "all", from: "", to: "", search: "" });
+    setVisibleCount(30);
+  };
+  const closeFilters = () => {
+    setFiltersOpen(false);
+    filterTrigger.current?.focus();
+  };
   const revealed = useRef("");
   useEffect(() => {
     const reveal = () => {
@@ -71,79 +101,77 @@ export default function ActivityPanel() {
   ]);
 
   return (
-    <section className="panel activity-panel" id="activity">
+    <Card className="panel activity-panel" id="activity" role="region" aria-labelledby="activity-title">
       <div className="section-heading">
         <div>
           <span className="eyebrow">AUDIT TRAIL</span>
-          <h2>Activity history</h2>
+          <h2 id="activity-title">Activity history</h2>
         </div>
       </div>
-      <dl className="activity-total">
-        <div>
-          <dt>Revenue received · all time</dt>
-          <dd>{usd(lastSynced ? totalEarned : null)}</dd>
+      <ActivityCharts />
+      <div className={styles.filterToolbar}>
+        <div className={styles.filterSummary}>
+          <strong>Recorded events</strong>
+          <span>{executionLabel}{search.trim() ? ` · “${search.trim()}”` : ""}</span>
         </div>
-        <div>
-          <dt>Debt repaid · all time</dt>
-          <dd>{usd(lastSynced ? totalRepaid : null)}</dd>
-        </div>
-      </dl>
-      <p className="panel-note">
-        {lastSynced
-          ? "Revenue and repayments use the service’s all-time counters, before pagination and filters."
-          : "The reporting window is awaiting synchronization."}
-      </p>
-      <div className="activity-controls">
-        <h3>Filter history</h3>
-        <div className="activity-filters">
-          <label>
-            Execution
-            <select
-              value={executionFilter}
-              onChange={(event) => {
-                setExecutionFilter(event.target.value);
+        <div className={styles.filterActions}>
+          {filterCount > 0 && <button type="button" className={styles.clearButton} onClick={clearFilters}>Clear all</button>}
+          <MorphPopover open={filtersOpen} onOpenChange={changeFiltersOpen}>
+            <MorphPopoverTrigger>
+              <button ref={filterTrigger} type="button" className={styles.filterButton}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
+                Filter
+                {filterCount > 0 && <span className={styles.filterCount}>{filterCount}<span className={styles.srOnly}> active filters</span></span>}
+                <svg className={styles.chevron} data-open={filtersOpen} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </MorphPopoverTrigger>
+            <MorphPopoverContent align="end" className={styles.filterPopover}>
+              <form onSubmit={(event) => {
+                event.preventDefault();
+                setExecutionFilter(draft.execution);
+                setFromDate(draft.from);
+                setToDate(draft.to);
+                setSearch(draft.search);
                 setVisibleCount(30);
-              }}
-            >
-              <option value="all">All entries</option>
-              <option value="onchain">Confirmed transactions</option>
-              <option value="accounting">Accounting entries</option>
-              <option value="simulation">Simulations</option>
-            </select>
-          </label>
-          <label>
-            From date
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(event) => setFromDate(event.target.value)}
-            />
-          </label>
-          <label>
-            Through date
-            <input
-              type="date"
-              value={toDate}
-              onChange={(event) => setToDate(event.target.value)}
-            />
-          </label>
+                closeFilters();
+              }}>
+                <div className={styles.popoverHeader}>
+                  <div><span className={styles.popoverEyebrow}>ACTIVITY HISTORY</span><h3>Filter events</h3></div>
+                  <button type="button" className={styles.closeButton} onClick={closeFilters} aria-label="Close filters"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg></button>
+                </div>
+                <div className={styles.filterFields}>
+                  <label htmlFor={`${filterId}-execution`}>Execution type
+                    <select id={`${filterId}-execution`} value={draft.execution} onChange={(event) => setDraft({ ...draft, execution: event.target.value })}>
+                      <option value="all">All entries</option>
+                      <option value="onchain">Confirmed transactions</option>
+                      <option value="accounting">Accounting entries</option>
+                      <option value="simulation">Simulations</option>
+                    </select>
+                  </label>
+                  <fieldset className={styles.dateFields}>
+                    <legend>Date range</legend>
+                    <label htmlFor={`${filterId}-from`}>From date<input id={`${filterId}-from`} type="date" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} /></label>
+                    <label htmlFor={`${filterId}-through`}>Through date<input id={`${filterId}-through`} type="date" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} /></label>
+                  </fieldset>
+                  <label htmlFor={`${filterId}-search`}>Search event, transaction or execution type
+                    <input id={`${filterId}-search`} type="search" placeholder="Search recorded activity…" value={draft.search} onChange={(event) => setDraft({ ...draft, search: event.target.value })} />
+                  </label>
+                  <p className={styles.filterHint}>Filters apply to loaded activity only. Dates and displayed times use your browser timezone.</p>
+                </div>
+                <div className={styles.popoverFooter}>
+                  <button type="button" className={styles.clearButton} onClick={() => setDraft({ execution: "all", from: "", to: "", search: "" })}>Reset</button>
+                  <button type="submit" className={styles.applyButton}>Apply filters <span aria-hidden="true">→</span></button>
+                </div>
+              </form>
+            </MorphPopoverContent>
+          </MorphPopover>
         </div>
-        <p className="activity-period">
-          Period: {fromDate || "earliest loaded event"} through{" "}
-          {toDate || "latest loaded event"} within loaded activity only · date
-          filters and displayed times use your browser timezone.
-        </p>
-        <label className="activity-search">
-          Search event, transaction or execution type
-          <input
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setVisibleCount(30);
-            }}
-          />
-        </label>
       </div>
+      <p className="activity-period">
+        Period: {fromDate || "earliest loaded event"} through{" "}
+        {toDate || "latest loaded event"} within loaded activity only · date
+        filters and displayed times use your browser timezone.
+      </p>
       <p className="activity-results" role="status">
         Showing {Math.min(visibleCount, filteredLedger.length)} of{" "}
         {filteredLedger.length} matching entries within {ledger.length} loaded of {ledgerTotal}
@@ -213,32 +241,7 @@ export default function ActivityPanel() {
                   </td>
                   <td className="numeric">{usd(entry.amountUsdc)}</td>
                   <td className="detail-cell">
-                    <details>
-                      <summary>{entry.detail.slice(0, 75)}</summary>
-                      <p>{entry.detail}</p>
-                      <p>
-                        Event {entry.id} · {entry.ts}
-                      </p>
-                      {entry.txHash && (
-                        <p>
-                          Related recorded events:{" "}
-                          {ledger
-                            .filter(
-                              (related) =>
-                                related.id !== entry.id &&
-                                related.txHash === entry.txHash,
-                            )
-                            .map((related) => (
-                              <a key={related.id} href={`#event-${related.id}`}>
-                                {related.type} ({related.id}){" "}
-                              </a>
-                            ))}
-                          . Shared transaction references only; chronological
-                          proximity does not establish payment linkage.
-                        </p>
-                      )}
-                      <a href={`#event-${entry.id}`}>Event reference</a>
-                    </details>
+                    <ActivityEventDetails entry={entry} ledger={ledger} />
                   </td>
                   <td>
                     <span
@@ -271,6 +274,6 @@ export default function ActivityPanel() {
           </table>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

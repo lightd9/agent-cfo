@@ -116,6 +116,51 @@ test('a purchased research revision has a readable report and receipt backup bou
   expect(receipt.recoveryToken).toBe(RECOVERY_TOKEN);
 });
 
+test('a downloaded receipt backup restores the same researched report into a fresh browser', async ({ context, page }) => {
+  const api = await mockApi(context);
+  const orderId = 'fixture-research-order';
+  const paidResearch = { ...PAID_BRIEF, artifact: REFERENCE, orderId };
+  api.retrievalBrief = paidResearch;
+  const receivedAt = '2026-12-07T12:00:00.000Z';
+  const backup = {
+    version: 2, txHash: TX_HASH, recoveryToken: RECOVERY_TOKEN, receivedAt, orderId,
+    artifact: { schemaVersion: 'nvda-research-v1', artifactId: REFERENCE.artifactId, artifactHash: REFERENCE.artifactHash, revision: REFERENCE.payload.revision },
+    legacyTemplate: false,
+  };
+  await page.goto('/brief/read');
+  await page.getByText('Recover using a receipt backup', { exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'private-receipt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  await expect(page.locator('.checkout-message[role="status"]')).toContainText('Paid brief retrieved and saved');
+  await expect(page.getByText('SHA-256 matches', { exact: true })).toBeVisible();
+  expect(api.receiptAuthorizations).toEqual([`Bearer ${RECOVERY_TOKEN}`]);
+  expect(api.paidSubmissions).toBe(0);
+  await expect(page.getByText(RECOVERY_TOKEN, { exact: true })).toHaveCount(0);
+  const stored = JSON.parse((await page.evaluate(key => localStorage.getItem(key), PURCHASES_KEY))!);
+  expect(stored).toHaveLength(1);
+  expect(stored[0].txHash).toBe(TX_HASH);
+  expect(stored[0].receivedAt).toBe(receivedAt);
+  expect(stored[0].brief.artifact.artifactHash).toBe(REFERENCE.artifactHash);
+});
+
+test('a downloaded receipt backup cannot replace a good saved report with same-metadata tampered content', async ({ context, page }) => {
+  const api = await mockApi(context);
+  const good = { ...PAID_BRIEF, artifact: REFERENCE, orderId: 'fixture-research-order' };
+  const changed = structuredClone(REFERENCE); changed.payload.facts[0].value++;
+  api.retrievalBrief = { ...PAID_BRIEF, artifact: changed, orderId: 'fixture-research-order' };
+  const originalSaved = [{ txHash: TX_HASH, recoveryToken: RECOVERY_TOKEN, receivedAt: '2026-12-07T12:00:00.000Z', brief: good }];
+  await context.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: PURCHASES_KEY, value: originalSaved });
+  const backup = {
+    version: 2, txHash: TX_HASH, recoveryToken: RECOVERY_TOKEN,
+    artifact: { schemaVersion: 'nvda-research-v1', artifactId: REFERENCE.artifactId, artifactHash: REFERENCE.artifactHash, revision: REFERENCE.payload.revision },
+  };
+  await page.goto('/brief/read');
+  await page.getByText('Recover using a receipt backup', { exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'tampered-receipt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  await expect(page.locator('.checkout-error')).toContainText('integrity check');
+  const stored = JSON.parse((await page.evaluate(key => localStorage.getItem(key), PURCHASES_KEY))!);
+  expect(stored).toEqual(originalSaved);
+});
+
 test('a saved report with a mismatched payload hash is withheld while private recovery remains available', async ({ context, page }) => {
   await mockApi(context);
   const changed = structuredClone(REFERENCE); changed.payload.facts[0].value++;
@@ -126,4 +171,16 @@ test('a saved report with a mismatched payload hash is withheld while private re
   await expect(page.getByRole('main').getByRole('alert')).toContainText('does not match its artifact hash');
   await expect(page.getByRole('table')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Retrieve this brief from service' })).toBeEnabled();
+});
+
+
+test('recovery cannot submit before client hydration attaches the private retrieval handler', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('/brief/read');
+    await page.getByText('Recover using a receipt backup', { exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Retrieve paid brief', exact: true })).toBeDisabled();
+    await expect(page.locator('input[type="file"]')).toBeDisabled();
+  } finally { await context.close(); }
 });

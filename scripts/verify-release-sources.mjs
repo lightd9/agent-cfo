@@ -13,7 +13,7 @@ const sourceRoots = [
 const required = [
   'package.json', 'package-lock.json', '.nvmrc', 'render.yaml', 'scripts/compile-solidity.mjs', 'scripts/install-anvil.mjs', 'scripts/run-local-evm.mjs', 'playwright.config.ts',
   'apps/agent/package.json', 'apps/agent/tsconfig.json',
-  'apps/web/package.json', 'apps/web/tsconfig.json', 'apps/web/next.config.js', 'apps/web/next-env.d.ts',
+  'apps/web/package.json', 'apps/web/tsconfig.json', 'apps/web/next.config.js', 'apps/web/postcss.config.mjs', 'apps/web/next-env.d.ts',
   'apps/web/lib/transaction-review.ts', 'apps/web/lib/wallet-connection.ts',
   'scripts/lib/payment-safety.mjs',
   'docs/research/reference-brief.json',

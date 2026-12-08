@@ -5,13 +5,14 @@ import { usePathname } from "next/navigation";
 import { workspaceRoutes } from "./routes";
 import { NavIcon } from "./nav-icon";
 import WalletMenu from "./wallet-menu";
+import styles from "./compact-navigation.module.css";
 
 export default function Sidebar() {
   const { health, operatorToken, setOperatorToken } = useTreasury();
   const pathname = usePathname();
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${styles.sidebar}`}>
       <div className="sidebar-topline" aria-hidden="true" />
       <nav
         className="side-nav"
@@ -30,10 +31,12 @@ export default function Sidebar() {
           <Link
             key={route.href}
             href={route.href}
+            aria-label={route.label}
             aria-current={pathname === route.href ? "page" : undefined}
+            title={route.label}
           >
             <NavIcon kind={route.key} />
-            {route.label}
+            <span className={styles.routeLabel}>{route.label}</span>
           </Link>
         ))}
       </nav>

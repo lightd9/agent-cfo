@@ -1,3 +1,4 @@
+import './motion.css';
 import './globals.css';
 
 export const metadata = {

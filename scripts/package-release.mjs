@@ -12,7 +12,7 @@ const flags=new Set(process.argv.slice(2));
 if([...flags].some(flag=>flag!=='--verify'))throw new Error('Supported flag: --verify (clean clone npm ci, source verification, production build).');
 const rootFiles=['.env.example','.gitignore','.nvmrc','foundry.toml','package.json','package-lock.json','playwright.config.ts','render.yaml','README.md','remappings.txt'];
 const trees=['.github/workflows','apps/agent/src','apps/web/app','apps/web/components','apps/web/lib','apps/web/public','packages','contracts','script','scripts','test','deployments','docs'];
-const workspaceFiles=['apps/agent/package.json','apps/agent/tsconfig.json','apps/web/package.json','apps/web/tsconfig.json','apps/web/next.config.js','apps/web/next-env.d.ts','apps/web/AGENTS.md','apps/web/vercel.json'];
+const workspaceFiles=['apps/agent/package.json','apps/agent/tsconfig.json','apps/web/package.json','apps/web/tsconfig.json','apps/web/next.config.js','apps/web/postcss.config.mjs','apps/web/next-env.d.ts','apps/web/AGENTS.md','apps/web/vercel.json'];
 const generatedRecords=new Set(['docs/RELEASE_SOURCE_MANIFEST.json','docs/CLEAN_RELEASE_EVIDENCE.md']);
 const bannedSegments=new Set(['.git','.private','.aws','.codex','.agents','node_modules','.tools','data','dist','cache','artifacts','test-results','playwright-report','out']);
 const allowedExtensions=new Set(['.ts','.tsx','.js','.jsx','.mjs','.cjs','.json','.css','.sol','.md','.yml','.yaml','.html','.htm','.woff','.woff2','.ttf','.otf','.jpg','.jpeg','.png','.webp','.svg','.ico','.txt']);

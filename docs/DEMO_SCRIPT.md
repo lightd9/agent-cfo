@@ -1,5 +1,7 @@
 # Agent CFO · 3-minute demo
 
+For the current browser capture sequence, use [the Supademo recording map](SUPADEMO_RECORDING_MAP.md). Paid-reader recovery subsequently passed in deployed Chromium on 8 December; the older open-gate wording below is historical. Narration will be drafted against the actual recorded footage. Leave enough still footage before/after each segment for complete spoken sentences.
+
 Show the completed hosted purchase, its consumed memo and receipt-backed automated treasury outcome. **Recover the existing order; do not buy again for the recording.** The separately configured machine buyer has already spent its one-purchase 5-test-USDC budget.
 
 ## What actually ran

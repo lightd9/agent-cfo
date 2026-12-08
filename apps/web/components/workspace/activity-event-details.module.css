@@ -1,0 +1,248 @@
+.root {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.root .trigger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14px;
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+  text-align: left;
+  box-shadow: none;
+  transition: color 150ms ease;
+}
+
+.trigger > svg {
+  margin-top: 4px;
+  color: var(--color-action);
+}
+
+.summary {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.root .trigger:hover,
+.root .trigger[aria-expanded="true"] {
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.root .trigger:hover .summary,
+.root .trigger[aria-expanded="true"] .summary {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 4px;
+}
+
+.root .trigger:active {
+  transform: none;
+}
+
+.popover {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 24px));
+  padding: 22px;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.eyebrow {
+  display: block;
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.header h3 {
+  margin: 4px 0 0;
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+}
+
+.popover .close {
+  display: grid;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-subtle);
+  color: var(--color-muted);
+  box-shadow: none;
+}
+
+.popover .close:hover,
+.popover .done:hover {
+  border-color: var(--color-border);
+  background: var(--color-subtle);
+  color: var(--color-text);
+}
+
+.detail {
+  margin: 0 0 20px;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.metadata {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  margin: 0;
+  padding: 15px 16px;
+  border-radius: 11px;
+  background: var(--color-subtle);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.metadata > div {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.metadata dt {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.metadata dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+}
+
+.metadata code {
+  font-size: 11px;
+}
+
+.related {
+  margin-top: 20px;
+}
+
+.related h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.related ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related a {
+  font-size: 12px;
+  line-height: 1.7;
+  text-underline-offset: 3px;
+}
+
+.empty,
+.caveat {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.empty {
+  margin: 0;
+}
+
+.caveat {
+  margin: 10px 0 0;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.footer > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.popover .done {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+@media (max-width: 480px) {
+  .popover {
+    padding: 18px;
+  }
+
+  .metadata {
+    padding: 13px;
+  }
+
+  .metadata > div {
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .trigger {
+    transition: none;
+  }
+}

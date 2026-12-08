@@ -4,6 +4,38 @@ export type BrowserWalletProvider = {
   removeListener?: (event: "accountsChanged" | "disconnect", listener: (value: unknown) => void) => void;
 };
 
+const REMEMBERED_ACCOUNT_KEY = "agent-cfo:browser-wallet-account:v1";
+type WalletStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** A public address is only a UI hint; it never proves current wallet access. */
+export function readRememberedWalletAccount(storage: WalletStorage): string | null {
+  try {
+    return selectedWalletAccount([storage.getItem(REMEMBERED_ACCOUNT_KEY)]);
+  } catch {
+    return null;
+  }
+}
+
+/** Remember the account only after the provider has returned it. */
+export function rememberWalletAccount(storage: WalletStorage, account: unknown): boolean {
+  const selected = selectedWalletAccount([account]);
+  if (!selected) return false;
+  try {
+    storage.setItem(REMEMBERED_ACCOUNT_KEY, selected);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function forgetWalletAccount(storage: WalletStorage): void {
+  try {
+    storage.removeItem(REMEMBERED_ACCOUNT_KEY);
+  } catch {
+    // Storage can be disabled; a provider disconnect still clears live state.
+  }
+}
+
 /** The first returned account is the wallet's selected EVM account. */
 export function selectedWalletAccount(accounts: unknown): string | null {
   const selected = Array.isArray(accounts) ? accounts[0] : null;
