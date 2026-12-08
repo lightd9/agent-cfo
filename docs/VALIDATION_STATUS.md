@@ -1,4 +1,14 @@
-# Current release validation · 7 December 2026
+# Current release validation · 8 December 2026
+
+The recording release is deployed from application commit `df1199ff3ce5c3f847e55c3b894dbdcc47e8e042` as Vercel `dpl_GiBCNGK4n9ktyU174NubGBayK4a5` at [the public site](https://agent-cfo-six.vercel.app). The [hosted check](../deployments/recording-release-observation-2026-12-08.json) passed all ten public routes, exact purchase-proof/memo file hashes, synced desktop treasury/earnings and a 604px overflow check. A real Chromium browser imported the existing private receipt, retrieved the same paid artifact, repeated retrieval and retained it through reload. Zero API mutation requests or new charges occurred. These results supersede the older paid-reader gap below; real wallet signing remains unverified.
+
+Clean capture `fe511d33eba7c8d06be294c0a4476f71fe452c95`, source-set `0e9005b6df3a11f1f13ede006bf4d49fb6d43c418f878ad51d9343a70f1204e5` (298 inputs), passed locked install, source verification, full production build and web smoke, with unchanged lockfile and clean status. Fresh browser tests passed 30/30; focused receipt/RPC tests passed 17/17; the three native EVM toolchain regressions passed on rerun. Research-purchase integration still timed out at its final server import: this is not a current full-suite pass. Later documentation and observation metadata are separate from that tested capture; [exact records](CLEAN_RELEASE_EVIDENCE.md).
+
+The purchased product remains the fixed reviewed reference. AgentRouter additionally rejected direct application calls with HTTP 401, `unauthorized client detected`; no new model generation was observed. The full-plan model gate, second-person quickstart and recording remain open. The user is recording in Supademo using [the screen map](SUPADEMO_RECORDING_MAP.md). No external post or submission has been made. Railway's existing persistent API was not redeployed for this frontend release and reported healthy accounting, no pending execution and an enabled worker with no error at this observation.
+
+## Prior 7 December checkpoint
+
+The detailed records below retain their historical scope. The current 8 December results above supersede old frontend identities, open paid-reader statements and clean-source gaps.
 
 **Hosted reviewed-reference loop verified:** a separately configured buyer paid 5 Circle test USDC through the public x402 facilitator, consumed the exact sourced NVDA artifact into a cited memo, and the seller's bounded worker completed 1.50 repayment, 1 stock purchase and purchased-stock supply. Hosted restart and actual verified-backup restore preserved that purchase; original saved signed-request replay returned the same report/payment with revision 73 unchanged and no new signature/charge. [Authoritative proof](../deployments/hosted-reference-purchase-2026-12-07.json), [buyer memo](research/hosted-monitoring-memo-2026-12-07.md), [full delivery record](DELIVERY_EVIDENCE.md).
 

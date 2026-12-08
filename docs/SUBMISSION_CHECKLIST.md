@@ -1,5 +1,7 @@
 # Agent CFO · submission checklist
 
+**8 December recording release:** application source `df1199ff3ce5c3f847e55c3b894dbdcc47e8e042` is deployed as Vercel `dpl_GiBCNGK4n9ktyU174NubGBayK4a5`. The new [hosted observation](../deployments/recording-release-observation-2026-12-08.json) verifies deployed receipt-backup import, repeat retrieval/reload and public routes/proof hashes with no new charge or API mutation. Clean capture `fe511d33eba7c8d06be294c0a4476f71fe452c95` passed all four release commands; fresh browser cases passed 30/30. This supersedes earlier frontend identities/import caveats below, while preserving their historical evidence. The research-purchase integration's last import timeout remains disclosed. Recording, second-person quickstart and permitted model generation remain incomplete.
+
 This records the completed hosted **reviewed-reference demo** separately from the full delivery plan. The configured machine buyer has already used its one-purchase budget. Recording/retries must recover the existing order, never sign another purchase. [Current proof](../deployments/hosted-reference-purchase-2026-12-07.json), [memo](research/hosted-monitoring-memo-2026-12-07.md), [delivery evidence](DELIVERY_EVIDENCE.md).
 
 ## Product and payment

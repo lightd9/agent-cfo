@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "agent-cfo-recording-release-observation-v1",
+  "observedAt": "2026-12-08T18:52:05.451Z",
+  "web": "https://agent-cfo-six.vercel.app",
+  "sourceCommit": "df1199ff3ce5c3f847e55c3b894dbdcc47e8e042",
+  "http": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/brief",
+      "status": 200
+    },
+    {
+      "path": "/brief/read",
+      "status": 200
+    },
+    {
+      "path": "/brief/receipt",
+      "status": 200
+    },
+    {
+      "path": "/overview",
+      "status": 200
+    },
+    {
+      "path": "/earnings",
+      "status": 200
+    },
+    {
+      "path": "/credit",
+      "status": 200
+    },
+    {
+      "path": "/activity",
+      "status": 200
+    },
+    {
+      "path": "/mandate",
+      "status": 200
+    },
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/evidence/hosted-reference-purchase-2026-12-07.json",
+      "status": 200,
+      "sha256": "380ac7b54c194cd1c7182c496d73e86db80dd7c6727d6faefbba219ab7b132d4"
+    },
+    {
+      "path": "/evidence/hosted-monitoring-memo-2026-12-07.md",
+      "status": 200,
+      "sha256": "3d9644043425777cd6a46ba0506d4ec0d14f0671cb583eae688b0f05933731fb"
+    }
+  ],
+  "browser": [
+    {
+      "path": "/brief",
+      "viewport": "1440x900",
+      "expectedContent": true
+    },
+    {
+      "path": "/overview",
+      "viewport": "1440x900",
+      "expectedContent": true
+    },
+    {
+      "path": "/earnings",
+      "viewport": "1440x900",
+      "expectedContent": true
+    },
+    {
+      "path": "/overview",
+      "viewport": "604x900",
+      "noHorizontalOverflow": true
+    }
+  ],
+  "modelGeneration": false,
+  "realWalletSigning": false,
+  "api": {
+    "mode": "testnet",
+    "apiVersion": 2,
+    "accountingHealthy": true,
+    "pendingExecution": null,
+    "workerEnabled": true,
+    "workerError": null
+  },
+  "paidRecovery": {
+    "importedBackup": true,
+    "samePayment": true,
+    "sameArtifactHash": true,
+    "reloadRetained": true,
+    "artifactHash": "df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68"
+  },
+  "apiMutationRequests": 0,
+  "completedAt": "2026-12-08T18:52:29.230Z",
+  "vercelDeployment": "dpl_GiBCNGK4n9ktyU174NubGBayK4a5",
+  "sourceSetHash": "0e9005b6df3a11f1f13ede006bf4d49fb6d43c418f878ad51d9343a70f1204e5"
+}

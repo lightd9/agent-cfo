@@ -1,10 +1,10 @@
 {
   "schemaVersion": "agent-cfo-release-source-v1",
-  "createdAt": "2026-12-08T18:22:24.255Z",
-  "sourceSetHash": "0e9005b6df3a11f1f13ede006bf4d49fb6d43c418f878ad51d9343a70f1204e5",
-  "fileCount": 298,
-  "totalBytes": 12221071,
-  "sourceDescription": "Curated current working-tree bytes, including modified/untracked implementation; not the root Git HEAD.",
+  "createdAt": "2026-12-08T18:58:00.685Z",
+  "sourceSetHash": "335c55aebf4abba39f456069d28e5714d8dbcc2ada51c02c795cc2a075d3630b",
+  "fileCount": 299,
+  "totalBytes": 12228822,
+  "sourceDescription": "Same verified application source, with later recording-deployment evidence and documentation. Verification is tied to the earlier source capture below.",
   "rootFiles": [
     ".env.example",
     ".gitignore",
@@ -817,6 +817,11 @@
       "sha256": "962f5592e143508d0a70ee4ddef5f17ba7e0281f2fa830fb0683bc7fff1a9de3"
     },
     {
+      "path": "deployments/recording-release-observation-2026-12-08.json",
+      "bytes": 2288,
+      "sha256": "5408571dd719d4cd1e1acf65253241cfb32046f113978ba36185788aff418831"
+    },
+    {
       "path": "deployments/sepolia-current.json",
       "bytes": 1275,
       "sha256": "897e2d020c56e3f1f8277f0923557c4ca4993e50404527c5b5df868792ee7b8d"
@@ -838,8 +843,8 @@
     },
     {
       "path": "docs/DELIVERY_EVIDENCE.md",
-      "bytes": 16309,
-      "sha256": "e43d825ebac92b812123029adc26bbbd0ffeead5e0221ad5b0c21549e4798baa"
+      "bytes": 18110,
+      "sha256": "605d14b72e7b48e8924f51efcc705d7ba6535e4294e91dc60471ac53bf2ea613"
     },
     {
       "path": "docs/DEMO_SCRIPT.md",
@@ -863,8 +868,8 @@
     },
     {
       "path": "docs/HOSTING_VERCEL.md",
-      "bytes": 8455,
-      "sha256": "75feb90f616cbf00709aaff15be50f5711b6dcce0165548ece0df8837e6dd808"
+      "bytes": 9163,
+      "sha256": "f8f15020cec209c63c9028458d3c7650b23736623154d75349515e2b8a76b0a3"
     },
     {
       "path": "docs/LOCAL_RECOVERY_EVIDENCE.json",
@@ -888,8 +893,8 @@
     },
     {
       "path": "docs/SUBMISSION_CHECKLIST.md",
-      "bytes": 9467,
-      "sha256": "f46af34ce6b1361d49b0ef89216280528182fdf4448e3f808072e4dffa7de193"
+      "bytes": 10243,
+      "sha256": "588f76834f9d0ad2c51ed50060c548eee899bc07c61c03c54daba1e54f3398ec"
     },
     {
       "path": "docs/SUPADEMO_RECORDING_MAP.md",
@@ -913,8 +918,8 @@
     },
     {
       "path": "docs/VALIDATION_STATUS.md",
-      "bytes": 17508,
-      "sha256": "ab0428681b32f9e160aabe153da0172c6f66aab4a92d71cbdc66f7196d304fef"
+      "bytes": 19686,
+      "sha256": "878e55845202c453df5e352685073eb2756b8e788ca6e0eb3a819bf2bc3b3450"
     },
     {
       "path": "docs/WORKSPACE_ARCHITECTURE.md",
@@ -1541,5 +1546,19 @@
       "bytes": 3250,
       "sha256": "03eb7b52549c4d6c0358b96ad6fbcf2697ad3c772be90e89cf2958a63c27a159"
     }
-  ]
+  ],
+  "verification": {
+    "captureCommit": "fe511d33eba7c8d06be294c0a4476f71fe452c95",
+    "sourceSetHash": "0e9005b6df3a11f1f13ede006bf4d49fb6d43c418f878ad51d9343a70f1204e5",
+    "allFourCleanChecksPassed": true,
+    "lockfileUnchanged": true,
+    "applicationSourceUnchanged": true,
+    "metadataOnlyChanges": [
+      "docs/DELIVERY_EVIDENCE.md",
+      "docs/VALIDATION_STATUS.md",
+      "docs/SUBMISSION_CHECKLIST.md",
+      "docs/HOSTING_VERCEL.md",
+      "deployments/recording-release-observation-2026-12-08.json"
+    ]
+  }
 }

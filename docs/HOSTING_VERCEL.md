@@ -1,5 +1,7 @@
 # Vercel frontend with the live Railway Free API
 
+**Current 8 December deployment:** application commit `df1199ff3ce5c3f847e55c3b894dbdcc47e8e042`, Vercel `dpl_GiBCNGK4n9ktyU174NubGBayK4a5`, at the same public alias. [Hosted verification](../deployments/recording-release-observation-2026-12-08.json) confirms exact public proof/memo bytes, all public routes, synced treasury and real private-receipt import/retrieval/reload without a charge. Clean capture `fe511d33eba7c8d06be294c0a4476f71fe452c95` passed locked install, source check, full build and web smoke. The prior deployment details below retain their historical scope; new browser-wallet signing remains unverified. The Railway API configuration/store was not redeployed for this frontend update.
+
 The public frontend is [agent-cfo-six.vercel.app](https://agent-cfo-six.vercel.app/brief), deployed from final curated source `55938d18c92865080f0db068a9145825f6eb0090` as `dpl_Fxe6jcQGRk7w3aqc1ucFExXLEpuN`. Its server-side proxy targets the live [Railway API](https://agent-cfo-api-production.up.railway.app/api/health), whose source is recorded separately in [HOSTING_RAILWAY.md](HOSTING_RAILWAY.md). No card, paid upgrade or credit purchase was used for the selected hosting path.
 
 Vercel serves Next.js pages and the same-origin `/api/*` proxy. Railway is the sole authoritative stateful seller, with a private 500-MB volume and active database `/var/data/agent-cfo/accounting/hosted-post-sale-restored-2026-12-07.sqlite`. The old local API remains stopped. Vercel has no database, treasury worker or signer.

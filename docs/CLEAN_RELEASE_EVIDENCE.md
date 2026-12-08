@@ -50,8 +50,28 @@ The complete earlier evidence document is preserved byte-for-byte at the beginni
 The final source hash covers the runnable source, complete documentation, public historical purchase proof, consumed monitoring memo and release observation. The generated manifest and this cumulative evidence remain outside their own hashed input set. Publishing this tree does not itself deploy it; API and frontend deployment commits retain their separate evidence. A private repository publication does not establish second-person access or authorize a visibility change, public post or submission.
 
 
-## 8 December recording release: verification in progress
+## Final complete clean-clone verification
 
-The current source capture is `fe511d33eba7c8d06be294c0a4476f71fe452c95`, source-set SHA-256 `0e9005b6df3a11f1f13ede006bf4d49fb6d43c418f878ad51d9343a70f1204e5`, with 298 source files. The fresh production/browser run passed 30/30 cases, source verification passed for 244 files, and 17 focused receipt/RPC plus three native-toolchain cases passed. The latest research-purchase integration timed out in its final server import; no complete rerun pass is claimed.
+The preceding sections are retained exactly as historical checkpoint records. This later checkpoint completes a fresh four-command clean-clone run for the final documentation, proof, memo and public-brief source captured below. Earlier open-gate statements above do not supersede this later packaging result; model access, browser signing, second-person access and recording remain separate gates.
 
-A separate clean clone is running locked installation, source verification, full build and web smoke. Those four commands are not yet claimed passed for this capture. This interim source publication is made for the user-requested recording release, with all runtime secrets and private accounting data excluded. The earlier checkpoints above keep their exact historical scope. The recording map is `docs/SUPADEMO_RECORDING_MAP.md`.
+Source capture: 2026-12-08T18:22:24.255Z. Tested source-capture commit: `fe511d33eba7c8d06be294c0a4476f71fe452c95`. Source-set SHA-256: `0e9005b6df3a11f1f13ede006bf4d49fb6d43c418f878ad51d9343a70f1204e5`. Inputs: **298 files / 12221071 bytes**; 300 tracked files including the two generated records. Node: **v26.13.1**; npm: **11.20.0**.
+
+| Command | Started (UTC) | Result | Elapsed milliseconds |
+| --- | --- | --- | --- |
+| `npm ci --no-audit --no-fund` | 2026-12-08T18:22:43.308Z | Passed | 1545125 |
+| `npm run verify:release` | 2026-12-08T18:48:29.326Z | Passed | 7622 |
+| `npm run build` | 2026-12-08T18:48:37.130Z | Passed | 218207 |
+| `npm run test:web:smoke` | 2026-12-08T18:52:15.537Z | Passed | 21845 |
+
+The clone started clean; the lockfile remained unchanged. Git status after build: clean. The verification clone remains at the source-capture commit; the evidence is added afterward in metadata-only commits. Exact local result: `.private/release-result-2026-12-08T18-22-22-571Z.json`.
+
+The complete earlier evidence document is preserved byte-for-byte at the beginning of this document (6271 bytes; SHA-256 `189abae0183ce32675f07003efb1fed3f67ae63410fd1456eb498bd6bbb4a0e9`). The original working checkout remains unstaged and intact. No runtime identities, model/provider credentials, signed buyer requests, recovery capabilities, accounting databases or build output are included in the curated tree. Both public evidence copies match their retained purchase-proof and memo bytes.
+
+The final source hash covers the runnable source, complete documentation, public historical purchase proof, consumed monitoring memo and release observation. The generated manifest and this cumulative evidence remain outside their own hashed input set. Publishing this tree does not itself deploy it; API and frontend deployment commits retain their separate evidence. A private repository publication does not establish second-person access or authorize a visibility change, public post or submission.
+
+
+## Recording deployment and later metadata
+
+Application commit `df1199ff3ce5c3f847e55c3b894dbdcc47e8e042` was deployed as Vercel `dpl_GiBCNGK4n9ktyU174NubGBayK4a5`. The hosted observation completed at 2026-12-08T18:52:29.230Z: ten public routes passed, public proof/memo bytes matched, synced desktop/compact views passed, and the existing private receipt imported/retrieved/reloaded with the same paid artifact and no mutation requests or new charge. The observation contains no capability.
+
+After the completed clean checks, only documentation and the new deployment observation changed: `docs/DELIVERY_EVIDENCE.md`, `docs/VALIDATION_STATUS.md`, `docs/SUBMISSION_CHECKLIST.md`, `docs/HOSTING_VERCEL.md`, `deployments/recording-release-observation-2026-12-08.json`. The new complete source-set hash is `335c55aebf4abba39f456069d28e5714d8dbcc2ada51c02c795cc2a075d3630b` (299 inputs). Its manifest explicitly identifies verified source capture `fe511d33eba7c8d06be294c0a4476f71fe452c95` / `0e9005b6df3a11f1f13ede006bf4d49fb6d43c418f878ad51d9343a70f1204e5`; the application bytes and locked graph are identical. These later metadata bytes were not presented as a fresh install/build run. Model generation, real browser signing, second-person quickstart and the user's Supademo recording remain separate gates. Research-purchase integration still timed out on its last server import; no current full-suite pass is claimed.
