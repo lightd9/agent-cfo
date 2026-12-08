@@ -126,51 +126,88 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
         {purchases.map(p => <option key={p.txHash} value={p.txHash}>{new Date(p.receivedAt).toLocaleString()} · {p.txHash.slice(0, 10)}…{p.txHash.slice(-6)}</option>)}
       </select>
     </label>}
-    {purchase ? <>
-      {!receiptOnly && (artifact ? <ResearchReport artifact={artifact} /> : purchase.brief.artifact ? <p role="alert" className={styles.inlineError}>This saved research artifact has an unsupported format. Preserve your receipt and retrieve the original report from the service.</p> : <LegacyReport brief={purchase.brief} />)}
-      <article className={styles.receipt} aria-labelledby="payment-receipt-title">
+    {purchase ? receiptOnly ? <>
+      <article className={styles.receiptDocument} aria-labelledby="payment-receipt-title">
         <header className={styles.receiptHeader}>
-          <div>
-            <p className={styles.eyebrow}>SETTLEMENT RECORD</p>
-            <h2 id="payment-receipt-title">Payment receipt</h2>
-            <p className={styles.receiptSubhead}>Base Sepolia · saved {new Date(purchase.receivedAt).toLocaleString()}</p>
+          <div className={styles.receiptTitle}>
+            <span className={styles.receiptCoin} aria-hidden="true"><span>$</span></span>
+            <div>
+              <p className={styles.eyebrow}>SETTLED ON BASE SEPOLIA</p>
+              <h2 id="payment-receipt-title">Payment receipt</h2>
+              <p className={styles.receiptSubhead}>{new Date(purchase.receivedAt).toLocaleString()}</p>
+            </div>
           </div>
-          <p className={styles.receiptPrice} aria-label="5 test USDC">
-            <span className={styles.coin} aria-hidden="true">$</span>
-            <span><strong>5</strong><small>test USDC</small></span>
-          </p>
+          <p className={styles.receiptPaid}><span aria-hidden="true">✓</span> Confirmed</p>
         </header>
-        <dl className={styles.metadata}>
-          <div><dt>Settlement transaction</dt><dd className={styles.hash}>{purchase.txHash}</dd></div>
-          <div><dt>Buyer</dt><dd className={styles.hash}>{payment?.payer ?? 'Not retained in this legacy receipt'}</dd></div>
-          <div><dt>Payment mode</dt><dd>{payment?.mode ?? 'Not stated'}</dd></div>
-          {artifact ? <><div><dt>Report revision</dt><dd>{artifact.payload.revision}</dd></div><div><dt>Artifact SHA-256</dt><dd className={styles.hash}>{artifact.artifactHash}</dd></div><div><dt>Order</dt><dd className={styles.hash}>{String(purchase.brief.orderId ?? 'Not stated')}</dd></div></> : <div><dt>Original product</dt><dd>Legacy template; no research hash</dd></div>}
-        </dl>
-        <a className={styles.receiptExplorerLink} href={`https://sepolia.basescan.org/tx/${purchase.txHash}`} target="_blank" rel="noreferrer">
-          View settlement transaction <span aria-hidden="true">↗</span>
-        </a>
+        <div className={styles.receiptTotal}>
+          <p>AMOUNT PAID</p>
+          <strong>5 <span>test USDC</span></strong>
+          <small>One fixed revision · NVIDIA research brief</small>
+        </div>
+        <div className={styles.receiptReference}>
+          <div>
+            <span>Transaction</span>
+            <code>{purchase.txHash.slice(0, 12)}…{purchase.txHash.slice(-8)}</code>
+          </div>
+          <a href={`https://sepolia.basescan.org/tx/${purchase.txHash}`} target="_blank" rel="noreferrer">
+            View on BaseScan <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <details className={styles.receiptDetails}>
+          <summary>Full settlement details</summary>
+          <dl className={styles.metadata}>
+            <div><dt>Full transaction hash</dt><dd className={styles.hash}>{purchase.txHash}</dd></div>
+            <div><dt>Buyer</dt><dd className={styles.hash}>{payment?.payer ?? 'Not retained in this legacy receipt'}</dd></div>
+            <div><dt>Payment mode</dt><dd>{payment?.mode ?? 'Not stated'}</dd></div>
+            {artifact ? <><div><dt>Report revision</dt><dd>{artifact.payload.revision}</dd></div><div><dt>Artifact SHA-256</dt><dd className={styles.hash}>{artifact.artifactHash}</dd></div><div><dt>Order</dt><dd className={styles.hash}>{String(purchase.brief.orderId ?? 'Not stated')}</dd></div></> : <div><dt>Original product</dt><dd>Legacy template; no research hash</dd></div>}
+          </dl>
+        </details>
         <div className={styles.receiptActions}>
-          <button disabled={busy || !ready} onClick={() => void recover(purchase.txHash, purchase.recoveryToken)}>Retrieve this brief from service</button>
-          {receiptOnly && <a href={`/brief/read?txHash=${encodeURIComponent(purchase.txHash)}`}>Read this purchased revision</a>}
+          <a className={styles.primaryReceiptAction} href={`/brief/read?txHash=${encodeURIComponent(purchase.txHash)}`}>Open research reader <span aria-hidden="true">→</span></a>
+          <button disabled={busy || !ready} onClick={() => void recover(purchase.txHash, purchase.recoveryToken)}>Restore brief</button>
         </div>
         <details className={styles.backupDetails}>
-          <summary>Keep a recovery backup</summary>
-          <p>Your receipt and brief stay in this browser. Download a private backup before clearing its data; the recovery key grants access to the purchased brief.</p>
+          <summary>Save a recovery copy</summary>
+          <p>Your receipt and brief stay in this browser. Keep a private backup before clearing browser data; its recovery key grants access to the purchase.</p>
           <button onClick={downloadReceipt}>Download receipt backup</button>
         </details>
       </article>
+    </> : <>
+      <div className={styles.readerLayout}>
+        <aside className={styles.readerAside}>
+          <nav className={styles.readerContents} aria-label="Report contents">
+            <strong>In this brief</strong>
+            <a href="#reader-summary">Executive summary</a>
+            <a href="#reader-facts">Key figures</a>
+            <a href="#reader-bull-case">Bull case</a>
+            <a href="#reader-bear-case">Bear case</a>
+            <a href="#reader-risks">Key risks</a>
+            <a href="#reader-watchlist">What to watch</a>
+            <a href="#reader-sources">Sources</a>
+          </nav>
+        </aside>
+        <div className={styles.readerMain}>
+          <section className={styles.purchaseStamp} aria-label="Purchase status">
+            <span className={styles.purchaseStampIcon} aria-hidden="true">✓</span>
+            <div><strong>Purchased revision</strong><span>Saved in this browser · {new Date(purchase.receivedAt).toLocaleDateString()}</span></div>
+            <a href={`/brief/receipt?txHash=${encodeURIComponent(purchase.txHash)}`}>View receipt <span aria-hidden="true">→</span></a>
+          </section>
+          {artifact ? <ResearchReport artifact={artifact} /> : purchase.brief.artifact ? <p role="alert" className={styles.inlineError}>This saved research artifact has an unsupported format. Preserve your receipt and retrieve the original report from the service.</p> : <LegacyReport brief={purchase.brief} />}
+        </div>
+      </div>
     </> : <section className={styles.emptyState}>
       <p className={styles.eyebrow}>{receiptOnly ? 'NO SAVED RECEIPT' : 'NO SAVED BRIEF'}</p>
-      <h2>{receiptOnly ? 'Nothing saved in this browser yet' : 'Your purchased report will appear here'}</h2>
-      <p>Import a receipt backup or enter the settlement hash and recovery key below to restore an earlier purchase.</p>
+      <h2>{receiptOnly ? 'No purchase saved yet' : 'Your reader is ready'}</h2>
+      <p>{receiptOnly ? 'Import your private receipt backup or enter the settlement hash and recovery key to restore a purchase.' : 'Open a saved purchase from your receipts, or buy a research brief to start reading.'}</p>
+      {!receiptOnly && <a className={styles.emptyAction} href="/brief/receipt">Open receipts &amp; recovery <span aria-hidden="true">→</span></a>}
     </section>}
-    <section className={styles.recoverySection} aria-labelledby="recovery-heading">
+    {receiptOnly && <section className={styles.recoverySection} aria-labelledby="recovery-heading">
       <div className={styles.sectionHeading}>
-        <div><p className={styles.eyebrow}>ACCESS RESTORATION</p><h2 id="recovery-heading">Recover a purchase</h2></div>
-        <p className={styles.sectionIntro}>Use the private JSON backup, or provide its transaction hash and recovery key.</p>
+        <div><p className={styles.eyebrow}>NEED ACCESS?</p><h2 id="recovery-heading">Recover a purchase</h2></div>
+        <p className={styles.sectionIntro}>Restore the paid brief from your backup or recovery details.</p>
       </div>
       <details className={styles.recoveryPanel}>
-        <summary>Choose a receipt backup or enter recovery details</summary>
+        <summary>Choose a backup or enter details</summary>
         <div className={styles.recoveryFields}>
           <label>Receipt backup JSON
             <input type="file" accept="application/json,.json" onChange={event => void importReceipt(event)} disabled={busy || !ready} />
@@ -184,7 +221,7 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
           </form>
         </div>
       </details>
-    </section>
+    </section>}
     {message && <p role={error ? 'alert' : retrievalConfirmed ? undefined : 'status'} className={error ? styles.inlineError : styles.inlineStatus}>{message}</p>}
     {retrievalConfirmed && createPortal(
       <div className={styles.successToast}>

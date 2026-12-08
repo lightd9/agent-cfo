@@ -168,9 +168,9 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
       {entry.sourceIds.map(id => <a key={id} href={`#${sourceId(id)}`} aria-label={`Source ${id}`}>[{id}]</a>)}
     </span>;
   }
-  function narrative(title: string, entries: Citation[], description?: string) {
+  function narrative(title: string, entries: Citation[], description?: string, id?: string) {
     return <section className={styles.section}>
-      <h3>{title}</h3>
+      <h3 id={id}>{title}</h3>
       {description && <p className={styles.muted}>{description}</p>}
       <ul className={styles.reasonList}>{entries.map((entry, index) => <li key={index}><p>{entry.text}</p>{citations(entry)}</li>)}</ul>
     </section>;
@@ -180,11 +180,11 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
   if (integrity !== 'verified') return <p className={styles.inlineStatus} role="status">{integrity === 'checking' ? 'Verifying the saved report before displaying its contents…' : 'Browser integrity verification is unavailable. Preserve your receipt and retrieve the original brief from the service.'}</p>;
   const fullReport = <>
     <div className={styles.arguments}>
-      {narrative('Bull case', p.bullCase, 'Arguments that support the business thesis; interpretation, not a forecast.')}
-      {narrative('Bear case', p.bearCase, 'Counterarguments that could challenge the thesis.')}
+      {narrative('Bull case', p.bullCase, 'Supports the business thesis; interpretation, not a forecast.', 'reader-bull-case')}
+      {narrative('Bear case', p.bearCase, 'What could challenge the thesis.', 'reader-bear-case')}
     </div>
-    {narrative('Key risks', p.risks)}
-    <section className={styles.section}>
+    {narrative('Key risks', p.risks, undefined, 'reader-risks')}
+    <section className={styles.section} id="reader-watchlist">
       <h3>What would change the thesis</h3>
       <ol className={styles.watchList}>{p.thesisChanges.map((entry, index) => <li key={index}>
         <strong>{entry.observable}</strong>
@@ -192,7 +192,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
         <p>{entry.text}</p>{citations(entry)}
       </li>)}</ol>
     </section>
-    <section className={`${styles.section} ${styles.tokenPanel}`}>
+    <section className={`${styles.section} ${styles.tokenPanel}`} id="reader-token-reference">
       <p className={styles.eyebrow}>Separate reference telemetry</p>
       <h3>NVDAc token reference</h3>
       <p>{p.tokenReference.note}</p>
@@ -209,7 +209,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
       </dl>
       <p className={styles.muted}>Token NAV is not NVIDIA&apos;s exchange share price and does not substantiate its reported business results. Mainnet telemetry is read-only; execution uses Base Sepolia test assets.</p>
     </section>
-    <section className={styles.section}>
+    <section className={styles.section} id="reader-sources">
       <h3>Sources and retained evidence</h3>
       <p className={styles.muted}>Each fact and argument points to this source register. Publication, reporting period and retrieval time describe different dates.</p>
       <ol className={styles.sourceList}>{p.sources.map(source => <li key={source.id} id={sourceId(source.id)}>
@@ -220,7 +220,7 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
         <details><summary>Retained source fingerprint</summary><code className={styles.hash}>{source.sha256}</code></details>
       </li>)}</ol>
     </section>
-    <section className={styles.section}>
+    <section className={styles.section} id="reader-limitations">
       <h3>Coverage and limitations</h3>
       <p>Latest issuer filing checked: {researchDate(p.coverage.latestFilingDate)}. {p.coverage.status === 'current-checked' ? 'Current at the declared evidence-check time.' : 'Coverage is incomplete; this revision is not available for a new purchase.'}</p>
       {p.coverage.unincorporatedDisclosures.length > 0 && <div className={styles.inlineWarning}><strong>Newer disclosures not incorporated</strong><ul>{p.coverage.unincorporatedDisclosures.map((value, i) => <li key={i}>{value}</li>)}</ul></div>}
@@ -235,22 +235,27 @@ export default function ResearchReport({ artifact, sample = false, preview = fal
       <p className={styles.eyebrow}>{sample ? 'Public sample · no purchase required' : 'Your purchased revision'}</p>
       <h2>{p.title}</h2>
       <p>{p.question}</p>
-      {p.generation.method === 'reference-reviewed' && <p className={styles.inlineStatus}><strong>Dated reference snapshot</strong> · Evidence checked {researchDate(p.evidenceCheckedAt)}. Source dates and content belong to this fixed revision; current disclosures are not rechecked when it is read or purchased. No completed live model generation is claimed.</p>}
+      {p.generation.method === 'reference-reviewed' && <p className={styles.inlineStatus}><strong>Dated reference</strong> · Checked {researchDate(p.evidenceCheckedAt)}. Fixed source snapshot; disclosures are not refreshed when read.</p>}
       <dl className={styles.metadata}>
         <div><dt>Reporting period</dt><dd>{p.reportingPeriod.label}</dd></div>
-        <div><dt>Period ended</dt><dd>{researchDate(p.reportingPeriod.end)}</dd></div>
         <div><dt>Evidence checked</dt><dd>{researchDate(p.evidenceCheckedAt)}</dd></div>
-        <div><dt>Report generated</dt><dd>{researchDate(p.generatedAt)}</dd></div>
         <div><dt>Product revision</dt><dd>{p.revision}</dd></div>
-        <div><dt>Payload integrity</dt><dd>{integrity === 'verified' ? 'SHA-256 matches' : integrity === 'checking' ? 'Checking saved payload…' : 'Browser verification unavailable'}</dd></div>
+        <div><dt>Report integrity</dt><dd><span className={styles.verifiedMark}><span aria-hidden="true">✓</span> Verified</span></dd></div>
       </dl>
       <details className={styles.artifactDetails}><summary>Artifact identity and content hash</summary><p className={styles.muted}>This identity belongs to this exact report, independently of its payment receipt.</p><code className={styles.hash}>{artifact.artifactId}</code><p className={styles.hash}><strong>SHA-256 </strong>{artifact.artifactHash}</p></details>
     </header>
-    <section className={styles.section}>
-      <h3>Executive summary</h3>
-      {p.executiveSummary.map((entry, index) => <div className={styles.summaryParagraph} key={index}><p>{entry.text}</p>{citations(entry)}</div>)}
+    <section className={styles.atAGlance} aria-labelledby="reader-at-a-glance">
+      <div className={styles.atAGlanceHeading}><p className={styles.eyebrow}>THE NUMBERS</p><h3 id="reader-at-a-glance">At a glance</h3></div>
+      <div className={styles.keyFigures}>{p.facts.slice(0, 3).map(fact => <div className={styles.keyFigure} key={fact.id}>
+        <span>{fact.label}</span><strong>{displayResearchNumber(fact.value, fact.unit)}</strong><small>{fact.periodKind}{fact.periodEnd ? ` · ended ${researchDate(fact.periodEnd)}` : ''}</small>
+      </div>)}</div>
     </section>
-    <section className={styles.section}>
+    <section className={styles.section} id="reader-summary">
+      <h3>Executive summary</h3>
+      {p.executiveSummary[0] && <div className={styles.summaryLead}><p>{p.executiveSummary[0].text}</p>{citations(p.executiveSummary[0])}</div>}
+      {p.executiveSummary.slice(1).map((entry, index) => <div className={styles.summaryParagraph} key={index}><p>{entry.text}</p>{citations(entry)}</div>)}
+    </section>
+    <section className={styles.section} id="reader-facts">
       <h3>Reported facts and calculations</h3>
       <p className={styles.muted}>Units and periods travel with every figure. A year-to-date fact is not a quarterly result.</p>
       <div className={styles.tableWrap} role="region" aria-label="Reported financial facts" tabIndex={0}>

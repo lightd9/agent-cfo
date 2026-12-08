@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import BriefCheckout from '../BriefCheckout';
-import BrandMark from '../../components/brand-mark';
 import ResearchReport, { asResearchArtifact, researchDate } from '../../components/research-report';
 import GeometricBackground from '../../components/ui/geometric-background';
+import ResearchNavigation from '../../components/research-navigation';
 import type { ResearchArtifact, ResearchOfferProvenance } from '../../../agent/src/research/contract';
 import styles from './research.module.css';
 
@@ -70,28 +70,30 @@ export default function BuyerPage() {
   const referenceDemo = available && offer?.provenance.mode === 'reviewed-reference-demo';
   return <main className={styles.page}>
     <GeometricBackground className={styles.geometry} />
-    <nav className={styles.navigation} aria-label="Research navigation">
-      <a className={styles.brand} href="/" aria-label="Agent CFO home"><BrandMark size={32} /><span>Agent CFO</span></a>
-      <div className={styles.navigationLinks}><a href="/brief/read">Read a purchased brief</a><a href="/brief/receipt">Receipts and recovery</a><a href="/overview">Operator workspace <span aria-hidden="true">↗</span></a></div>
-    </nav>
+    <ResearchNavigation active="checkout" />
     <header className={styles.hero}>
       <div className={styles.heroCopy}>
         <p className={styles.eyebrow}>RESEARCH FOR AUTONOMOUS AGENTS</p>
         <h1>NVDA <em>research brief</em></h1>
-        <p className={styles.heroDescription}>A sourced look at NVIDIA&apos;s reported growth, profitability and downside risks. Inspect the evidence, buy one fixed revision, then give your agent a bounded monitoring task.</p>
-        <p className={styles.heroNote}>Educational research only. No securities claims, price targets or trading authority.</p>
+        <p className={styles.heroDescription}>A source-checked look at NVIDIA&apos;s results and risks. Review the brief, then let a bounded buyer save the exact revision and receipt.</p>
+        <p className={styles.heroNote}>Educational research · no trading authority</p>
       </div>
       <aside className={styles.offerCard} aria-label="Brief offer">
-        <p className={styles.eyebrow}>ONE FIXED REVISION</p>
+        <p className={styles.eyebrow}>ONE RESEARCH REVISION</p>
         <p className={styles.price}><span className={styles.coin} aria-hidden="true">$</span><strong>5</strong><span>test USDC</span></p>
         <div className={styles.offerMeta}><span>Base Sepolia</span><span aria-hidden="true">·</span><span>x402 delivery</span></div>
-        <p className={styles.muted}>A configured machine buyer is the primary demonstration. Circle test USDC and treasury test tokens have no claim to NVIDIA securities.</p>
+        <a className={styles.offerAction} href="#machine-buyer">See how the agent buys <span aria-hidden="true">↓</span></a>
       </aside>
     </header>
+    <ol className={styles.purchaseFlow} aria-label="How the brief works">
+      <li><span>01</span><div><strong>Review</strong><small>Figures, sources, risks</small></div></li>
+      <li><span className={styles.flowCoin} aria-hidden="true">$</span><div><strong>Pay once</strong><small>5 test USDC · one revision</small></div></li>
+      <li><span>03</span><div><strong>Read &amp; retain</strong><small>Report and receipt saved</small></div></li>
+    </ol>
     <section className={styles.reportSection} aria-labelledby="preview-methodology">
       <div className={styles.sectionHeading}>
-        <div><p className={styles.eyebrow}>PUBLIC PREVIEW</p><h2 id="preview-methodology">Preview and methodology</h2></div>
-        <p className={styles.sectionIntro}>Reported figures keep their units, periods and primary source citations. Bull and bear arguments are analysis; NVDAc token telemetry is shown separately.</p>
+        <div><p className={styles.eyebrow}>REPORT PREVIEW</p><h2 id="preview-methodology">See the evidence</h2></div>
+        <p className={styles.sectionIntro}>Key figures, cited reasoning, risks and the exact reporting period.</p>
       </div>
       <p role="status" className={styles.inlineStatus}>{loading ? (sample ? 'Checking live service. The sample is ready to read.' : 'Loading the checked sample…') : connectionError || (available ? (referenceDemo ? `Dated reference available for machine purchase · Evidence checked ${researchDate(offer.evidenceCheckedAt)}` : 'A prepared research revision is available for machine purchase.') : 'New sales are unavailable. Existing purchase recovery needs the live service.')}</p>
       {sample && savedSample && <p className={styles.inlineStatus}>Saved checked sample · {researchDate(sample.payload.evidenceCheckedAt)}. Dates and figures are from this snapshot; it does not confirm live service or sale availability.</p>}
@@ -102,7 +104,8 @@ export default function BuyerPage() {
     <section className={styles.panel} aria-labelledby="recorded-purchase">
       <p className={styles.eyebrow}>7 December 2026 · Historical testnet demonstration</p>
       <h2 id="recorded-purchase">Recorded machine purchase</h2>
-      <p>A configured machine buyer paid <strong>5 Circle test USDC</strong> through x402 on Base Sepolia, received the fixed research revision and consumed it to produce a cited, deterministic monitoring memo.</p>
+      <p>A configured buyer paid once, received this fixed research revision and produced a cited monitoring memo.</p>
+      <details className={styles.secondaryDetails}><summary>View transaction evidence and seller outcomes</summary>
       <p className={styles.inlineStatus}>Precomputed reviewed reference · Evidence checked 7 December 2026 at 12:36 UTC · Reported quarter ended 25 October 2026. No runtime model generation or current disclosure refresh is claimed. This configured participant does not establish customer demand.</p>
       <nav className={styles.navigation} aria-label="Recorded purchase evidence">
         <a href="/evidence/hosted-reference-purchase-2026-12-07.json">Purchase and recovery record (JSON)</a>
@@ -116,11 +119,13 @@ export default function BuyerPage() {
         <a href="https://sepolia.basescan.org/tx/0xacccc555f5e8662d9f1e14c4116aa5be767844fc93428b2a56c9baaaee536477" target="_blank" rel="noopener noreferrer">Purchased stock supplied ↗</a>
       </nav>
       <details><summary>Exact consumed report and recovery</summary><p>Revision: <code>nvda-reference-2026-12-07</code></p><p>Consumed report SHA-256:</p><code className={styles.hash}>df514b9dcd0fd830692bdecbed60c2b14c2fabc53453be231342a69c9839aa68</code><p>Hosted restart and a verified backup restore preserved the same report and original payment. Recovery used the original authorization without another charge. Private receipt and retrieval credentials are excluded from this public record.</p></details>
+      </details>
     </section>
     <section className={styles.panel} aria-labelledby="machine-buyer">
       <p className={styles.eyebrow}>Primary purchase flow</p>
       <h2 id="machine-buyer">Give your agent one bounded task</h2>
-      <p><strong>Produce an NVDA monitoring memo from the purchased research.</strong> The client buys at most one brief per task and saves the exact report, private receipt and a cited monitoring checklist.</p>
+      <p><strong>Produce a monitoring memo from the purchased report.</strong> The buyer saves the exact revision, receipt and cited checklist.</p>
+      <details className={styles.secondaryDetails}><summary>How the configured machine buyer works</summary>
       <ol className={styles.steps}>
         <li>From the repository, configure a separate funded buyer locally: <code>PAYER_PRIVATE_KEY</code>, the independently checked seller <code>X402_PAY_TO_ADDRESS</code> and <code>AGENT_API_URL</code>. Use a private environment file; no key belongs in the browser or a shared transcript.</li>
         <li>Run the command. It validates the fixed price, network, asset, recipient and artifact commitment, then saves its signed request before submitting payment.</li>
@@ -131,11 +136,12 @@ export default function BuyerPage() {
       <p className={styles.muted}>Retries use the same task directory and original authorization. They do not authorize a replacement purchase while settlement is uncertain.</p>
       <details><summary>Verify recovery without authorizing another payment</summary><pre className={styles.command}><code>node --env-file-if-exists=.private/buyer.env --import tsx scripts/buyer-agent.mjs --recover-only --verify-recovery</code></pre><p>The original report identity and hash must match after recovery. Keep signed requests and receipt capabilities private.</p></details>
       <p className={styles.muted}>This is a configured test participant, not evidence of customer demand. Report writing and buyer synthesis do not have access to treasury signers.</p>
+      </details>
     </section>
-    <section className={styles.panel} aria-labelledby="buyer-scope"><h2 id="buyer-scope">What this product covers</h2><p>One NVIDIA company brief, one 5-test-USDC price. Other stocks, unsupported price targets, portfolio instructions and trade execution are outside this product and are refused before payment.</p><p>Prepared report revisions are reused until deliberately refreshed or withdrawn. Research generation is not performed after your payment. The deterministic CFO manages confirmed earned proceeds separately from report delivery.</p><p className={styles.muted}>The treasury&apos;s 40% cap is debt-to-collateral LTV. It is not a portfolio concentration rule.</p></section>
-    <section className={styles.panel} aria-labelledby="browser-recovery"><h2 id="browser-recovery">Existing browser purchase recovery</h2><BriefCheckout prohibitedPayers={[health?.operatorWallet, health?.ownerWallet].filter(value => typeof value === 'string')} testnet={health?.mode === 'testnet'} ready={health?.apiVersion === 2 && !!health?.testnetConfigured} allowNewPurchases={false} onDelivered={result => {
+    <section className={`${styles.panel} ${styles.scopePanel}`} aria-labelledby="buyer-scope"><details className={styles.secondaryDetails}><summary id="buyer-scope">Product coverage and boundaries</summary><p>One NVIDIA company brief, one 5-test-USDC price. Other stocks, unsupported price targets, portfolio instructions and trade execution are outside this product and are refused before payment.</p><p>Prepared report revisions are reused until deliberately refreshed or withdrawn. Research generation is not performed after your payment. The deterministic CFO manages confirmed earned proceeds separately from report delivery.</p><p className={styles.muted}>The treasury&apos;s 40% cap is debt-to-collateral LTV. It is not a portfolio concentration rule.</p></details></section>
+    <section className={`${styles.panel} ${styles.scopePanel}`} aria-labelledby="browser-recovery"><details className={styles.secondaryDetails}><summary id="browser-recovery">Restore a previous browser purchase</summary><BriefCheckout prohibitedPayers={[health?.operatorWallet, health?.ownerWallet].filter(value => typeof value === 'string')} testnet={health?.mode === 'testnet'} ready={health?.apiVersion === 2 && !!health?.testnetConfigured} allowNewPurchases={false} onDelivered={result => {
       const hash = (result.payment as { txHash: string }).txHash;
       window.location.assign(`/brief/read?txHash=${encodeURIComponent(hash)}`);
-    }} /></section>
+    }} /></details></section>
   </main>;
 }

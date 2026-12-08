@@ -26,9 +26,9 @@ const routes = [
     "Mandate & deployment",
     "Base Sepolia contracts &amp; data sources",
   ],
-  ["/brief", "NVDA educational research brief", "Preview and methodology"],
-  ["/brief/read", "Your research brief", "Brief checkout and recovery"],
-  ["/brief/receipt", "Brief payment receipt", "Checkout and recovery"],
+  ["/brief", "NVDA research brief", "See the evidence"],
+  ["/brief/read", "Research reader", "Read a purchased brief"],
+  ["/brief/receipt", "Payment receipt", "NEED ACCESS?"],
 ];
 
 for (const [path, heading, content] of routes) {
