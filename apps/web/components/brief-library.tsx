@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ChangeEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { parseReceiptBackup, readBriefPurchases, recordBriefPurchase, retrieveBrief, withBriefPaymentLock, RECEIPT_BACKUP_MAX_BYTES, type BriefArtifactExpectation, type BriefPurchase } from '../lib/brief-recovery';
 import ResearchReport, { asResearchArtifact, researchDate } from './research-report';
 import styles from '../app/brief/research.module.css';
@@ -13,7 +14,7 @@ function LegacyReport({ brief }: { brief: Record<string, unknown> }) {
     ['Methodology', brief.methodology], ['Template analysis', brief.thesis],
     ['Facts and interpretation', brief.factsVsOpinions], ['Reference availability', brief.dataAvailability],
   ].filter((entry): entry is [string, string] => typeof entry[1] === 'string');
-  return <article className={`panel ${styles.legacy}`}>
+  return <article className={styles.legacy}>
     <p className={styles.eyebrow}>Legacy purchased template</p>
     <h2>{typeof brief.brief === 'string' ? brief.brief : 'Original educational brief'}</h2>
     <p className={styles.notice}>This is the original template product delivered with this historical receipt. It has no source-grounded research artifact or content hash. A newer report does not replace this purchase.</p>
@@ -35,9 +36,18 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
   const [txHash, setTxHash] = useState('');
   const [token, setToken] = useState('');
   const [message, setMessage] = useState('');
+  const [retrievalConfirmed, setRetrievalConfirmed] = useState(false);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!retrievalConfirmed) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setRetrievalConfirmed(false);
+    };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [retrievalConfirmed]);
   useEffect(() => {
     try {
       const history = readBriefPurchases(localStorage);
@@ -52,6 +62,7 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
   const payment = purchase?.brief.payment as { payer?: string; mode?: string } | undefined;
 
   async function recover(hash: string, key: string, expected?: BriefArtifactExpectation) {
+    setRetrievalConfirmed(false);
     setBusy(true); setError(false); setMessage('Retrieving your paid brief…');
     try {
       const previous = purchases.find(item => item.txHash.toLowerCase() === hash.trim().toLowerCase());
@@ -71,6 +82,7 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
       setPurchases(readBriefPurchases(localStorage)); setSelected(saved.txHash);
       setToken(''); setTxHash('');
       setMessage('Paid brief retrieved and saved with your receipt in this browser.');
+      setRetrievalConfirmed(true);
     } catch (cause) { setError(true); setMessage(cause instanceof Error ? cause.message : 'Recovery failed. Keep your recovery key and retry.'); }
     finally { setBusy(false); }
   }
@@ -78,6 +90,7 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    setRetrievalConfirmed(false);
     if (file.size > RECEIPT_BACKUP_MAX_BYTES) {
       setError(true); setMessage('Receipt backup is too large. Choose the JSON file downloaded from this browser.');
       return;
@@ -106,25 +119,86 @@ export default function BriefLibrary({ receiptOnly = false }: { receiptOnly?: bo
     link.href = url; link.download = `brief-receipt-${purchase.txHash.slice(2, 12)}.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return <>
-    {purchases.length > 0 && <label className="brief-purchase-picker">Saved purchases<select value={selected} onChange={event => setSelected(event.target.value)}>{purchases.map(p => <option key={p.txHash} value={p.txHash}>{new Date(p.receivedAt).toLocaleString()} · {p.txHash.slice(0, 10)}…{p.txHash.slice(-6)}</option>)}</select></label>}
+  return <div className={styles.library}>
+    {purchases.length > 0 && <label className={styles.purchasePicker}>
+      <span>Saved purchases</span>
+      <select value={selected} onChange={event => setSelected(event.target.value)}>
+        {purchases.map(p => <option key={p.txHash} value={p.txHash}>{new Date(p.receivedAt).toLocaleString()} · {p.txHash.slice(0, 10)}…{p.txHash.slice(-6)}</option>)}
+      </select>
+    </label>}
     {purchase ? <>
-      {!receiptOnly && (artifact ? <ResearchReport artifact={artifact} /> : purchase.brief.artifact ? <p role="alert" className={styles.notice}>This saved research artifact has an unsupported format. Preserve your receipt and retrieve the original report from the service.</p> : <LegacyReport brief={purchase.brief} />)}
-      <article className={`panel ${styles.receipt}`}>
-      <h2>Payment receipt</h2>
-      <p>$5 test USDC · Base Sepolia · saved {new Date(purchase.receivedAt).toLocaleString()}</p>
-      <dl className={styles.metadata}>
-        <div><dt>Settlement transaction</dt><dd className={styles.hash}>{purchase.txHash}</dd></div>
-        <div><dt>Buyer</dt><dd className={styles.hash}>{payment?.payer ?? 'Not retained in this legacy receipt'}</dd></div>
-        <div><dt>Payment mode</dt><dd>{payment?.mode ?? 'Not stated'}</dd></div>
-        {artifact ? <><div><dt>Report revision</dt><dd>{artifact.payload.revision}</dd></div><div><dt>Artifact SHA-256</dt><dd className={styles.hash}>{artifact.artifactHash}</dd></div><div><dt>Order</dt><dd className={styles.hash}>{String(purchase.brief.orderId ?? 'Not stated')}</dd></div></> : <div><dt>Original product</dt><dd>Legacy template; no research hash</dd></div>}
-      </dl>
-      <p><a href={`https://sepolia.basescan.org/tx/${purchase.txHash}`} target="_blank" rel="noreferrer">View settlement transaction</a></p>
-      <div className={styles.receiptActions}><button className="inline-button" disabled={busy || !ready} onClick={() => void recover(purchase.txHash, purchase.recoveryToken)}>Retrieve this brief from service</button>{receiptOnly && <a className="button" href={`/brief/read?txHash=${encodeURIComponent(purchase.txHash)}`}>Read this purchased revision</a>}</div>
-      <details><summary>Keep a recovery backup</summary><p>Your receipt and brief stay in this browser after closing the tab. Download a backup before clearing browser data. The recovery key grants access to this paid brief; keep the file private.</p><button className="button" onClick={downloadReceipt}>Download receipt backup</button></details>
+      {!receiptOnly && (artifact ? <ResearchReport artifact={artifact} /> : purchase.brief.artifact ? <p role="alert" className={styles.inlineError}>This saved research artifact has an unsupported format. Preserve your receipt and retrieve the original report from the service.</p> : <LegacyReport brief={purchase.brief} />)}
+      <article className={styles.receipt} aria-labelledby="payment-receipt-title">
+        <header className={styles.receiptHeader}>
+          <div>
+            <p className={styles.eyebrow}>SETTLEMENT RECORD</p>
+            <h2 id="payment-receipt-title">Payment receipt</h2>
+            <p className={styles.receiptSubhead}>Base Sepolia · saved {new Date(purchase.receivedAt).toLocaleString()}</p>
+          </div>
+          <p className={styles.receiptPrice} aria-label="5 test USDC">
+            <span className={styles.coin} aria-hidden="true">$</span>
+            <span><strong>5</strong><small>test USDC</small></span>
+          </p>
+        </header>
+        <dl className={styles.metadata}>
+          <div><dt>Settlement transaction</dt><dd className={styles.hash}>{purchase.txHash}</dd></div>
+          <div><dt>Buyer</dt><dd className={styles.hash}>{payment?.payer ?? 'Not retained in this legacy receipt'}</dd></div>
+          <div><dt>Payment mode</dt><dd>{payment?.mode ?? 'Not stated'}</dd></div>
+          {artifact ? <><div><dt>Report revision</dt><dd>{artifact.payload.revision}</dd></div><div><dt>Artifact SHA-256</dt><dd className={styles.hash}>{artifact.artifactHash}</dd></div><div><dt>Order</dt><dd className={styles.hash}>{String(purchase.brief.orderId ?? 'Not stated')}</dd></div></> : <div><dt>Original product</dt><dd>Legacy template; no research hash</dd></div>}
+        </dl>
+        <a className={styles.receiptExplorerLink} href={`https://sepolia.basescan.org/tx/${purchase.txHash}`} target="_blank" rel="noreferrer">
+          View settlement transaction <span aria-hidden="true">↗</span>
+        </a>
+        <div className={styles.receiptActions}>
+          <button disabled={busy || !ready} onClick={() => void recover(purchase.txHash, purchase.recoveryToken)}>Retrieve this brief from service</button>
+          {receiptOnly && <a href={`/brief/read?txHash=${encodeURIComponent(purchase.txHash)}`}>Read this purchased revision</a>}
+        </div>
+        <details className={styles.backupDetails}>
+          <summary>Keep a recovery backup</summary>
+          <p>Your receipt and brief stay in this browser. Download a private backup before clearing its data; the recovery key grants access to the purchased brief.</p>
+          <button onClick={downloadReceipt}>Download receipt backup</button>
+        </details>
       </article>
-    </> : <p>No saved purchase in this browser. Recover an existing receipt below, or return to checkout to retry a pending payment.</p>}
-    <details className="panel"><summary>Recover using a receipt backup</summary><div className="brief-recovery-form"><label>Receipt backup JSON<input className="recovery-input" type="file" accept="application/json,.json" onChange={event => void importReceipt(event)} disabled={busy || !ready} /><span className={styles.muted}>Choose the private JSON downloaded from this browser (maximum 64 KiB). The file is used only to retrieve this paid receipt; its report content and any URLs are ignored.</span></label><p className={styles.muted}>No file? You can still enter the settlement hash and recovery key manually.</p><form onSubmit={event => { event.preventDefault(); void recover(txHash, token); }}><label>Settlement transaction hash<input className="recovery-input" autoComplete="off" value={txHash} onChange={event => setTxHash(event.target.value)} required /></label><label>Recovery key<input className="recovery-input" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} required /></label><button className="button button-primary" disabled={busy || !ready}>{busy ? 'Retrieving…' : 'Retrieve paid brief'}</button></form></div></details>
-    {message && <p role={error ? 'alert' : 'status'} className={error ? 'checkout-message checkout-error' : 'checkout-message'}>{message}</p>}
-  </>;
+    </> : <section className={styles.emptyState}>
+      <p className={styles.eyebrow}>{receiptOnly ? 'NO SAVED RECEIPT' : 'NO SAVED BRIEF'}</p>
+      <h2>{receiptOnly ? 'Nothing saved in this browser yet' : 'Your purchased report will appear here'}</h2>
+      <p>Import a receipt backup or enter the settlement hash and recovery key below to restore an earlier purchase.</p>
+    </section>}
+    <section className={styles.recoverySection} aria-labelledby="recovery-heading">
+      <div className={styles.sectionHeading}>
+        <div><p className={styles.eyebrow}>ACCESS RESTORATION</p><h2 id="recovery-heading">Recover a purchase</h2></div>
+        <p className={styles.sectionIntro}>Use the private JSON backup, or provide its transaction hash and recovery key.</p>
+      </div>
+      <details className={styles.recoveryPanel}>
+        <summary>Choose a receipt backup or enter recovery details</summary>
+        <div className={styles.recoveryFields}>
+          <label>Receipt backup JSON
+            <input type="file" accept="application/json,.json" onChange={event => void importReceipt(event)} disabled={busy || !ready} />
+            <span className={styles.muted}>Choose the private JSON downloaded from this browser (maximum 64 KiB). The file is used only to retrieve this paid receipt.</span>
+          </label>
+          <p className={styles.muted}>You can also enter the transaction hash and recovery key manually.</p>
+          <form className={styles.recoveryForm} onSubmit={event => { event.preventDefault(); void recover(txHash, token); }}>
+            <label>Settlement transaction hash<input autoComplete="off" value={txHash} onChange={event => setTxHash(event.target.value)} required /></label>
+            <label>Recovery key<input type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} required /></label>
+            <button className="button button-primary" disabled={busy || !ready}>{busy ? 'Retrieving…' : 'Retrieve paid brief'}</button>
+          </form>
+        </div>
+      </details>
+    </section>
+    {message && <p role={error ? 'alert' : retrievalConfirmed ? undefined : 'status'} className={error ? styles.inlineError : styles.inlineStatus}>{message}</p>}
+    {retrievalConfirmed && createPortal(
+      <div className={styles.successToast}>
+        <span className={styles.successToastIcon} aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="m6 12 4 4 8-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </span>
+        <div role="status" aria-live="polite" aria-atomic="true" className={styles.successToastCopy}>
+          <strong>Brief recovered</strong>
+          <p>Paid brief retrieved and saved with your receipt in this browser.</p>
+        </div>
+        <button type="button" aria-label="Dismiss retrieval confirmation" className={styles.successToastDismiss} onClick={() => setRetrievalConfirmed(false)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" /></svg>
+        </button>
+      </div>, document.body,
+    )}
+  </div>;
 }

@@ -80,3 +80,8 @@ After the completed clean checks, only documentation and the new deployment obse
 ## Design release — 8 December 2026
 
 Nine design files update the research brief layout, report evidence detail popovers and shared branding, including the component license. The isolated source capture passed `npm run build --workspace agent-cfo-web` and 21 focused frontend recovery/public sample checks. It reused dependencies from the earlier locked installation; a new full clean-install suite was not run. Hosted verification is recorded separately after deployment. No backend runtime or accounting migration is part of this release.
+
+
+## Retrieval confirmation — 8 December 2026
+
+The reader/receipt layout now displays a persistent dismissible success popup only after retrieval validation and browser persistence complete. Production web build, web typecheck and 21 focused recovery/sample tests passed. Local Chromium recovered the existing hosted receipt, checked the exact message at desktop and 390px width, close button, Escape and reduced motion, and verified an injected retrieval failure did not show success. No API mutation requests were sent. Dependencies were reused from the earlier locked install; no full clean install was rerun. Hosted popup verification follows deployment.

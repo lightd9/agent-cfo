@@ -1,10 +1,10 @@
 {
   "schemaVersion": "agent-cfo-release-source-v1",
-  "createdAt": "2026-12-08T21:07:55.147Z",
-  "sourceSetHash": "cb7a64c55da0492bb56a6d54ecb42796d76cb35c718cbdef2e4d79bc75a20c41",
+  "createdAt": "2026-12-08T22:04:20.551Z",
+  "sourceSetHash": "ac1c25e17fbe33d9a0167c13022163c81f660a7c3d6d8713c2e0700cbda76375",
   "fileCount": 301,
-  "totalBytes": 12239222,
-  "sourceDescription": "Research brief layout, report detail popovers and shared branding design delta over 782cecafb9c0e8349c8550024c607b19c33bc06f. Focused checks below apply to this capture; earlier full clean-clone verification is historical.",
+  "totalBytes": 12249813,
+  "sourceDescription": "Purchased-reader and receipt styling with a dismissible retrieval confirmation, plus clarified recording setup. Focused validation over 58766f4; no backend change.",
   "rootFiles": [
     ".env.example",
     ".gitignore",
@@ -258,8 +258,8 @@
     },
     {
       "path": "apps/web/app/brief/research.module.css",
-      "bytes": 12947,
-      "sha256": "352400ec81ec17d948b0e7acd265325bc665b4b6d2e45848ab147d0c9aac8261"
+      "bytes": 19661,
+      "sha256": "1be7670fb6e4854c11645a3ae0b82b85102a1d319b3478275dc36824cfc8c6e4"
     },
     {
       "path": "apps/web/app/globals.css",
@@ -293,8 +293,8 @@
     },
     {
       "path": "apps/web/components/brief-library.tsx",
-      "bytes": 11742,
-      "sha256": "5e9a9ba445513ad013198ecfb0a830791f39d97634df66e7f2371230b4f35c2b"
+      "bytes": 14782,
+      "sha256": "166e98acc5f3b734cb917f48e253f2bc87408c36222e3f387f8046eb5b45dea3"
     },
     {
       "path": "apps/web/components/landing/hero-artwork.module.css",
@@ -908,8 +908,8 @@
     },
     {
       "path": "docs/SUPADEMO_RECORDING_MAP.md",
-      "bytes": 2662,
-      "sha256": "55cfb8a4e529453f89359f9edfe24df98e7c351a67396fcf234dee1e013a4f54"
+      "bytes": 3499,
+      "sha256": "4d2b1f9068a3c2fc9cc61b057f76ca56a03464d991f61d69b4787f4f6d4ad58d"
     },
     {
       "path": "docs/TESTNET_DEPLOY.md",
@@ -1558,16 +1558,19 @@
     }
   ],
   "verification": {
-    "baseCommit": "782cecafb9c0e8349c8550024c607b19c33bc06f",
+    "baseCommit": "58766f4f88d577aeea710eccfec6cd32e318dd61",
     "productionWebBuildPassed": true,
-    "focusedTests": {
-      "passed": 21,
-      "files": [
-        "test/frontend-recovery.test.ts",
-        "test/public-sample.test.ts"
-      ]
+    "webTypecheckPassed": true,
+    "focusedRecoveryAndSampleTests": 21,
+    "browserVerification": {
+      "realExistingReceipt": true,
+      "mobileWidth": 390,
+      "desktopWidth": 1440,
+      "dismissButton": true,
+      "escape": true,
+      "noSuccessOnFailedRetrieval": true,
+      "noApiMutationRequests": true
     },
-    "dependenciesReusedFromEarlierLockedInstall": true,
     "fullCleanInstallRerun": false
   }
 }
