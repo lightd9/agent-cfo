@@ -17,8 +17,8 @@ function FactDetailPopover({ label, locator, calculation }: { label: string; loc
   function placePopover() {
     const box = trigger.current?.getBoundingClientRect();
     if (!box) return;
-    const width = Math.min(360, Math.max(220, window.innerWidth - 24));
-    const estimatedHeight = Math.min(250, Math.max(130, window.innerHeight * 0.42));
+    const width = Math.min(360, window.innerWidth - 24);
+    const estimatedHeight = Math.min(250, window.innerHeight - 24);
     const left = Math.min(Math.max(12, box.left), window.innerWidth - width - 12);
     let top = box.bottom + 8;
     if (top + estimatedHeight > window.innerHeight - 12) top = Math.max(12, box.top - estimatedHeight - 8);

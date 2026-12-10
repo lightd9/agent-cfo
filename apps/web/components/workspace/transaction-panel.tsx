@@ -1,10 +1,9 @@
 "use client";
-import Link from "next/link";
+import ConfirmationDialog from "../ui/confirmation-dialog";
 import {
   useTreasury,
   EXPLORER,
   usd,
-  shortTx,
   fmtTime,
 } from "./treasury-provider";
 
@@ -14,9 +13,6 @@ export default function TransactionPanel() {
     health,
     review,
     stockQuote,
-    operationHistory,
-    operation,
-    confirmedActions,
     busy,
     reviewError,
     act,
@@ -29,12 +25,16 @@ export default function TransactionPanel() {
     reviewPosition,
     reviewBlockedReason,
     reviewAmount,
-    reviewHeading,
     reviewSequence,
     setReview,
     operatorToken,
     reconcileTreasury,
   } = useTreasury();
+
+  function cancelReview() {
+    reviewSequence.current++;
+    setReview(null);
+  }
 
   return (
     <>
@@ -65,50 +65,23 @@ export default function TransactionPanel() {
           {health?.mutationAuthenticationConfigured && !operatorToken && <p>Enter the operator access token to reconcile this transaction.</p>}
         </section>
       )}
-      {operation && (
-        <section className="panel" aria-label="Latest treasury operation">
-          <h2>Transaction record</h2>
-          <p style={{ overflowWrap: "anywhere" }} role="status">
-            {operation}
-          </p>
-          <ul>
-            {confirmedActions.map((item) => (
-              <li key={item.txHash}>
-                {item.kind}
-                {item.amountUsdc !== undefined
-                  ? `: ${usd(item.amountUsdc)} test USDC`
-                  : ""}{" "}
-                · confirmed{" "}
-                <a
-                  href={`${EXPLORER}/tx/${item.txHash}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {shortTx(item.txHash)}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <Link href="/activity">Reconcile with activity</Link>
-          <details>
-            <summary>Previous requests in this browser</summary>
-            <ul>
-              {operationHistory.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
-          </details>
-        </section>
-      )}
       {review && (
-        <section
-          className="panel"
-          role="region"
-          aria-label="Transaction review"
+        <ConfirmationDialog
+          title={`Review ${review.label}`}
+          onCancel={cancelReview}
+          actions={<>
+            <button type="button" className="button" onClick={cancelReview}>Cancel</button>
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={!!busy || !!reviewBlockedReason}
+              aria-describedby={reviewBlockedReason ? "review-blocked-reason" : undefined}
+              onClick={() => void act(review.label, review.path, review.body, true)}
+            >
+              Confirm execution
+            </button>
+          </>}
         >
-          <h2 tabIndex={-1} ref={reviewHeading}>
-            Review {review.label}
-          </h2>
           {reviewError && <p role="alert">{reviewError}</p>}
           <p>{review.path === "/treasury/supply" ? "Asset: tNVDAc test stock" : review.path === "/borrowing/resume" ? "Policy change: resume borrowing" : "Asset: test USDC"} · Base Sepolia</p>
           {(review.path === "/borrow" || review.path === "/repay") && (
@@ -180,33 +153,12 @@ export default function TransactionPanel() {
               interest are rechecked by the service.
             </p>
           )}
-          <button
-            className="button button-primary"
-            disabled={!!busy || !!reviewBlockedReason}
-            aria-describedby={
-              reviewBlockedReason ? "review-blocked-reason" : undefined
-            }
-            onClick={() =>
-              void act(review.label, review.path, review.body, true)
-            }
-          >
-            Confirm execution
-          </button>
           {reviewBlockedReason && (
             <p id="review-blocked-reason" role="status">
               {reviewBlockedReason}
             </p>
           )}
-          <button
-            className="inline-button"
-            onClick={() => {
-              reviewSequence.current++;
-              setReview(null);
-            }}
-          >
-            Cancel
-          </button>
-        </section>
+        </ConfirmationDialog>
       )}
     </>
   );

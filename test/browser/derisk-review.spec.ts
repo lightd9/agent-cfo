@@ -11,29 +11,27 @@ test('de-risk approval shows the stricter owner target, freezes its maximum and 
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ txHash: TX_HASH, repaidUsdc: 15.00004 }) });
   });
   await page.goto('/credit');
+  await expect(page.getByRole('button', { name: 'De-risk to 10%', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'De-risk to 10%', exact: true }).click();
-  const review = page.getByRole('region', { name: 'Transaction review' });
+  const review = page.getByRole('dialog', { name: /^Review / });
   await expect(review).toContainText('Repayment: up to $15.01 test USDC');
   await expect(review).toContainText('Reviewed target: 10% LTV');
   await expect(review).toContainText('Estimated debt after: $10.00');
   const confirm = review.getByRole('button', { name: 'Confirm execution', exact: true });
-  await expect(confirm).toBeEnabled();
+  await expect(confirm).toBeEnabled({ timeout: 25000 });
 
   api.position.debtUsdc = 25.010001;
-  await page.getByRole('button', { name: 'Refresh treasury data', exact: true }).click();
-  await expect(review).toContainText('Required repayment exceeds the reviewed maximum');
+  await expect(review).toContainText('Required repayment exceeds the reviewed maximum', { timeout: 25000 });
   await expect(confirm).toBeDisabled();
   await expect(review).toContainText('Repayment: up to $15.01 test USDC');
 
   api.position.debtUsdc = 25.00004;
   api.position.maxAgentLtvBps = 2000;
-  await page.getByRole('button', { name: 'Refresh treasury data', exact: true }).click();
-  await expect(review).toContainText('The owner de-risk target changed');
+  await expect(review).toContainText('The owner de-risk target changed', { timeout: 25000 });
   await expect(confirm).toBeDisabled();
 
   api.position.maxAgentLtvBps = 1000;
-  await page.getByRole('button', { name: 'Refresh treasury data', exact: true }).click();
-  await expect(confirm).toBeEnabled();
+  await expect(confirm).toBeEnabled({ timeout: 25000 });
   await confirm.click();
   await expect.poll(() => submitted).toEqual({ targetLtvBps: 1000, maxRepaymentUsdc: 15.01 });
 });

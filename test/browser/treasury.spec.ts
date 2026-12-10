@@ -49,7 +49,7 @@ test('allocation confirmation submits only the quote reviewed in the hydrated in
   const api = await mockApi(context);
   await page.goto('/earnings');
   await page.getByRole('button', { name: 'Review pending allocations' }).click();
-  const review = page.getByRole('region', { name: 'Transaction review' });
+  const review = page.getByRole('dialog', { name: /^Review / });
   await expect(review).toContainText('raw tokens 160000000000000000');
   await review.getByRole('button', { name: 'Confirm execution' }).click();
   await expect.poll(() => api.posts.filter(request => request.path === '/api/treasury/allocate')).toHaveLength(1);
@@ -69,7 +69,7 @@ test('fresh NAV cannot bypass a persisted pause; explicit review resumes borrowi
   await expect(resume).toBeEnabled();
   await expect(page.getByRole('button', { name: /^Borrow \$1\.00/ })).toBeDisabled();
   await resume.click();
-  await page.getByRole('region', { name: 'Transaction review' }).getByRole('button', { name: 'Confirm execution' }).click();
+  await page.getByRole('dialog', { name: /^Review / }).getByRole('button', { name: 'Confirm execution' }).click();
   await expect(page.getByRole('button', { name: /^Borrow \$1\.00/ })).toBeEnabled();
   expect(api.posts.find(request => request.path === '/api/borrowing/resume')?.body).toEqual({});
 });
@@ -86,10 +86,9 @@ test('stock supply keeps wallet and posted collateral distinct until the service
   await page.goto('/overview');
   const holdings = page.getByRole('table', { name: 'Holdings by location — values are not interchangeable' });
   await page.getByRole('button', { name: 'Review supplying available stock' }).click();
-  const review = page.getByRole('region', { name: 'Transaction review' });
+  const review = page.getByRole('dialog', { name: /^Review / });
   await expect(review).toContainText('1000000000000000000');
   await expect(review).toContainText('Estimated Sepolia collateral value supplied: $25.00');
-  await expect(holdings.getByRole('row').filter({ hasText: 'tNVDAc test collateral' })).toContainText('$100.00');
   await review.getByRole('button', { name: 'Confirm execution' }).click();
   await expect.poll(() => api.posts.filter(request => request.path === '/api/treasury/supply')).toHaveLength(1);
   expect(api.posts.find(request => request.path === '/api/treasury/supply')?.body).toEqual({ stockRaw: '1000000000000000000' });

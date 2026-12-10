@@ -90,7 +90,7 @@
 .factTable td > strong { font-weight: 600; font-variant-numeric: tabular-nums; }
 .factDetailTrigger { display: inline-flex; align-items: center; min-height: 28px; margin: 0 0 0 6px; padding: 2px 7px; border: 1px solid #dfe3e9; border-radius: 999px; background: #f4f5f7; color: #47566b; font-size: 11px; line-height: 1.2; white-space: nowrap; }
 .factDetailTrigger:hover, .factDetailTrigger:focus-visible, .factDetailTrigger[aria-expanded="true"] { border-color: #b8c7dd; background: #fff; color: #174b89; }
-.factDetailPanel { box-sizing: border-box; z-index: 1000; max-height: min(250px, calc(100vh - 24px)); overflow: auto; padding: 14px 16px; border: 1px solid #dfe4ec; border-radius: 12px; background: #fff; box-shadow: 0 12px 36px #16274426, 0 2px 8px #16274412; color: #20211e; font-size: 13px; line-height: 1.55; }
+.factDetailPanel { position: fixed; box-sizing: border-box; z-index: 1000; max-height: min(250px, calc(100vh - 24px)); overflow: auto; padding: 14px 16px; border: 1px solid #dfe4ec; border-radius: 12px; background: #fff; box-shadow: 0 12px 36px #16274426, 0 2px 8px #16274412; color: #20211e; font-size: 13px; line-height: 1.55; }
 .factDetailPanel > strong { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
 .factDetailPanel p { margin: 0; overflow-wrap: anywhere; }
 .factDetailPanel p + p { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }

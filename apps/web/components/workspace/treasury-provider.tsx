@@ -137,7 +137,6 @@ export const fmtTime = (value: string) =>
 function useTreasuryState() {
   const submitting = useRef(false);
   const reviewSequence = useRef(0);
-  const reviewHeading = useRef<HTMLHeadingElement>(null);
   const errorBanner = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<Position | null>(null);
   const activity = useLedger();
@@ -184,9 +183,6 @@ function useTreasuryState() {
   );
   const [operatorToken, setOperatorToken] = useState("");
   const [lastSynced, setLastSynced] = useState<Date | null>(null);
-  useEffect(() => {
-    if (review) reviewHeading.current?.focus();
-  }, [review]);
   useEffect(() => {
     if (statusError && status) errorBanner.current?.focus();
   }, [statusError, status]);
@@ -331,9 +327,10 @@ function useTreasuryState() {
       localStorage.removeItem("agent-cfo:confirmed-actions");
     } catch {
       submitting.current = false;
-      setOperation(
-        "Browser storage unavailable. Enable storage before submitting a treasury request. No request was sent.",
-      );
+      const message = "Browser storage unavailable. Enable storage before submitting a treasury request. No request was sent.";
+      setOperation(message);
+      setStatus(message);
+      setStatusError(true);
       return;
     }
     setBusy(label);
@@ -598,7 +595,6 @@ function useTreasuryState() {
     reviewCollateralAfter,
     reviewPosition,
     reviewBlockedReason,
-    reviewHeading,
     errorBanner,
     reviewSequence,
     setReview,
